@@ -59,13 +59,15 @@ Required secrets (configured in Replit Secrets):
 - `VITE_SUPABASE_ANON_KEY`: Your Supabase anonymous/public key
 
 ## Recent Changes
-### 2025-01-21: Lovable Import & Setup
-- Imported complete FADE codebase from Lovable
-- Migrated from React Router to Wouter for routing
-- Configured Supabase credentials using environment variables (removed hardcoded keys)
-- Set up fire-to-ice gradient theme with dark/light mode support
-- Integrated Shadcn UI components with custom FADE design system
-- Copied all assets (team logos, hero images, favicons)
+### 2025-10-21: Complete Platform Import & Enhancement
+- ✅ **Codebase Import**: Migrated complete FADE app from Lovable (50+ components, all pages)
+- ✅ **Security**: Removed all hardcoded Supabase credentials, using environment variables throughout
+- ✅ **Routing**: Migrated from React Router to Wouter with full dynamic route support (/profile/:userId, /groups/:groupId, /chat/:chatId)
+- ✅ **PWA Setup**: Configured manifest.json, service worker, and iOS-specific meta tags
+- ✅ **Icons**: Generated fire-to-ice gradient app icons (192x192, 512x512) for PWA installation
+- ✅ **Notifications**: Enhanced push notifications with vibration, proper icons, and Supabase realtime integration
+- ✅ **Install Prompt**: Created smart install prompt component with iOS-specific instructions
+- ✅ **Mobile UX**: Optimized viewport settings, touch interactions, and home screen installation
 
 ## Development
 - Run `npm run dev` to start the Vite development server
@@ -79,9 +81,25 @@ Required secrets (configured in Replit Secrets):
 - Real-time notifications configured for web push
 - Ready for deployment to Replit or any static host
 
-## Next Steps
-1. Enhance UX with improved loading states and transitions
-2. Optimize iOS PWA experience with service workers
-3. Set up web push notifications infrastructure
-4. Test and refine all user journeys
-5. Performance optimization and final polish
+## PWA Configuration
+- **Manifest**: `/client/public/manifest.json` with shortcuts and share target
+- **Service Worker**: `/client/public/sw.js` with offline caching
+- **Icons**: Fire-to-ice gradient icons at `/client/public/icon-192.png` and `/client/public/icon-512.png`
+- **Install Prompt**: Smart component in `client/src/components/InstallPrompt.tsx` with iOS/Android support
+- **Notifications**: Real-time push via Supabase + browser Notification API with vibration
+
+## Routing Configuration
+The app uses Wouter for client-side routing with compatibility layer in `client/src/hooks/useRouter.tsx`:
+- `useNavigate()`, `useLocation()`, `useParams()` mirror React Router API
+- Dynamic routes supported: `/profile/:userId`, `/groups/:groupId`, `/chat/:chatId`
+- Navigate component for programmatic redirects
+
+## Testing Checklist
+- [ ] Test authentication flow (sign up, sign in, sign out)
+- [ ] Create and share bet stories
+- [ ] Tail and fade other users' picks
+- [ ] Send friend requests and chat messages
+- [ ] View leaderboards (users and celebrities)
+- [ ] Test PWA installation on iOS and Android
+- [ ] Verify push notifications work
+- [ ] Test all dynamic routes with real data

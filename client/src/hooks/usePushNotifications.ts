@@ -56,7 +56,10 @@ export const usePushNotifications = () => {
   const showNotification = (title: string, options?: NotificationOptions) => {
     if (permission === 'granted') {
       new Notification(title, {
-        icon: '/favicon.ico',
+        icon: '/icon-192.png',
+        badge: '/icon-192.png',
+        vibrate: [200, 100, 200],
+        requireInteraction: false,
         ...options,
       });
     }

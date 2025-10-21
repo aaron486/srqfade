@@ -15,6 +15,7 @@ import { MessageCircle, X } from 'lucide-react';
 import { AdminDashboard } from '@/components/AdminDashboard';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 import { FadeSection } from '@/components/FadeSection';
+import { InstallPrompt } from '@/components/InstallPrompt';
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
@@ -179,6 +180,9 @@ const Dashboard = () => {
           onSuccess={handleBetSuccess}
         />
       )}
+
+      {/* Install Prompt for PWA */}
+      <InstallPrompt />
     </div>
   );
 };

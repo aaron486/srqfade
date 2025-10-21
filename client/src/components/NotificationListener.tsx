@@ -57,8 +57,11 @@ export const NotificationListener = () => {
           if ('Notification' in window && Notification.permission === 'granted') {
             new Notification(notification.title, {
               body: notification.message,
-              icon: '/favicon.ico',
+              icon: '/icon-192.png',
+              badge: '/icon-192.png',
               tag: notification.id,
+              vibrate: [200, 100, 200],
+              requireInteraction: false,
             });
           }
         }
