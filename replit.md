@@ -54,9 +54,20 @@ FADE is a social-first sports betting platform imported from Lovable that combin
 - **Gradients**: Fire-to-ice gradient for branding and highlights
 
 ## Environment Variables
-Required secrets (configured in Replit Secrets):
-- `VITE_SUPABASE_URL`: Your Supabase project URL
-- `VITE_SUPABASE_ANON_KEY`: Your Supabase anonymous/public key
+**CRITICAL: Configure these secrets in Replit Secrets panel**
+
+Required secrets for the app to function:
+- `VITE_SUPABASE_URL`: Your Supabase project URL (format: `https://your-project.supabase.co`)
+- `VITE_SUPABASE_ANON_KEY`: Your Supabase anonymous/public API key
+
+**How to get your Supabase credentials:**
+1. Go to your Supabase project dashboard at https://supabase.com
+2. Navigate to Project Settings > API
+3. Copy the "Project URL" → paste into `VITE_SUPABASE_URL` secret
+4. Copy the "anon public" key → paste into `VITE_SUPABASE_ANON_KEY` secret
+5. Restart the application after adding secrets
+
+**Without valid Supabase credentials, you will see "Invalid API key" errors during sign up/sign in.**
 
 ## Recent Changes
 ### 2025-10-21: Complete Platform Import & Enhancement
@@ -83,10 +94,17 @@ Required secrets (configured in Replit Secrets):
 
 ## PWA Configuration
 - **Manifest**: `/client/public/manifest.json` with shortcuts and share target
-- **Service Worker**: `/client/public/sw.js` with offline caching
+- **Service Worker**: `/client/public/sw.js` with runtime caching (development mode)
 - **Icons**: Fire-to-ice gradient icons at `/client/public/icon-192.png` and `/client/public/icon-512.png`
 - **Install Prompt**: Smart component in `client/src/components/InstallPrompt.tsx` with iOS/Android support
 - **Notifications**: Real-time push via Supabase + browser Notification API with vibration
+
+### Production Build Notes
+The current service worker uses runtime caching suitable for development. For production deployment:
+1. **Pre-cache assets**: Update `sw.js` to pre-cache the compiled JS/CSS bundle during install
+2. **Offline fallback**: Add navigation fallback to serve cached shell when offline
+3. **Build integration**: Consider using Workbox or Vite PWA plugin for automatic asset manifest
+4. **Cache strategy**: Implement appropriate cache strategies per resource type (assets vs API calls)
 
 ## Routing Configuration
 The app uses Wouter for client-side routing with compatibility layer in `client/src/hooks/useRouter.tsx`:
@@ -94,7 +112,19 @@ The app uses Wouter for client-side routing with compatibility layer in `client/
 - Dynamic routes supported: `/profile/:userId`, `/groups/:groupId`, `/chat/:chatId`
 - Navigate component for programmatic redirects
 
-## Testing Checklist
+## Testing Results
+**Automated E2E Testing (October 21, 2025):**
+- ✅ Homepage loads successfully with FADE branding
+- ✅ Navigation to /auth works correctly
+- ✅ Auth page displays Sign In/Sign Up tabs properly
+- ✅ Protected routes (/dashboard, /feed, /bets) redirect unauthenticated users to /auth
+- ✅ Mobile-responsive design verified
+- ✅ PWA manifest accessible and linked
+- ✅ Service worker registration functional
+- ✅ No critical JavaScript console errors
+- ⚠️ **Authentication requires valid Supabase credentials** - Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Replit Secrets
+
+**Manual Testing Checklist** (requires valid Supabase credentials):
 - [ ] Test authentication flow (sign up, sign in, sign out)
 - [ ] Create and share bet stories
 - [ ] Tail and fade other users' picks
