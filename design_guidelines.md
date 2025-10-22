@@ -1,276 +1,238 @@
 # FADE Sports Betting Platform - Design Guidelines
+## Template: "Instagram Stories Max"
 
-## Design Approach
+## Design Philosophy
+**Reference-Based**: Instagram Stories UI + TikTok engagement + Snapchat gestures + FanDuel betting integration. Full-screen immersive storytelling with gesture-first navigation.
 
-**Reference-Based Approach:** Drawing inspiration from Instagram (social stories), DraftKings/FanDuel (sports betting context), Discord (community chat), and Robinhood (performance tracking). The design prioritizes social engagement, real-time interaction, and competitive energy while maintaining clarity for critical betting information.
-
-**Key Principles:**
-- **Social-First**: Instagram-style visual hierarchy with story bubbles as the primary interaction
-- **High-Energy**: Bold colors and dynamic elements that reflect the excitement of sports betting
-- **Trust & Transparency**: Clear data presentation for performance metrics and betting history
-- **Mobile-Optimized**: Touch-friendly targets, thumb-zone navigation, iOS-native feel
+**Core Principles**: Story immersion • Gesture fluidity • Animated gradients • Minimal chrome • Social-first betting
 
 ---
 
-## Core Design Elements
+## Color System
 
-### A. Color Palette
+### Foundations
+**Background Dark**: `222 47% 8%` (#0a0f1a deep navy)  
+**Glass Overlay**: `rgba(255,255,255,0.1)` + `backdrop-blur-3xl`  
+**Gradient Base**: Full-screen animated gradients replace static backgrounds
 
-**Dark Mode (Primary)**
-- **Background Deep**: 15 8% 12% (rich dark base)
-- **Background Elevated**: 15 6% 16% (cards, elevated surfaces)
-- **Background Overlay**: 15 5% 20% (modals, overlays)
+### Patriotic Palette
+- **Fire Red** `0 73% 51%`: Hot picks, fade bets, urgent actions
+- **Ice Blue** `217 91% 60%`: Tail picks, analytics, primary CTAs
+- **Premium Gold** `45 93% 58%`: VIP features, exclusive content
+- **Pure White** `0 0% 100%`: All text, icons, overlays
 
-**Brand Colors**
-- **Primary (Winning Green)**: 142 76% 45% - success states, tail actions, positive performance
-- **Accent (Fade Red)**: 0 84% 60% - fade actions, loss indicators, alerts
-- **Secondary (Electric Blue)**: 217 91% 60% - interactive elements, links, active states
+### Animated Gradients
+- **Hot Pick**: `linear-gradient(180deg, fire-red 0%, fire-red/60% 100%)` - Animated 3s loop, subtle shift
+- **Analysis**: `linear-gradient(180deg, ice-blue 0%, ice-blue/70% 100%)` - Calming flow
+- **VIP Exclusive**: `linear-gradient(135deg, gold → fire-red → ice-blue)` - 6s rotation
+- **Live Event**: `radial-gradient(fire-red pulsing)` - Breathing animation 2s
+- **Neutral**: `linear-gradient(180deg, navy-depth → navy-depth/80%)` - Default state
 
-**Functional Colors**
-- **Text Primary**: 0 0% 95% (main content)
-- **Text Secondary**: 0 0% 65% (supporting text)
-- **Text Muted**: 0 0% 45% (metadata, timestamps)
-- **Success**: 142 76% 45% (wins, positive trends)
-- **Warning**: 38 92% 50% (alerts, important actions)
-- **Error**: 0 84% 60% (losses, critical alerts)
-
-**Story Bubble Gradients**
-- **Active Pick**: Linear gradient from 142 76% 45% to 217 91% 60%
-- **Hot Pick**: Linear gradient from 0 84% 60% to 38 92% 50%
-- **Featured**: Linear gradient from 271 91% 65% to 217 91% 60%
-
-### B. Typography
-
-**Font Families**
-- **Primary**: Inter (Google Fonts) - UI text, body content, data
-- **Display**: Outfit (Google Fonts) - headlines, numbers, leaderboard stats
-- **Monospace**: JetBrains Mono - betting odds, precise data
-
-**Type Scale**
-- **Display Large**: 3rem (48px), Outfit Bold - hero stats, big numbers
-- **Display Medium**: 2rem (32px), Outfit Semibold - section headers
-- **Heading**: 1.5rem (24px), Inter Semibold - card titles
-- **Body Large**: 1.125rem (18px), Inter Regular - primary content
-- **Body**: 1rem (16px), Inter Regular - standard text
-- **Body Small**: 0.875rem (14px), Inter Regular - metadata
-- **Caption**: 0.75rem (12px), Inter Medium - labels, timestamps
-
-### C. Layout System
-
-**Spacing Primitives**: Use Tailwind units of **2, 3, 4, 6, 8, 12, 16** for consistent rhythm
-- Component padding: p-4, p-6
-- Section spacing: space-y-6, space-y-8
-- Card gaps: gap-4
-- Safe areas (mobile): px-4, pt-16, pb-24
-
-**Grid System**
-- **Stories Row**: Horizontal scroll, gap-3, each bubble 72px (18 units)
-- **Picks Feed**: Single column, max-w-2xl, mx-auto, space-y-4
-- **Leaderboard**: Full width cards, space-y-2
-- **Chat Messages**: max-w-2xl, mx-auto, space-y-3
-
-**Layout Zones**
-- **Top Fixed Bar**: 64px height, z-50, contains logo and notifications bell
-- **Story Bubbles**: 96px height section, horizontal scroll
-- **Main Content**: flex-1, overflow-y-auto, pb-24 (bottom nav clearance)
-- **Bottom Navigation**: 72px height, z-50, fixed, 5 tabs
+### Functional
+- **Text**: Pure white only, varying opacity (100%, 85%, 60%)
+- **Glass Surfaces**: White 0.1-0.15 opacity + blur-3xl
+- **Borders**: White 0.2 opacity, 2px stroke
+- **Shadows**: Multi-layer drops for depth (0 8px 32px black/40%)
 
 ---
 
-## D. Component Library
+## Typography
 
-### Navigation Components
+### Families
+- **Display**: Outfit Bold - Story headlines, numbers
+- **Primary**: Inter - UI, body content
+- **Mono**: JetBrains Mono - Odds, spreads
 
-**Bottom Tab Bar**
-- 5 equal-width tabs (Home, Bets, Chat, Leaderboard, Profile)
-- Active state: Primary color with 2px top border
-- Icon + label vertical stack
-- Touch target: minimum 56px height
-- Background: Background Elevated with blur backdrop
+### Story-Optimized Scale
+- **Story Hero**: 56px Outfit Bold - Pick headlines (white, drop-shadow)
+- **Story Subhead**: 24px Inter Semibold - Supporting text
+- **Odds Display**: 48px JetBrains Mono Bold - Spreads, totals (gradient text)
+- **Body**: 18px Inter Medium - Descriptions, insights
+- **Caption**: 14px Inter Medium - Metadata, timestamps
+- **Micro**: 12px Inter Medium - Fine print
 
-**Top Header**
-- FADE logo (left): Outfit Bold, gradient text
-- Notification bell (right): relative positioning for badge dot
-- Height: 64px, backdrop blur, border-b with subtle gradient
-
-### Story Bubbles (Instagram-Style)
-
-**Story Ring**
-- Outer diameter: 72px
-- Inner image: 64px diameter, rounded-full
-- Gradient border: 2px, animated on active picks
-- Username below: text-xs, truncate at 8 characters
-- Active indicator: pulsing green dot
-
-**Story Viewer (Full Screen)**
-- Full viewport overlay (z-50)
-- Progress bars at top (segmented by media count)
-- Pick details card: bottom-aligned, rounded-t-3xl, backdrop blur
-- Action buttons row: Tail (green), Fade (red), Like, Comment
-- Swipe gestures: left/right for navigation, down to close
-
-### Pick Cards
-
-**Standard Pick Card**
-- Background: Background Elevated
-- Rounded: rounded-xl, p-4
-- Header: User avatar (40px) + name + timestamp
-- Pick details: Team logos (48px), spread/odds in JetBrains Mono
-- Social proof: Like count, tail count, fade count (icons + numbers)
-- Footer: Tail/Fade buttons (full-width when not taken position)
-
-**Live Pick Card** (active game)
-- Border: 2px animated gradient
-- Live badge: pulsing red dot + "LIVE"
-- Real-time score updates
-- Elevated shadow: shadow-xl
-
-### Betting Interface
-
-**Bet Slip (Sliding Panel)**
-- Slides up from bottom, max-height: 75vh
-- Rounded top corners: rounded-t-3xl
-- Drag handle at top
-- Individual bet rows with remove option
-- Stake input: large touch target, number keyboard
-- Place Bet CTA: full-width, 56px height, gradient background
-
-**Sportsbook Integration Cards**
-- Logo + name + "Synced" badge
-- Last sync timestamp
-- Sync button (if manual refresh needed)
-- Grid layout: 2 columns on mobile
-
-### Chat Components
-
-**Message Bubble**
-- Own messages: align right, Primary color background
-- Others: align left, Background Elevated
-- Max-width: 75%, rounded-2xl
-- Tail pointing to sender
-- Timestamp: text-xs, text-muted
-
-**Chat Input**
-- Fixed bottom (above tab bar if visible)
-- Rounded-full container
-- Height: 48px
-- Attach, emoji, send buttons
-
-### Leaderboard Components
-
-**Leaderboard Card**
-- Rank number (left): Display Medium, gradient text for top 3
-- User info: Avatar + username + verified badge
-- Stats grid: Win rate, ROI, streak (3 columns)
-- Premium badge: If selling picks
-- Hover/press: Subtle scale and shadow increase
-
-**Performance Chart**
-- Line chart: 7-day, 30-day, all-time tabs
-- Green above baseline, red below
-- Gradient fill under line
-- Touch interaction: Show precise value on tap
-
-### Profile Components
-
-**Profile Header**
-- Cover gradient (120px height)
-- Avatar: 96px, border-4 white, overlap cover by 48px
-- Stats row: Followers, Following, Win Rate (3 equal columns)
-- Edit Profile / Follow button
-
-**Stat Cards**
-- Grid: 2 columns, gap-4
-- Each card: Background Elevated, rounded-lg, p-4
-- Icon (top-left), value (large display font), label (small)
+### Treatments
+- All text: White with layered shadows (0 2px 8px black/60%, 0 4px 16px black/40%)
+- Numbers: Optional gradient overlay (fire-red → ice-blue)
+- VIP labels: Gold text + glow effect
 
 ---
 
-## E. Interaction Patterns
+## Layout
 
-**Story Interactions**
-- Tap left/right third: Navigate stories
-- Tap middle: Pause/play
-- Swipe down: Close viewer
-- Long press: View user profile
+### Story Canvas
+- **Full viewport**: 100vh × 100vw, no margins
+- **Safe zones**: Top 120px (stories bar), bottom 160px (gestures/bet slip)
+- **Content zone**: Centered vertical, max-w-md, px-6
 
-**Pick Actions**
-- Tail button: Expands with haptic feedback, shows confirmation checkmark
-- Fade button: Same interaction as tail
-- Double-tap card: Quick like with heart animation
+### Spacing
+Tailwind units: **4, 6, 8, 16, 24** - Generous for touch gestures
 
-**Pull-to-Refresh**
-- Home feed and leaderboard support
-- Custom spinner with FADE logo animation
-
-**Bottom Sheet Patterns**
-- User profile preview: Slides up to 60vh
-- Bet details: Slides up to 80vh
-- Filters: Slides up to 50vh
+### Z-Index Layers
+- Stories bar: z-50
+- Content overlay: z-40
+- Bet slip sheet: z-60
+- Floating actions: z-45
+- Background gradient: z-0
 
 ---
 
-## Images & Visual Assets
+## Components
+
+### Stories Bar (Persistent Top)
+- **120px height**, glass background + blur-3xl, border-b white/10
+- **Story avatars**: 72px circles, 8px spacing, horizontal scroll
+  - Active: 4px gradient ring (fire-red → ice-blue), scale 1.1
+  - Viewed: White/40% ring
+  - VIP: Gold double-ring
+- **Tap**: Advance to story, **Hold**: Pause current
+- **Pull-down**: Exit to feed view
+
+### Full-Screen Story Card
+- **Background**: Auto-playing video (16:9 cropped to fill) OR animated gradient
+- **Gradient overlay**: Bottom 40% → transparent, top 20% → transparent
+- **Tap zones**: Left 30% (previous), center 40% (pause/play), right 30% (next)
+- **Progress bars**: Top edge, white/60%, segmented by picks (4px height)
+- **Auto-advance**: 8s per story, pause on tap-hold
+
+### Story Content Overlay
+- **Top metadata**: 
+  - 64px avatar + username (white, drop-shadow)
+  - VIP badge (gold pill)
+  - Timestamp + view count
+  - Follow button (glass pill)
+- **Center pick display**:
+  - 88px team logos (side-by-side)
+  - Spread/odds (Story Hero, gradient text)
+  - AI confidence bar (glass, gradient fill)
+  - Pick insight (Body, white/85%, 3-line max)
+- **Bottom engagement**:
+  - Reaction bar: Heart, flame, ice icons (TikTok-style quick tap)
+  - Comment count bubble
+  - Share arrow
+
+### Swipe-Up Bet Sheet
+- **Trigger**: Swipe-up gesture from bottom 30%
+- **Sheet**: Slides from bottom, glass background, rounded-t-3xl (32px)
+- **Handle**: White/40% pill, 48px × 4px, centered
+- **Content**:
+  - Pick summary (compact)
+  - Bet amount input (large, JetBrains Mono)
+  - Odds calculator (real-time)
+  - Dual CTAs: "Place Bet" (gradient button), "Add to Parlay" (outline)
+- **Dismiss**: Swipe down or tap outside
+
+### Floating Action Buttons
+- **Bottom-right stack**, 64px circles, 16px spacing
+- **Bet slip**: Fire-red gradient, white cart icon, badge count
+- **Filters**: Glass circle, white filter icon
+- **Profile**: Glass circle, avatar thumbnail
+- Tap: Expand with scale animation + haptic
+
+### Live Betting Overlay
+- **Corner pip**: 96px × 96px video preview, top-right
+- **Tap**: Expands to full-screen
+- **Overlay controls**: Glass buttons (mute, close, bet now)
+- **Real-time odds**: Bottom ticker, auto-updating, white text
+
+### Quick Reaction Animation
+- **Tap-hold**: Reaction picker appears (5 emojis: 🔥❄️💯👀💰)
+- **Release on emoji**: Particle burst (200ms), sends reaction
+- **Visual feedback**: Icon flies to avatar + count increment
+
+### VIP Story Exclusive
+- **Gold frame**: 8px gradient border around entire viewport
+- **Watermark**: Translucent gold "VIP" badge, top-left
+- **Unlock animation**: Gold shimmer wipe (1s)
+
+---
+
+## Animations & Gestures
+
+### Core Gestures
+- **Tap left/right**: Story navigation (200ms fade)
+- **Swipe up**: Open bet sheet (300ms spring)
+- **Swipe down**: Close story/sheet (250ms ease-out)
+- **Tap-hold**: Pause story, show reaction picker
+- **Double-tap**: Quick like (heart animation)
+- **Pinch**: Zoom video (live events only)
+
+### Continuous Motion
+- **Gradient breathing**: 3s subtle color shift loop
+- **Progress bars**: Smooth fill animation (8s linear)
+- **Video Ken Burns**: Slow 1.05x zoom on static frames
+- **Glass shimmer**: Diagonal light sweep (4s infinite)
+- **Particle effects**: Red/white/blue confetti on wins
+
+### Micro-Interactions
+- **Button press**: Scale 0.95 + haptic (50ms)
+- **Sheet slide**: Spring physics (mass: 1, tension: 280, friction: 30)
+- **Icon reactions**: Pop scale 1.2 → 1.0 (300ms)
+- **Number updates**: Count-up with easing
+- **Toggle switches**: Smooth slide (200ms)
+
+### Story Transitions
+- **Auto-advance**: Crossfade (400ms) + subtle slide (30px)
+- **Tap advance**: Fast fade (150ms)
+- **Video load**: Skeleton shimmer → fade-in
+- **Error state**: Shake animation + retry button
+
+---
+
+## Visual Assets
 
 ### Icons
-Use **Heroicons** (outline for inactive, solid for active states)
-- Home: Home icon
-- Bets: DocumentText icon
-- Chat: ChatBubbleLeftRight icon
-- Leaderboard: Trophy icon
-- Profile: UserCircle icon
-- Tail: ArrowUp (in circle)
-- Fade: ArrowDown (in circle)
-- Like: Heart
-- Comment: ChatBubbleLeft
+Heroicons solid (white), CDN link
 
-### Images Needed
+### Required Media
+**Story Videos**: 9:16 vertical format, 8-15s clips, auto-play, looping
+- Sports highlights with gradients overlays
+- Ken Burns fallback for static images
 
-**Profile/Avatar Placeholders**
-- Default avatar: Gradient circle with initials
-- User avatars: Circular, 40px (cards), 64px (stories), 96px (profile)
+**Background Gradients**: Animated via CSS (no images)
+- Fire-red variant for hot picks
+- Ice-blue variant for analytics
+- Gold-gradient for VIP
 
-**Team/Sport Logos**
-- NFL, NBA, MLB, NHL team logos (48px standard size)
-- Sport category icons for filtering
+**Team Logos**: 88px transparent PNGs, crisp edges
 
-**Empty States**
-- No active bets: Illustration of ticket with checkmark
-- No chat messages: Speech bubble illustration
-- No followers: Users icon with dashed circle
+**Avatars**: 72px (stories bar), 64px (content), circular, gold VIP rings
 
-**Hero Section** (Home Tab when no stories)
-- Featured pick showcase: 16:9 ratio, rounded-xl, gradient overlay
-- CTA: "Share Your First Pick" with animated arrow
+**Reactions**: Animated Lottie files (heart, flame, ice, 100, eyes, money)
+
+**Empty States**: Minimalist white line-art on gradient ("No stories", "End of feed")
 
 ---
 
-## Mobile-Specific Optimizations
+## Platform Requirements
 
-**Touch Targets**
-- Minimum: 44x44px (iOS standard)
-- Preferred: 56x56px for primary actions
+### PWA Gestures
+- Touch targets: 72px minimum (larger for stories)
+- Swipe threshold: 50px vertical, 80px horizontal
+- Tap zones: 30% split (prev/pause/next)
+- Safe areas: `env(safe-area-inset-*)` for notches
+- Haptic feedback: Light on taps, medium on actions
 
-**iOS Safe Areas**
-- Top inset: pt-safe (for notch)
-- Bottom inset: pb-safe (for home indicator)
+### Performance
+- Preload: Next 2 stories (video + data)
+- Lazy load: Stories bar beyond viewport
+- Video optimization: Adaptive bitrate, 720p max
+- Skeleton: Gradient shimmer during loads
+- Background sync: Queue bets offline
 
-**Gestures**
-- Native-feeling momentum scroll
-- Haptic feedback on important actions
-- Swipe-back navigation where appropriate
-
-**PWA Optimizations**
-- App icon: 512x512px with FADE logo on gradient background
-- Splash screen: FADE logo on brand gradient
-- Status bar: Translucent with light content
+### Accessibility
+- Focus: 4px white outline on interactive elements
+- Voice control: "Next story", "Place bet", "React"
+- Reduced motion: Disable auto-advance, simplify transitions
+- High contrast: Increase gradient opacity, solid backgrounds
+- Screen reader: Story content announces, skip navigation
 
 ---
 
-## Accessibility
-
-- Maintain WCAG AA contrast ratios (4.5:1 for text)
-- Focus indicators: 2px outline in Electric Blue
-- Screen reader labels for all interactive elements
-- Reduced motion support: Disable story animations if preferred
-- High-stakes actions (Place Bet): Require confirmation dialog
+## Unique Features
+- **Story rings**: Gradient progress around avatars
+- **Auto-play queue**: Infinite scroll through picks
+- **Gesture vocabulary**: Swipe, tap, hold, pinch
+- **Bottom sheets**: All actions via slide-up
+- **Minimal chrome**: UI fades after 3s inactivity
+- **Motion-first**: Everything animated, nothing static
