@@ -70,6 +70,13 @@ Required secrets for the app to function:
 **Without valid Supabase credentials, you will see "Invalid API key" errors during sign up/sign in.**
 
 ## Recent Changes
+### 2025-10-22: DraftKings Dark Design Implementation
+- ✅ **Color System**: Updated to DraftKings Dark theme with deep blacks (#1a1a1a), neon ice-blue (#60A5FA) and fire-red (#FF4500) accents
+- ✅ **Glassmorphism**: Added glass-card, glass-modal, glass-nav utility classes with backdrop blur effects
+- ✅ **Auth Page**: Redesigned with glassmorphic cards, neon glows, and dark-optimized UI
+- ✅ **Animations**: Added live-pulse for betting indicators, story-ring-active for animated gradient rings
+- ✅ **Neon Glows**: Implemented glow-fire (red), glow-ice (blue), glow-gold (premium) effects
+
 ### 2025-10-21: Complete Platform Import & Enhancement
 - ✅ **Codebase Import**: Migrated complete FADE app from Lovable (50+ components, all pages)
 - ✅ **Security**: Removed all hardcoded Supabase credentials, using environment variables throughout

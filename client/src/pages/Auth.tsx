@@ -260,9 +260,8 @@ const Auth = () => {
       <div className="min-h-screen bg-background">
         <div className="container max-w-6xl mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <img src={fadeLogo} alt="FADE" className="h-16 mx-auto mb-4" />
-            <h1 className="text-3xl font-bold mb-2">Pick Your Teams</h1>
-            <p className="text-muted-foreground">
+            <h1 className="text-4xl font-display font-bold fade-text-gradient mb-4">Pick Your Teams</h1>
+            <p className="text-foreground/60 text-lg">
               Select as many favorite teams as you want to personalize your feed
             </p>
             <p className="text-sm text-primary font-medium mt-2">
@@ -292,11 +291,12 @@ const Auth = () => {
                         <Card
                           key={team.id}
                           onClick={() => toggleTeam(team.id)}
+                          data-testid={`card-team-${team.id}`}
                           className={`
                             relative cursor-pointer transition-all duration-200 hover:scale-105
                             ${selectedTeams.includes(team.id) 
-                              ? 'ring-2 ring-primary shadow-lg bg-primary/5' 
-                              : 'hover:shadow-md'
+                              ? 'ring-2 ring-primary glow-ice bg-primary/10' 
+                              : 'glass-card hover:shadow-md'
                             }
                           `}
                         >
@@ -349,6 +349,8 @@ const Auth = () => {
                   onClick={handleSkipTeams}
                   disabled={loading}
                   size="lg"
+                  data-testid="button-skip-teams"
+                  className="border-muted-foreground/40"
                 >
                   Skip for Now
                 </Button>
@@ -356,6 +358,8 @@ const Auth = () => {
                   onClick={handleTeamSelectionComplete}
                   disabled={loading || selectedTeams.length === 0}
                   size="lg"
+                  data-testid="button-continue-teams"
+                  className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white glow-ice font-semibold"
                 >
                   {loading ? 'Saving...' : `Continue with ${selectedTeams.length} team${selectedTeams.length !== 1 ? 's' : ''}`}
                 </Button>
@@ -368,30 +372,30 @@ const Auth = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black overflow-hidden flex items-center justify-center p-4 relative">
-      {/* Animated background gradient orbs */}
+    <div className="min-h-screen bg-background overflow-hidden flex items-center justify-center p-4 relative">
+      {/* DraftKings Dark animated background with neon glows */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 -left-20 w-96 h-96 bg-accent/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-20 -right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-20 -left-20 w-96 h-96 bg-accent/10 rounded-full blur-3xl glow-fire animate-live-pulse"></div>
+        <div className="absolute bottom-20 -right-20 w-96 h-96 bg-primary/10 rounded-full blur-3xl glow-ice animate-pulse" style={{ animationDelay: '1s' }}></div>
       </div>
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
-          <h1 className="text-5xl font-logo fade-text-gradient mb-4 tracking-wider">FADE</h1>
-          <p className="text-muted-foreground text-lg">Bet Together</p>
+          <h1 className="text-5xl font-display font-bold fade-text-gradient mb-4 tracking-wider" data-testid="text-app-title">FADE</h1>
+          <p className="text-foreground/60 text-lg font-medium">Premium Sports Betting</p>
         </div>
 
         <Tabs defaultValue="signin" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 mb-4 glass-card p-1">
+            <TabsTrigger value="signin" data-testid="button-tab-signin">Sign In</TabsTrigger>
+            <TabsTrigger value="signup" data-testid="button-tab-signup">Sign Up</TabsTrigger>
           </TabsList>
           
           <TabsContent value="signin">
-            <Card className="backdrop-blur-sm bg-card/80 border-border/50">
+            <Card className="glass-card">
               <CardHeader>
-                <CardTitle>Sign In</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-2xl">Sign In</CardTitle>
+                <CardDescription className="text-foreground/70">
                   Enter your credentials to access your account
                 </CardDescription>
               </CardHeader>
@@ -406,6 +410,7 @@ const Auth = () => {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
+                      data-testid="input-signin-username"
                       className={validationErrors.username ? "border-destructive" : ""}
                     />
                     {validationErrors.username && (
@@ -427,6 +432,7 @@ const Auth = () => {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      data-testid="input-signin-password"
                       className={validationErrors.password ? "border-destructive" : ""}
                     />
                     {validationErrors.password && (
@@ -438,8 +444,10 @@ const Auth = () => {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full fade-gradient hover:opacity-90 transition-all"
+                    variant="default"
+                    className="w-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white glow-ice transition-all font-semibold"
                     disabled={loading}
+                    data-testid="button-signin"
                   >
                     {loading ? 'Signing In...' : 'Sign In'}
                   </Button>
@@ -449,10 +457,10 @@ const Auth = () => {
           </TabsContent>
           
           <TabsContent value="signup">
-            <Card className="backdrop-blur-sm bg-card/80 border-border/50">
+            <Card className="glass-card">
               <CardHeader>
-                <CardTitle>Create Account</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-2xl">Create Account</CardTitle>
+                <CardDescription className="text-foreground/70">
                   Get started in seconds - just email and password
                 </CardDescription>
               </CardHeader>
@@ -467,6 +475,7 @@ const Auth = () => {
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
+                      data-testid="input-signup-username"
                       className={validationErrors.username ? "border-destructive" : ""}
                     />
                     {validationErrors.username && (
@@ -488,6 +497,7 @@ const Auth = () => {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      data-testid="input-signup-email"
                       className={validationErrors.email ? "border-destructive" : ""}
                     />
                     {validationErrors.email && (
@@ -507,6 +517,7 @@ const Auth = () => {
                       onChange={(e) => setPassword(e.target.value)}
                       required
                       minLength={6}
+                      data-testid="input-signup-password"
                       className={validationErrors.password ? "border-destructive" : ""}
                     />
                     {validationErrors.password && (
@@ -521,8 +532,10 @@ const Auth = () => {
                   </div>
                   <Button
                     type="submit"
-                    className="w-full fade-gradient hover:opacity-90 transition-all"
+                    variant="default"
+                    className="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white glow-fire transition-all font-semibold"
                     disabled={loading}
+                    data-testid="button-signup"
                   >
                     {loading ? 'Creating Account...' : 'Create Account'}
                   </Button>
