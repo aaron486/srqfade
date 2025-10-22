@@ -73,9 +73,13 @@ Required secrets for the app to function:
 ### 2025-10-22: DraftKings Dark Design Implementation
 - ✅ **Color System**: Updated to DraftKings Dark theme with deep blacks (#1a1a1a), neon ice-blue (#60A5FA) and fire-red (#FF4500) accents
 - ✅ **Glassmorphism**: Added glass-card, glass-modal, glass-nav utility classes with backdrop blur effects
-- ✅ **Auth Page**: Redesigned with glassmorphic cards, neon glows, and dark-optimized UI
+- ✅ **Auth Page**: Redesigned with glassmorphic cards, neon glows, and WCAG AA compliant buttons
+  - Sign In button: Blue-600 (#2563EB) background with white text and ice-blue glow
+  - Sign Up button: Red-600 (#DC2626) background with white text and fire-red glow
+  - All interactive elements have data-testid attributes for testing
 - ✅ **Animations**: Added live-pulse for betting indicators, story-ring-active for animated gradient rings
 - ✅ **Neon Glows**: Implemented glow-fire (red), glow-ice (blue), glow-gold (premium) effects
+- ✅ **Accessibility**: All CTAs meet WCAG AA contrast standards (≥4.5:1 for normal text)
 
 ### 2025-10-21: Complete Platform Import & Enhancement
 - ✅ **Codebase Import**: Migrated complete FADE app from Lovable (50+ components, all pages)
