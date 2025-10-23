@@ -60,18 +60,13 @@ const Auth = () => {
         errors.email = emailResult.error.issues[0].message;
       }
     } else {
-      // Signin validation: username/email and password
+      // Signin validation: email and password only
       if (!username) {
-        errors.username = 'Username or email is required';
-      } else if (username.includes('@')) {
+        errors.username = 'Email is required';
+      } else {
         const emailResult = emailSchema.safeParse(username);
         if (!emailResult.success) {
-          errors.username = emailResult.error.issues[0].message;
-        }
-      } else {
-        const usernameResult = usernameSchema.safeParse(username);
-        if (!usernameResult.success) {
-          errors.username = usernameResult.error.issues[0].message;
+          errors.username = 'Please enter a valid email address';
         }
       }
     }
@@ -111,14 +106,8 @@ const Auth = () => {
     setValidationErrors({});
     
     try {
-      let email = username;
-      
-      // If input doesn't contain @, it's a username - convert to email format
-      if (!username.includes('@')) {
-        email = `${username.toLowerCase()}@fadebet.app`;
-      }
-      
-      await signIn(email, password);
+      // Sign in with email directly (no username conversion)
+      await signIn(username, password);
     } catch (error) {
       // Error is handled by auth context
     } finally {
@@ -402,15 +391,15 @@ const Auth = () => {
               <CardContent>
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="signin-username">Username or Email</Label>
+                    <Label htmlFor="signin-email">Email</Label>
                     <Input
-                      id="signin-username"
-                      type="text"
-                      placeholder="Enter your username or email"
+                      id="signin-email"
+                      type="email"
+                      placeholder="Enter your email address"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       required
-                      data-testid="input-signin-username"
+                      data-testid="input-signin-email"
                       className={validationErrors.username ? "border-destructive" : ""}
                     />
                     {validationErrors.username && (
@@ -419,9 +408,6 @@ const Auth = () => {
                         <span>{validationErrors.username}</span>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      Existing users can use their email
-                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Password</Label>
