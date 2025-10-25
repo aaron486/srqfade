@@ -264,12 +264,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         } else if (error.message.includes('invalid') || error.message.includes('Email address')) {
           errorTitle = "Email Validation Failed";
           errorMessage = `${error.message}. Please check your Supabase Auth settings - email confirmation may need to be disabled for testing, or the email domain may be restricted.`;
+        } else if (error.message.toLowerCase().includes('database') || error.message.includes('trigger') || error.message.includes('profiles')) {
+          errorTitle = "Database Configuration Required";
+          errorMessage = `Database error: ${error.message}. Your Supabase database needs to be configured with the profiles table and triggers. Check the Database Setup section in the documentation.`;
         }
         
         toast({
           title: errorTitle,
           description: errorMessage,
           variant: "destructive",
+          duration: 8000, // Longer duration for important setup errors
         });
         return { error: { ...error, message: errorMessage } };
       }
