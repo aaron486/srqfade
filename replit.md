@@ -251,7 +251,7 @@ The app uses Wouter for client-side routing with compatibility layer in `client/
 - Navigate component for programmatic redirects
 
 ## Testing Results
-**Automated E2E Testing (October 21, 2025):**
+**Automated E2E Testing (October 25, 2025):**
 - ✅ Homepage loads successfully with FADE branding
 - ✅ Navigation to /auth works correctly
 - ✅ Auth page displays Sign In/Sign Up tabs properly
@@ -260,10 +260,21 @@ The app uses Wouter for client-side routing with compatibility layer in `client/
 - ✅ PWA manifest accessible and linked
 - ✅ Service worker registration functional
 - ✅ No critical JavaScript console errors
+- ✅ **Setup page properly detects database configuration status**
+  - Database health checks work: Connection, Profiles Table, Database Trigger
+  - Missing trigger correctly identified with error message
+  - SQL script copy-to-clipboard functionality works
+- ✅ **Signup flow properly handles database errors**
+  - Shows clear error when database trigger is missing
+  - Guides users to setup page when configuration is incomplete
+  - Team selection is optional (users can skip)
+- ⚠️ **Database Setup Required** - Run SQL script in Supabase before signup works
 - ⚠️ **Authentication requires valid Supabase credentials** - Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Replit Secrets
 
-**Manual Testing Checklist** (requires valid Supabase credentials):
-- [ ] Test authentication flow (sign up, sign in, sign out)
+**Manual Testing Checklist** (requires Supabase database configured with SQL script):
+- [ ] Run SQL setup script in Supabase SQL Editor
+- [ ] Verify health checks pass on /setup page
+- [ ] Test authentication flow (sign up with/without teams, sign in, sign out)
 - [ ] Create and share bet stories
 - [ ] Tail and fade other users' picks
 - [ ] Send friend requests and chat messages
