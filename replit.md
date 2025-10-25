@@ -69,6 +69,121 @@ Required secrets for the app to function:
 
 **Without valid Supabase credentials, you will see "Invalid API key" errors during sign up/sign in.**
 
+## Database Setup
+**CRITICAL: Your Supabase database must be configured with the required tables and triggers**
+
+### Current Status
+⚠️ **Database Error**: The application is experiencing a "Database error saving new user" because the Supabase database is not fully configured.
+
+### Required Setup Steps
+
+1. **Go to your Supabase project** at https://supabase.com
+2. **Navigate to SQL Editor** (left sidebar)
+3. **Run the following SQL** to create the profiles table and automatic profile creation trigger:
+
+```sql
+-- Create profiles table
+CREATE TABLE IF NOT EXISTS profiles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE UNIQUE NOT NULL,
+  username TEXT UNIQUE,
+  display_name TEXT,
+  avatar_url TEXT,
+  bettor_level TEXT,
+  favorite_team TEXT,
+  favorite_teams TEXT[],
+  state TEXT,
+  preferred_sportsbook TEXT,
+  instagram_url TEXT,
+  tiktok_url TEXT,
+  x_url TEXT,
+  discord_url TEXT,
+  wins INTEGER DEFAULT 0,
+  losses INTEGER DEFAULT 0,
+  total_bets INTEGER DEFAULT 0,
+  current_streak INTEGER DEFAULT 0,
+  streak_type TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable Row Level Security
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+
+-- Create RLS policies for profiles table
+CREATE POLICY "Public profiles are viewable by everyone" 
+  ON profiles FOR SELECT 
+  USING (true);
+
+CREATE POLICY "Users can insert their own profile" 
+  ON profiles FOR INSERT 
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own profile" 
+  ON profiles FOR UPDATE 
+  USING (auth.uid() = user_id);
+
+-- Function to automatically create profile on user signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER AS $$
+BEGIN
+  INSERT INTO public.profiles (user_id, username, display_name, avatar_url, bettor_level, favorite_team, state, preferred_sportsbook, instagram_url, tiktok_url, x_url, discord_url)
+  VALUES (
+    NEW.id,
+    NEW.raw_user_meta_data->>'username',
+    NEW.raw_user_meta_data->>'display_name',
+    NEW.raw_user_meta_data->>'avatar_url',
+    NEW.raw_user_meta_data->>'bettor_level',
+    NEW.raw_user_meta_data->>'favorite_team',
+    NEW.raw_user_meta_data->>'state',
+    NEW.raw_user_meta_data->>'preferred_sportsbook',
+    NEW.raw_user_meta_data->>'instagram_url',
+    NEW.raw_user_meta_data->>'tiktok_url',
+    NEW.raw_user_meta_data->>'x_url',
+    NEW.raw_user_meta_data->>'discord_url'
+  );
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Trigger to call function on user signup
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- Function to update updated_at timestamp
+CREATE OR REPLACE FUNCTION public.handle_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Trigger to update updated_at on profile updates
+DROP TRIGGER IF EXISTS on_profile_updated ON profiles;
+CREATE TRIGGER on_profile_updated
+  BEFORE UPDATE ON profiles
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+```
+
+4. **Verify the setup** by checking:
+   - Tables appear in the "Table Editor" section
+   - RLS policies are enabled (see "Authentication" > "Policies")
+   - Triggers are created (check SQL Editor)
+
+### Additional Tables Required
+The full FADE application requires these additional tables (listed in Supabase Schema section):
+- `bets`, `picks`, `bet_stories`, `friendships`, `channels`, `channel_members`, `messages`, `bet_actions`, `leaderboard_entries`, `notifications`, `feed_items`, `teams`
+
+**Note**: The above SQL only creates the `profiles` table needed for authentication. You'll need to create the other tables to unlock all features.
+
+### Troubleshooting Database Errors
+- **"Database error saving new user"** → Run the profiles table SQL above
+- **"Profile not found"** → Check RLS policies are configured correctly
+- **"Invalid API key"** → Check environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY)
+
 ## Recent Changes
 ### 2025-10-22: DraftKings Dark Design Implementation
 - ✅ **Color System**: Updated to DraftKings Dark theme with deep blacks (#1a1a1a), neon ice-blue (#60A5FA) and fire-red (#FF4500) accents
