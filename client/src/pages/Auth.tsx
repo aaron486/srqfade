@@ -168,6 +168,18 @@ const Auth = () => {
           setSignupStep('teams');
           fetchTeams();
         }, 500);
+      } else if (result.error.message && (
+        result.error.message.toLowerCase().includes('database') ||
+        result.error.message.toLowerCase().includes('trigger') ||
+        result.error.message.toLowerCase().includes('profiles')
+      )) {
+        // Database setup issue - redirect to setup page
+        toast({
+          title: "Database Setup Required",
+          description: "Redirecting to setup page...",
+          variant: "destructive",
+        });
+        setTimeout(() => navigate('/setup'), 2000);
       }
     } catch (error) {
       // Error is handled by auth context
@@ -177,15 +189,6 @@ const Auth = () => {
   };
 
   const handleTeamSelectionComplete = async () => {
-    if (selectedTeams.length === 0) {
-      toast({
-        title: "Select at least one team",
-        description: "Choose your favorite team(s) to continue",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setLoading(true);
     try {
       // Get current session to ensure we have authenticated user
@@ -201,23 +204,25 @@ const Auth = () => {
         return;
       }
 
-      // Only update favorite_teams - profile already created by trigger
-      const { error } = await supabase
-        .from('profiles')
-        .update({ 
-          favorite_teams: selectedTeams
-        })
-        .eq('user_id', session.user.id);
+      // Only update favorite_teams if any were selected - profile already created by trigger
+      if (selectedTeams.length > 0) {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ 
+            favorite_teams: selectedTeams
+          })
+          .eq('user_id', session.user.id);
 
-      if (error) {
-        console.error('Error saving teams:', error);
-        throw error;
+        if (error) {
+          console.error('Error saving teams:', error);
+          throw error;
+        }
+
+        toast({
+          title: "Teams Saved!",
+          description: `You've selected ${selectedTeams.length} team${selectedTeams.length !== 1 ? 's' : ''}`,
+        });
       }
-
-      toast({
-        title: "Teams Saved!",
-        description: `You've selected ${selectedTeams.length} team${selectedTeams.length !== 1 ? 's' : ''}`,
-      });
 
       navigate('/dashboard', { replace: true });
     } catch (error: any) {

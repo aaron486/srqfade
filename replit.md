@@ -166,6 +166,18 @@ DROP TRIGGER IF EXISTS on_profile_updated ON profiles;
 CREATE TRIGGER on_profile_updated
   BEFORE UPDATE ON profiles
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
+-- Helper function to check if trigger exists (for health checks)
+CREATE OR REPLACE FUNCTION public.check_trigger_exists(trigger_name text)
+RETURNS boolean AS $$
+BEGIN
+  RETURN EXISTS (
+    SELECT 1
+    FROM pg_trigger
+    WHERE tgname = trigger_name
+  );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
 ```
 
 4. **Verify the setup** by checking:
