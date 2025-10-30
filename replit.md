@@ -1,23 +1,36 @@
 # FADE - Social Sports Betting Platform
 
 ## Overview
-FADE is a social-first sports betting platform imported from Lovable that combines community-driven decision-making, real-time engagement, and transparent performance tracking. Built with React, TypeScript, Supabase, and Tailwind CSS.
+FADE is a social-first sports betting platform focused on testing the core betting loop hypothesis: **Will people share bet cards into their group chats?**
+
+Currently at **v0.0 - "The Core Loop"** - focused exclusively on proving people will share bets and engage with friends' picks.
 
 ## Project Structure
 - **Frontend**: React 18 + TypeScript with Wouter routing
-- **Backend**: Supabase (PostgreSQL + Real-time + Auth + Storage)
-- **Styling**: Tailwind CSS with custom fire-to-ice gradient theme
+- **Backend**: Supabase (PostgreSQL + Real-time + Auth)
+- **Styling**: Tailwind CSS with DraftKings Dark theme
 - **State Management**: TanStack Query (React Query)
 - **UI Components**: Shadcn UI with custom FADE design system
 
-## Key Features
-1. **Instagram-Style Stories**: Share betting picks with Tail/Fade/Like/Comment actions
-2. **Five-Tab Navigation**: Feed, Bets, Chat, Leaderboard, Profile (+ Admin for admins)
-3. **Real-Time Updates**: Supabase real-time subscriptions for live bet updates, chat, and notifications
-4. **Betting Management**: Create, track, and settle bets with auto-sync capabilities
-5. **Social Features**: Friends system, group chats, direct messages, leaderboards
-6. **Performance Tracking**: User statistics, win rates, ROI tracking
-7. **Notifications**: Real-time push notifications for picks, comments, and bet settlements
+## v0.0 Features (Core Loop Only)
+1. **Basic Auth**: Email/password sign-up and sign-in
+2. **Instagram-Style Bet Stories**: Share betting picks with Tail/Fade buttons
+3. **Simple Feed**: View friends' bets only
+4. **Bet Management**: Create and track bets
+5. **Barebones Profile**: Username, total bets, wins, and losses only
+6. **Three-Tab Navigation**: Feed, Bets, Profile
+
+## What's NOT in v0.0 (Coming in Later Versions)
+- ❌ No messaging/chat
+- ❌ No AI features
+- ❌ No marketplace
+- ❌ No complex onboarding
+- ❌ No team following
+- ❌ No detailed notifications (except basic re-engagement)
+- ❌ No leaderboards
+- ❌ No verified badges
+- ❌ No celebrity picks
+- ❌ No admin panel
 
 ## Tech Stack
 ### Frontend Dependencies
@@ -32,20 +45,16 @@ FADE is a social-first sports betting platform imported from Lovable that combin
 - Sonner (toast notifications)
 - date-fns (date utilities)
 
-### Supabase Schema
-**Tables**:
-- `profiles`: User profiles with display names, avatars, bios
+### Supabase Schema (v0.0 Core Tables)
+**Essential Tables**:
+- `profiles`: User profiles with username, wins, losses, total_bets
 - `bets`: Betting records with status, odds, outcomes
-- `picks`: Shared betting picks for social features
 - `bet_stories`: Instagram-style story posts for bets
-- `friendships`: Friend relationships and requests
-- `channels`: Chat channels (DM/group)
-- `channel_members`: Channel membership
-- `messages`: Chat messages with real-time updates
-- `bet_actions`: Tail/Fade/Like actions on picks
-- `leaderboard_entries`: Performance rankings
-- `notifications`: User notification system
-- `feed_items`: Curated sports news and updates
+- `bet_actions`: Tail/Fade actions on picks
+- `friendships`: Friend relationships (for feed filtering)
+
+**Future Tables** (not used in v0.0):
+- `picks`, `channels`, `channel_members`, `messages`, `leaderboard_entries`, `notifications`, `feed_items`, `teams`
 
 ### Color Scheme (Fire to Ice)
 - **Primary**: Freezing Blue (200 85% 50-60%) - Wins, positive actions
@@ -197,6 +206,20 @@ The full FADE application requires these additional tables (listed in Supabase S
 - **"Invalid API key"** → Check environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY)
 
 ## Recent Changes
+### 2025-10-30: v0.0 Core Loop Simplification
+- ✅ **Removed Features**: Stripped down to v0.0 per product roadmap
+  - Removed chat/messaging (DiscordChat, chat routes, chat panel from Dashboard)
+  - Removed leaderboard and FadeSection
+  - Removed admin panel
+  - Removed team selection during signup
+  - Removed Groups, Friends, Documentation routes
+  - Removed complex notifications
+- ✅ **Navigation**: Simplified to 3 tabs - Feed, Bets, Profile
+- ✅ **Profile**: Created barebones ProfileView showing only username, wins, losses, total bets
+- ✅ **Auth**: Streamlined signup to go straight to dashboard (no team selection)
+- ✅ **Routes**: Reduced to core routes only (/, /setup, /dashboard, /auth)
+- ✅ **Focus**: Testing the core hypothesis - will people share bet cards?
+
 ### 2025-10-22: DraftKings Dark Design Implementation
 - ✅ **Color System**: Updated to DraftKings Dark theme with deep blacks (#1a1a1a), neon ice-blue (#60A5FA) and fire-red (#FF4500) accents
 - ✅ **Glassmorphism**: Added glass-card, glass-modal, glass-nav utility classes with backdrop blur effects
