@@ -1,0 +1,201 @@
+Project Fade: Version Roadmap
+Aggressive But Disciplined Product Evolution
+
+🎯 The North Star
+Test one hypothesis at a time. Ship fast. Learn faster.
+Each version has a specific goal and a clear gate to the next phase.
+
+v0.0 — "The Core Loop"
+Timeline: Weeks 1-6
+Goal: Prove people will share bet cards into their group chats
+What Ships:
+Basic auth (Apple/Google sign-in)
+Handle creation + age gate (21+)
+Screenshot upload → OCR bet parsing
+Simple bet feed (friends' bets only)
+Tail/Fade buttons (logs action, no social features yet)
+The shareable bet card (the hero feature)
+Barebones profile (username, bet count, W/L record)
+What's Explicitly NOT Included:
+No messaging
+No AI
+No marketplace
+No onboarding flow beyond basics
+No team following
+No notifications (except push to re-engage)
+No leaderboards
+No verified badges
+Success Metrics:
+30% of logged bets get shared externally
+20% of shares result in app installs
+Users return 3+ times in first week
+Cycle
+Lock version - answer all clarification questions
+Build version
+Simultaneously - non-engineering tasks
+Test internally  
+Gate to v0.5:
+✅ 100+ active users
+ ✅ Share rate >25%
+ ✅ Viral coefficient >0.3 (each user brings 0.3+ new users)
+
+v0.5 — "The Social Proof Machine"
+Timeline: Weeks 7-10
+ Goal: Add trust signals and friend discovery to accelerate virality
+What Ships:
+Contact sync / friend finder
+Follow system (find friends already on app)
+Social profile links (IG, X, TikTok display)
+Verified badge for sportsbook API-synced bets
+Basic group leaderboard (your friend circle only)
+Win/loss streaks on profiles
+Team following during onboarding
+"Moment Maker" notifications (10 core triggers only):
+Friend places new bet
+Friend is on hot streak
+Friend tailed/faded your bet
+Your bet won
+Your bet lost
+Game starting soon (for tracked bets)
+What's Still NOT Included:
+No messaging/DMs
+No AI assistant
+No marketplace
+No celebrity/verified bettor content
+No email bet sync
+No odds data or analytics
+No public community features
+Success Metrics:
+Friend discovery drives 40%+ of new follows
+Leaderboard feature used by 60%+ of active users
+Share rate increases to 35%+
+D7 retention hits 40%+
+Gate to v0.75:
+✅ 500+ active users
+ ✅ Organic growth (50%+ from shares, not paid)
+ ✅ Daily active use (users checking app 4+ days/week)
+
+v0.75 — "The Content Engine"
+Timeline: Weeks 11-14
+ Goal: Solve the cold start problem and add content depth
+What Ships:
+Celebrity/verified bettor picks (curated, not UGC yet)
+Team-specific content in feed (scores, matchups, odds)
+Expanded "Moment Maker" notifications (full 50 triggers)
+Global leaderboard (beyond friend circles)
+Enhanced shareable cards (stats, streaks, profile pics)
+Basic bet history and stats on profile
+Email bet slip integration (Phase 1: Manual forward to address)
+What's Still NOT Included:
+No in-app messaging
+No AI assistant/recommendations
+No marketplace/monetization
+No creator communities
+No Kalshi or prediction market integrations
+Success Metrics:
+New users see 5+ bets in feed on first login
+Celebrity picks drive 20%+ engagement
+Email bet sync adopted by 15%+ of users
+Week 1 retention hits 50%+
+Gate to v1.0:
+✅ 2,000+ active users
+ ✅ Proven retention (D30 >30%)
+ ✅ Clear monetization signal (users asking to tip/pay for picks)
+
+v1.0 — "The Platform"
+Timeline: Weeks 15-20
+ Goal: Become the primary betting social network
+What Ships:
+Creator marketplace (sell individual picks)
+Full sportsbook API sync (email auto-import)
+Enhanced profiles (full stats, ROI, favorite teams)
+Basic DMs (1:1 only, no group chats yet)
+Kalshi API integration (prediction markets)
+Live bet tracking and auto-settlement
+Improved shareable assets (branded, templated)
+What's Still NOT Included:
+No group chats/communities
+No full AI assistant (just basic recommendations)
+No odds shopping
+No complex analytics
+Success Metrics:
+10%+ of users purchase at least one pick
+Creator marketplace GMV >$10k/month
+Direct messages increase engagement by 20%+
+Share rate sustained at 30%+
+Gate to v1.5:
+✅ 10,000+ active users
+ ✅ Marketplace proving revenue model
+ ✅ Strong engagement and retention metrics
+
+v1.5 — "The Community Hub"
+Timeline: Weeks 21-28
+ Goal: Enable creator-led communities and deeper engagement
+What Ships:
+Private group chats (small, invite-only)
+Public community channels (Discord-style)
+Creator-hosted communities
+AI-powered personalized feed (recommendations) - Data Upload
+Advanced analytics and insights
+Subscription pick bundles (not just one-offs)
+Success Metrics:
+30%+ of active users in a community
+Communities drive 40%+ of daily engagement
+Subscription revenue >$50k/month
+
+v2.0+ — "The Ecosystem"
+Timeline: Month 7+
+ Goal: Full platform maturity
+What Ships:
+Full AI betting assistant
+Odds shopping and comparison
+Advanced creator tools
+Affiliate partnerships
+Virtual currency/rewards (if needed)
+Expanded sportsbook integrations
+
+📊 Timeline Summary
+Version
+Timeline
+Core Focus
+Key Deliverable
+v0.0
+Weeks 1-6
+Core loop test
+Shareable bet cards
+v0.5
+Weeks 7-10
+Social proof
+Friend discovery + leaderboards
+v0.75
+Weeks 11-14
+Content depth
+Celebrity picks + team content
+v1.0
+Weeks 15-20
+Monetization
+Creator marketplace
+v1.5
+Weeks 21-28
+Communities
+Group chats + channels
+v2.0+
+Month 7+
+Full platform
+AI + ecosystem
+
+
+🚨 Critical Rules
+Never skip a gate. If metrics don't hit, fix the current version before building the next.
+
+
+Each version must work standalone. Don't build features that only make sense in the next version.
+
+
+Aggressive ≠ Reckless. Ship in 6-week cycles, not 6-month cycles, but ship complete features.
+
+
+Test assumptions, not features. Every version proves a hypothesis before adding complexity.
+
+
+The redlines go in v1.0+, not v0. Your friends' ideas aren't wrong—they're just premature.
