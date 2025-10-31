@@ -41,10 +41,17 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Bet Upload**: Screenshot upload with OCR auto-fill via `BetImageUpload` component (powered by OpenAI Vision API).
 - **Bet Stories**: Instagram-style `BetStoryViewer` for displaying bet cards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
-- **Sharing**: `ShareableBetCard` with options for iMessage, Discord, and clipboard.
+- **Sharing**: `ShareableBetCard` with enhanced features:
+  - **User Identity**: Avatar and username display
+  - **User Stats Badge**: W-L record with win rate percentage
+  - **Payout Calculator**: "To Win" and "Total Return" calculations based on American odds
+  - **TAIL Action**: Pre-fills bet confirmation with same selection, odds, and stake
+  - **FADE Action**: Pre-fills opposite bet for manual adjustment and placement
+  - **Share Options**: Copy link, SMS, Discord, Instagram, X (Twitter)
+  - **Public URL**: Live shareable links at `/bet/:betId` route
 - **Feed**: `FeedContent` displays friends' bets in a story format.
 - **Bet Management**: `BetsPage` for upload, creation, and tracking.
-- **Profile**: `ProfileView` shows username, total_bets, wins, and losses.
+- **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and Average EV.
 - **Navigation**: Three-tab `BottomNav` (Feed, Bets, Profile).
 
 ### System Design Choices
