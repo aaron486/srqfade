@@ -368,4 +368,31 @@
   .border.active-elevate-2:not(.no-active-interaction-elevate)::after {
     inset: -1px;
   }
+
+  /* Pulsing animations for win/loss bet cards */
+  @keyframes pulse-green {
+    0%, 100% {
+      box-shadow: 0 0 60px 20px rgba(34, 197, 94, 0.8);
+    }
+    50% {
+      box-shadow: 0 0 80px 30px rgba(34, 197, 94, 1);
+    }
+  }
+
+  @keyframes pulse-red {
+    0%, 100% {
+      box-shadow: 0 0 60px 20px rgba(239, 68, 68, 0.8);
+    }
+    50% {
+      box-shadow: 0 0 80px 30px rgba(239, 68, 68, 1);
+    }
+  }
+
+  .animate-pulse-green {
+    animation: pulse-green 2s ease-in-out infinite;
+  }
+
+  .animate-pulse-red {
+    animation: pulse-red 2s ease-in-out infinite;
+  }
 }

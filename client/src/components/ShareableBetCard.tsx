@@ -492,9 +492,9 @@ export const ShareableBetCard = ({
               ref={cardRef}
               className={`relative overflow-hidden border-0 bg-black text-white rounded-3xl ${
                 bet.status === 'win' 
-                  ? 'ring-4 ring-green-500 shadow-[0_0_30px_rgba(34,197,94,0.6)]' 
+                  ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : bet.status === 'loss' 
-                  ? 'ring-4 ring-red-500 shadow-[0_0_30px_rgba(239,68,68,0.6)]'
+                  ? 'ring-4 ring-red-500 shadow-[0_0_60px_20px_rgba(239,68,68,0.8)] animate-pulse-red'
                   : 'shadow-2xl'
               }`}
             >
