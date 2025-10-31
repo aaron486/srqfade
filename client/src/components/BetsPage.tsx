@@ -511,6 +511,48 @@ export const BetsPage = () => {
     setShowImageUpload(false);
   };
 
+  const handleTailBet = () => {
+    if (!sharingBet) return;
+    
+    // TAIL = Copy the same bet
+    setSelectedBet({
+      sport: sharingBet.sport,
+      event_name: sharingBet.event_name,
+      market: sharingBet.market,
+      selection: sharingBet.selection,
+      odds: sharingBet.odds.toString(),
+      stake_units: sharingBet.stake_units.toString(),
+      notes: `Tailing this pick`
+    });
+    
+    setSharingBet(null);
+    toast({
+      title: "Tailing Bet",
+      description: "Review and place your bet",
+    });
+  };
+
+  const handleFadeBet = () => {
+    if (!sharingBet) return;
+    
+    // FADE = Take the opposite side (conceptually - user will modify)
+    setSelectedBet({
+      sport: sharingBet.sport,
+      event_name: sharingBet.event_name,
+      market: sharingBet.market,
+      selection: `Opposite of ${sharingBet.selection}`,
+      odds: sharingBet.odds.toString(),
+      stake_units: sharingBet.stake_units.toString(),
+      notes: `Fading this pick`
+    });
+    
+    setSharingBet(null);
+    toast({
+      title: "Fading Bet",
+      description: "Adjust the selection and place your bet",
+    });
+  };
+
   const updateBetStatus = async (betId: string, status: 'win' | 'loss' | 'push' | 'pending') => {
     setUpdatingBetId(betId);
     try {
@@ -1242,6 +1284,13 @@ export const BetsPage = () => {
                 notes: sharingBet.notes
               }}
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
+              userStats={{
+                wins: userBets.filter(b => b.status === 'win').length,
+                losses: userBets.filter(b => b.status === 'loss').length,
+                total_bets: userBets.length
+              }}
+              onTail={handleTailBet}
+              onFade={handleFadeBet}
             />
           )}
         </DialogContent>

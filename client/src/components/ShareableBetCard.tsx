@@ -1,10 +1,12 @@
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Copy, Share2, MessageCircle, Send } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Copy, Share2, MessageCircle, Send, TrendingUp, TrendingDown, Flame, Snowflake } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
 import fadeLogo from '@/assets/fade-logo.png';
 
 interface ShareableBetCardProps {
@@ -19,15 +21,43 @@ interface ShareableBetCardProps {
     notes?: string;
   };
   username?: string;
+  userStats?: {
+    wins: number;
+    losses: number;
+    total_bets: number;
+  };
+  onTail?: () => void;
+  onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: ShareableBetCardProps) => {
   const { toast } = useToast();
+  const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
 
   const formatOdds = (odds: number) => {
     return odds > 0 ? `+${odds}` : odds.toString();
   };
+
+  const calculatePayout = () => {
+    const stake = bet.stake_units;
+    const odds = bet.odds;
+    
+    if (odds > 0) {
+      // Positive odds: profit = stake × (odds / 100)
+      return stake * (odds / 100);
+    } else {
+      // Negative odds: profit = stake × (100 / |odds|)
+      return stake * (100 / Math.abs(odds));
+    }
+  };
+
+  const potentialProfit = calculatePayout();
+  const totalReturn = bet.stake_units + potentialProfit;
+
+  const winRate = userStats && userStats.total_bets > 0
+    ? Math.round((userStats.wins / userStats.total_bets) * 100)
+    : 0;
 
   const marketLabels: Record<string, string> = {
     'ML': 'Moneyline',
@@ -179,15 +209,31 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
 
           {/* User info */}
           {username && (
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <span className="text-lg font-bold text-primary">
-                  {username.charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <div>
-                <p className="font-semibold text-foreground">{username}</p>
-                <p className="text-xs text-muted-foreground">logged a bet</p>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center ring-2 ring-primary/20">
+                  <span className="text-xl font-bold text-foreground">
+                    {username.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div>
+                  <p className="font-bold text-foreground">{username}</p>
+                  {userStats && userStats.total_bets > 0 && (
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <Badge variant="outline" className="text-xs px-1.5 py-0">
+                        <TrendingUp className="w-3 h-3 mr-1 text-primary" />
+                        {userStats.wins}W
+                      </Badge>
+                      <Badge variant="outline" className="text-xs px-1.5 py-0">
+                        <TrendingDown className="w-3 h-3 mr-1 text-accent" />
+                        {userStats.losses}L
+                      </Badge>
+                      <span className="text-xs text-primary font-semibold">
+                        {winRate}%
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
@@ -209,12 +255,12 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
               </span>
             </div>
 
-            <div className="p-4 bg-card/50 backdrop-blur rounded-lg border border-border/50">
-              <p className="text-base font-semibold text-foreground mb-3">
+            <div className="p-4 bg-card/50 backdrop-blur rounded-lg border border-border/50 space-y-3">
+              <p className="text-base font-semibold text-foreground">
                 {bet.selection}
               </p>
               
-              <div className="flex items-center justify-between">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">Odds</p>
                   <p className="text-xl font-bold text-primary">
@@ -226,6 +272,23 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
                   <p className="text-xl font-bold text-foreground">
                     {bet.stake_units}u
                   </p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-border/30">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs text-muted-foreground">To Win</p>
+                    <p className="text-lg font-bold text-primary">
+                      +{potentialProfit.toFixed(2)}u
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-xs text-muted-foreground">Total Return</p>
+                    <p className="text-lg font-bold text-foreground">
+                      {totalReturn.toFixed(2)}u
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -246,6 +309,35 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
           </div>
         </div>
       </Card>
+
+      {/* FADE/TAIL Action Buttons */}
+      {user && (onTail || onFade) && (
+        <div className="grid grid-cols-2 gap-3">
+          {onTail && (
+            <Button
+              onClick={onTail}
+              size="lg"
+              className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-bold gap-2"
+              data-testid="button-tail"
+            >
+              <Snowflake className="h-5 w-5" />
+              TAIL
+            </Button>
+          )}
+          {onFade && (
+            <Button
+              onClick={onFade}
+              size="lg"
+              variant="outline"
+              className="w-full border-accent/50 hover:bg-accent/10 hover:border-accent font-bold gap-2"
+              data-testid="button-fade"
+            >
+              <Flame className="h-5 w-5 text-accent" />
+              FADE
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Share Actions */}
       <div className="space-y-3">
