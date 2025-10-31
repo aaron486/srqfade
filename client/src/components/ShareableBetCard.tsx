@@ -31,6 +31,7 @@ interface ShareableBetCardProps {
     stake_units: number;
     notes?: string;
     card_image_url?: string | null;
+    status?: 'pending' | 'win' | 'loss' | 'push';
   };
   username?: string;
   avatarUrl?: string;
@@ -489,7 +490,13 @@ export const ShareableBetCard = ({
           <div className="w-full flex-shrink-0">
             <Card 
               ref={cardRef}
-              className="relative overflow-hidden border-0 bg-black text-white shadow-2xl rounded-3xl"
+              className={`relative overflow-hidden border-0 bg-black text-white rounded-3xl ${
+                bet.status === 'win' 
+                  ? 'ring-4 ring-green-500 shadow-[0_0_30px_rgba(34,197,94,0.6)]' 
+                  : bet.status === 'loss' 
+                  ? 'ring-4 ring-red-500 shadow-[0_0_30px_rgba(239,68,68,0.6)]'
+                  : 'shadow-2xl'
+              }`}
             >
               <div className="relative p-6 space-y-5">
                 {/* Header: Profile + Logo */}
