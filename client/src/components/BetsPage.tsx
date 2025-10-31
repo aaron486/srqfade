@@ -16,11 +16,13 @@ import {
   Check,
   X,
   Minus,
-  Trash2
+  Trash2,
+  Share2
 } from 'lucide-react';
 import { BetForm } from '@/components/BetForm';
 import BetConfirmation from '@/components/BetConfirmation';
 import BetImageUpload from '@/components/BetImageUpload';
+import { ShareableBetCard } from '@/components/ShareableBetCard';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 interface Game {
@@ -295,6 +297,8 @@ export const BetsPage = () => {
   const [showBetForm, setShowBetForm] = useState(false);
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [updatingBetId, setUpdatingBetId] = useState<string | null>(null);
+  const [sharingBet, setSharingBet] = useState<UserBet | null>(null);
+  const [userProfile, setUserProfile] = useState<{ username?: string; display_name?: string } | null>(null);
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -310,7 +314,25 @@ export const BetsPage = () => {
     loadFriendPicks();
     loadUserBets();
     loadAllBets();
+    loadUserProfile();
   }, [user]);
+
+  const loadUserProfile = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('username, display_name')
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) throw error;
+      setUserProfile(data);
+    } catch (error) {
+      console.error('Error loading user profile:', error);
+    }
+  };
 
   const loadGames = async () => {
     setLoading(true);
@@ -831,63 +853,76 @@ export const BetsPage = () => {
                           {formatTime(bet.placed_at)}
                         </div>
                         
-                        {bet.status === 'pending' && (
-                          <div className="flex gap-1">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 px-2 text-green-600 hover:bg-green-50 hover:text-green-700"
-                              onClick={() => updateBetStatus(bet.id, 'win')}
-                              disabled={updatingBetId === bet.id}
-                            >
-                              <Check className="w-4 h-4 mr-1" />
-                              Win
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
-                              onClick={() => updateBetStatus(bet.id, 'loss')}
-                              disabled={updatingBetId === bet.id}
-                            >
-                              <X className="w-4 h-4 mr-1" />
-                              Loss
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              className="h-8 px-2"
-                              onClick={() => updateBetStatus(bet.id, 'push')}
-                              disabled={updatingBetId === bet.id}
-                            >
-                              <Minus className="w-4 h-4 mr-1" />
-                              Push
-                            </Button>
-                          </div>
-                        )}
-                        
-                        {bet.status !== 'pending' && (
-                          <div className="flex gap-1">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 px-2 text-muted-foreground hover:text-foreground"
-                              onClick={() => updateBetStatus(bet.id, 'pending')}
-                              disabled={updatingBetId === bet.id}
-                            >
-                              <RefreshCw className="w-4 h-4 mr-1" />
-                              Reset
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-8 px-2 text-destructive hover:bg-destructive/10"
-                              onClick={() => deleteBet(bet.id)}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        )}
+                        <div className="flex gap-1">
+                          {/* Share Button - Always visible */}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-2"
+                            onClick={() => setSharingBet(bet)}
+                            data-testid="button-share-bet"
+                          >
+                            <Share2 className="w-4 h-4" />
+                          </Button>
+                          
+                          {bet.status === 'pending' && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 px-2 text-green-600 hover:bg-green-50 hover:text-green-700"
+                                onClick={() => updateBetStatus(bet.id, 'win')}
+                                disabled={updatingBetId === bet.id}
+                              >
+                                <Check className="w-4 h-4 mr-1" />
+                                Win
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
+                                onClick={() => updateBetStatus(bet.id, 'loss')}
+                                disabled={updatingBetId === bet.id}
+                              >
+                                <X className="w-4 h-4 mr-1" />
+                                Loss
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-8 px-2"
+                                onClick={() => updateBetStatus(bet.id, 'push')}
+                                disabled={updatingBetId === bet.id}
+                              >
+                                <Minus className="w-4 h-4 mr-1" />
+                                Push
+                              </Button>
+                            </>
+                          )}
+                          
+                          {bet.status !== 'pending' && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                                onClick={() => updateBetStatus(bet.id, 'pending')}
+                                disabled={updatingBetId === bet.id}
+                              >
+                                <RefreshCw className="w-4 h-4 mr-1" />
+                                Reset
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-8 px-2 text-destructive hover:bg-destructive/10"
+                                onClick={() => deleteBet(bet.id)}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
@@ -1162,6 +1197,27 @@ export const BetsPage = () => {
             onBetExtracted={handleBetExtracted}
             onCancel={() => setShowImageUpload(false)}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Share Bet Dialog */}
+      <Dialog open={!!sharingBet} onOpenChange={(open) => !open && setSharingBet(null)}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-6">
+          {sharingBet && (
+            <ShareableBetCard
+              bet={{
+                id: sharingBet.id,
+                sport: sharingBet.sport,
+                event_name: sharingBet.event_name,
+                market: sharingBet.market,
+                selection: sharingBet.selection,
+                odds: sharingBet.odds,
+                stake_units: sharingBet.stake_units,
+                notes: sharingBet.notes
+              }}
+              username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>
