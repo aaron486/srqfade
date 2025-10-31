@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,6 +43,12 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState(betDetails);
+
+  // Update form data when betDetails prop changes (e.g., from OCR)
+  useEffect(() => {
+    console.log('[BetConfirmation] Received betDetails:', betDetails);
+    setFormData(betDetails);
+  }, [betDetails]);
 
   const handleChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
