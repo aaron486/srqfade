@@ -99,6 +99,20 @@ export const ShareableBetCard = ({
     return `${baseUrl}/bet/${bet.id}`;
   };
 
+  const getSportEmoji = (sport: string) => {
+    const sportLower = sport.toLowerCase();
+    if (sportLower.includes('nfl') || sportLower.includes('football')) return '🏈';
+    if (sportLower.includes('nba') || sportLower.includes('basketball')) return '🏀';
+    if (sportLower.includes('mlb') || sportLower.includes('baseball')) return '⚾';
+    if (sportLower.includes('nhl') || sportLower.includes('hockey')) return '🏒';
+    if (sportLower.includes('soccer') || sportLower.includes('mls') || sportLower.includes('premier')) return '⚽';
+    if (sportLower.includes('tennis')) return '🎾';
+    if (sportLower.includes('golf')) return '⛳';
+    if (sportLower.includes('mma') || sportLower.includes('ufc') || sportLower.includes('boxing')) return '🥊';
+    if (sportLower.includes('racing') || sportLower.includes('nascar') || sportLower.includes('f1')) return '🏎️';
+    return '🎯'; // Default for general sports betting
+  };
+
   const getBetText = () => {
     const betUrl = getBetUrl();
     const urlText = betUrl ? `\n\n${betUrl}` : '';
@@ -461,7 +475,7 @@ export const ShareableBetCard = ({
                   <div className="space-y-3">
                     <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
                       <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-                        🏈
+                        {getSportEmoji(bet.sport)}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-lg font-bold text-white mb-0.5">
