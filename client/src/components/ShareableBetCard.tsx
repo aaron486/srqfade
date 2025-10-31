@@ -215,18 +215,22 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
           >
             <div className="relative p-6 space-y-5">
               {/* Header: Profile + Logo */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <Avatar className="w-16 h-16 ring-2 ring-white/20">
-                    <AvatarImage src={avatarUrl} alt={username} />
-                    <AvatarFallback className="bg-gradient-to-br from-primary/60 to-accent/60 text-xl font-bold">
-                      {username?.charAt(0).toUpperCase() || 'A'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1">
-                    <img src={fadeLogo} alt="FADE" className="h-8 mb-1 brightness-0 invert" />
-                    <p className="text-white font-semibold">@{username || 'anonymous'}</p>
-                  </div>
+              <div className="flex items-center gap-4">
+                <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
+                  <AvatarImage src={avatarUrl} alt={username} />
+                  <AvatarFallback className="bg-gradient-to-br from-primary/60 to-accent/60 text-2xl font-bold">
+                    {username?.charAt(0).toUpperCase() || 'A'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <img 
+                    src={fadeLogo} 
+                    alt="FADE" 
+                    className="h-10 mb-1.5 brightness-0 invert" 
+                  />
+                  <p className="text-white font-semibold text-lg tracking-wide">
+                    @{username || 'anonymous'}
+                  </p>
                 </div>
               </div>
 
