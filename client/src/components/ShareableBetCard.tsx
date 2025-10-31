@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Copy, Share2, MessageCircle, Send, TrendingUp, Flame, Snowflake } from 'lucide-react';
+import { Copy, Share2, MessageCircle, Send, TrendingUp, TrendingDown, Flame, Snowflake, Zap, Target } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -44,10 +44,8 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
     const odds = bet.odds;
     
     if (odds > 0) {
-      // Positive odds: profit = stake × (odds / 100)
       return stake * (odds / 100);
     } else {
-      // Negative odds: profit = stake × (100 / |odds|)
       return stake * (100 / Math.abs(odds));
     }
   };
@@ -135,7 +133,6 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
       return;
     }
     
-    // Copy link for Instagram Stories
     navigator.clipboard.writeText(betUrl);
     toast({
       title: "Link Copied!",
@@ -184,142 +181,154 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
   };
 
   return (
-    <div className="space-y-6 w-full max-w-md mx-auto">
-      {/* Shareable Visual Card */}
+    <div className="space-y-4 w-full max-w-md mx-auto">
+      {/* Dynamic Shareable Visual Card */}
       <Card 
         ref={cardRef}
-        className="relative overflow-hidden border-2 border-primary/20 bg-gradient-to-br from-background via-background to-primary/5"
+        className="relative overflow-hidden border-2 bg-gradient-to-br from-card via-card/95 to-card shadow-2xl"
       >
-        {/* Decorative background elements */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/10 rounded-full blur-2xl" />
+        {/* Animated background elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-accent/5 animate-pulse" style={{ animationDuration: '3s' }} />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-primary/20 to-transparent rounded-full blur-3xl opacity-50" />
+        <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-accent/20 to-transparent rounded-full blur-3xl opacity-50" />
         
-        <div className="relative p-6 space-y-4">
-          {/* Header with logo */}
+        {/* Fire to Ice gradient border glow */}
+        <div className="absolute inset-0 bg-gradient-to-r from-accent via-primary to-primary opacity-20 blur-xl" />
+        
+        <div className="relative p-6 space-y-5">
+          {/* Header with logo and animated accent */}
           <div className="flex items-center justify-between">
-            <img src={fadeLogo} alt="FADE" className="h-8" />
-            <span className="text-xs font-medium text-muted-foreground">
-              {new Date().toLocaleDateString()}
-            </span>
+            <div className="flex items-center gap-2">
+              <img src={fadeLogo} alt="FADE" className="h-9 drop-shadow-lg" />
+              <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            </div>
+            <Badge variant="outline" className="bg-background/50 backdrop-blur-sm">
+              {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </Badge>
           </div>
 
-          {/* User info */}
+          {/* User info with enhanced styling */}
           {username && (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Avatar className="w-12 h-12 ring-2 ring-primary/20">
-                  <AvatarImage src={avatarUrl} alt={username} />
-                  <AvatarFallback className="bg-gradient-to-br from-primary/30 to-accent/30 text-xl font-bold text-foreground">
-                    {username.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-1">
-                  <p className="font-bold text-foreground">{username}</p>
-                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                    {fadeScore !== undefined && (
-                      <Badge 
-                        variant="outline" 
-                        className={`text-xs px-2 py-0.5 ${getFadeRanking(fadeScore).color}`}
-                      >
-                        <TrendingUp className="w-3 h-3 mr-1" />
-                        {getFadeRanking(fadeScore).tier} • {Math.round(fadeScore)}
-                      </Badge>
-                    )}
-                    {userRank !== undefined && (
-                      <Badge variant="outline" className="text-xs px-2 py-0.5 text-muted-foreground">
-                        Ranked #{userRank.toLocaleString()}
-                      </Badge>
-                    )}
-                  </div>
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-background/80 to-background/50 backdrop-blur-sm border border-border/50">
+              <Avatar className="w-14 h-14 ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
+                <AvatarImage src={avatarUrl} alt={username} />
+                <AvatarFallback className="bg-gradient-to-br from-primary/40 to-accent/40 text-xl font-bold">
+                  {username.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-lg text-foreground truncate">{username}</p>
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  {fadeScore !== undefined && (
+                    <Badge 
+                      variant="outline" 
+                      className={`text-xs px-2.5 py-0.5 font-semibold ${getFadeRanking(fadeScore).color} bg-background/50`}
+                    >
+                      <TrendingUp className="w-3 h-3 mr-1" />
+                      {getFadeRanking(fadeScore).tier} • {Math.round(fadeScore)}
+                    </Badge>
+                  )}
+                  {userRank !== undefined && (
+                    <Badge variant="outline" className="text-xs px-2.5 py-0.5 bg-background/50">
+                      #{userRank.toLocaleString()}
+                    </Badge>
+                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Bet Details */}
-          <div className="space-y-3 pt-2">
-            <div className="space-y-1">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          {/* Bet Details Card with enhanced visuals */}
+          <div className="relative">
+            {/* Sport badge with icon */}
+            <div className="flex items-center gap-2 mb-3">
+              <Target className="w-4 h-4 text-primary" />
+              <span className="text-xs font-bold text-primary uppercase tracking-widest">
                 {bet.sport}
-              </p>
-              <p className="text-lg font-bold text-foreground leading-tight">
-                {bet.event_name}
-              </p>
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-1 bg-primary/10 text-primary text-xs font-semibold rounded">
+            {/* Event name with gradient text */}
+            <h3 className="text-xl font-extrabold text-foreground leading-tight mb-4 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+              {bet.event_name}
+            </h3>
+
+            {/* Market type badge */}
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-primary/20 to-primary/10 border border-primary/30 rounded-full mb-4">
+              <Zap className="w-3.5 h-3.5 text-primary" />
+              <span className="text-sm font-bold text-primary">
                 {marketLabels[bet.market] || bet.market}
               </span>
             </div>
 
-            <div className="p-4 bg-card/50 backdrop-blur rounded-lg border border-border/50 space-y-3">
-              <p className="text-base font-semibold text-foreground">
-                {bet.selection}
-              </p>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-xs text-muted-foreground">Odds</p>
-                  <p className="text-xl font-bold text-primary">
+            {/* Selection and odds showcase */}
+            <div className="p-5 bg-gradient-to-br from-muted/50 via-muted/30 to-transparent backdrop-blur rounded-2xl border border-border/50 shadow-lg space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-lg font-bold text-foreground flex-1">
+                  {bet.selection}
+                </p>
+                <div className="text-right">
+                  <p className="text-3xl font-black bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">
                     {formatOdds(bet.odds)}
                   </p>
                 </div>
-                <div className="text-right">
-                  <p className="text-xs text-muted-foreground">Stake</p>
+              </div>
+              
+              {/* Stake and payout grid */}
+              <div className="grid grid-cols-3 gap-3 pt-4 border-t border-border/30">
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Stake</p>
                   <p className="text-xl font-bold text-foreground">
-                    {bet.stake_units}u
+                    {bet.stake_units}<span className="text-sm text-muted-foreground">u</span>
                   </p>
                 </div>
-              </div>
-
-              <div className="pt-3 border-t border-border/30">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground">To Win</p>
-                    <p className="text-lg font-bold text-primary">
-                      +{potentialProfit.toFixed(2)}u
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Total Return</p>
-                    <p className="text-lg font-bold text-foreground">
-                      {totalReturn.toFixed(2)}u
-                    </p>
-                  </div>
+                <div className="text-center border-x border-border/30">
+                  <p className="text-xs text-muted-foreground mb-1">To Win</p>
+                  <p className="text-xl font-bold text-primary">
+                    +{potentialProfit.toFixed(1)}<span className="text-sm">u</span>
+                  </p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs text-muted-foreground mb-1">Total</p>
+                  <p className="text-xl font-bold text-foreground">
+                    {totalReturn.toFixed(1)}<span className="text-sm text-muted-foreground">u</span>
+                  </p>
                 </div>
               </div>
             </div>
 
+            {/* Notes section */}
             {bet.notes && (
-              <div className="p-3 bg-muted/30 rounded-lg">
-                <p className="text-xs text-muted-foreground mb-1">Notes</p>
-                <p className="text-sm text-foreground italic">{bet.notes}</p>
+              <div className="mt-4 p-4 bg-gradient-to-r from-muted/40 to-muted/20 rounded-xl border border-border/30">
+                <p className="text-xs font-semibold text-muted-foreground mb-1.5 uppercase tracking-wide">Analysis</p>
+                <p className="text-sm text-foreground/90 leading-relaxed italic">"{bet.notes}"</p>
               </div>
             )}
           </div>
 
-          {/* Footer */}
-          <div className="pt-3 border-t border-border/30">
-            <p className="text-xs text-center text-muted-foreground">
+          {/* Footer branding */}
+          <div className="pt-4 border-t border-border/30">
+            <p className="text-xs text-center font-medium bg-gradient-to-r from-muted-foreground via-foreground/60 to-muted-foreground bg-clip-text text-transparent">
               Bet Together on FADE 🎯
             </p>
           </div>
         </div>
       </Card>
 
-      {/* FADE/TAIL Action Buttons */}
+      {/* Dynamic TAIL/FADE Action Buttons */}
       {user && (onTail || onFade) && (
         <div className="grid grid-cols-2 gap-3">
           {onTail && (
             <Button
               onClick={onTail}
               size="lg"
-              className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-primary-foreground font-bold gap-2"
+              className="relative w-full h-14 bg-gradient-to-r from-primary via-primary to-primary/90 hover:from-primary/95 hover:via-primary/90 hover:to-primary/80 text-primary-foreground font-black text-base tracking-wide shadow-lg hover:shadow-xl hover:shadow-primary/20 transition-all duration-300 overflow-hidden group"
               data-testid="button-tail"
             >
-              <Snowflake className="h-5 w-5" />
-              TAIL
+              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 group-hover:translate-x-full transition-transform duration-500" />
+              <Snowflake className="h-5 w-5 mr-2 group-hover:rotate-12 transition-transform" />
+              TAIL THIS PICK
+              <TrendingUp className="h-4 w-4 ml-2 opacity-0 group-hover:opacity-100 transition-opacity" />
             </Button>
           )}
           {onFade && (
@@ -327,90 +336,96 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
               onClick={onFade}
               size="lg"
               variant="outline"
-              className="w-full border-accent/50 hover:bg-accent/10 hover:border-accent font-bold gap-2"
+              className="relative w-full h-14 border-2 border-accent/60 bg-gradient-to-r from-accent/10 to-accent/5 hover:from-accent/20 hover:to-accent/15 hover:border-accent text-accent font-black text-base tracking-wide shadow-lg hover:shadow-xl hover:shadow-accent/20 transition-all duration-300 overflow-hidden group"
               data-testid="button-fade"
             >
-              <Flame className="h-5 w-5 text-accent" />
-              FADE
+              <div className="absolute inset-0 bg-gradient-to-r from-accent/0 via-accent/20 to-accent/0 group-hover:translate-x-full transition-transform duration-500" />
+              <Flame className="h-5 w-5 mr-2 group-hover:scale-110 transition-transform" />
+              FADE THIS PICK
+              <TrendingDown className="h-4 w-4 ml-2 opacity-0 group-hover:opacity-100 transition-opacity" />
             </Button>
           )}
         </div>
       )}
 
       {/* Share Actions */}
-      <div className="space-y-3">
-        <p className="text-sm font-medium text-center text-muted-foreground">
-          Share Your Bet
-        </p>
+      <div className="space-y-3 pt-2">
+        <div className="flex items-center gap-2 justify-center">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Share Your Pick
+          </p>
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+        </div>
         
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           <Button 
             onClick={handleCopy}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-copy-link"
           >
-            <Copy className="h-4 w-4" />
-            Copy Link
+            <Copy className="h-3.5 w-3.5" />
           </Button>
           
           <Button 
             onClick={handleShare}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-share"
           >
-            <Share2 className="h-4 w-4" />
-            Share
+            <Share2 className="h-3.5 w-3.5" />
           </Button>
           
           <Button 
             onClick={handleSMS}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-imessage"
           >
-            <MessageCircle className="h-4 w-4" />
-            iMessage
+            <MessageCircle className="h-3.5 w-3.5" />
           </Button>
           
           <Button 
             onClick={handleInstagram}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-instagram"
           >
-            <FaInstagram className="h-4 w-4" />
-            Instagram
+            <FaInstagram className="h-3.5 w-3.5" />
           </Button>
           
           <Button 
             onClick={handleTwitter}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-twitter"
           >
-            <FaXTwitter className="h-4 w-4" />
-            X
+            <FaXTwitter className="h-3.5 w-3.5" />
           </Button>
           
           <Button 
             onClick={handleDiscord}
             variant="outline" 
-            className="w-full gap-2"
+            size="sm"
+            className="w-full hover-elevate"
             data-testid="button-discord"
           >
-            <Send className="h-4 w-4" />
-            Discord
+            <Send className="h-3.5 w-3.5" />
           </Button>
         </div>
         
         {bet.id && (
           <div className="pt-3 border-t border-border/30">
-            <p className="text-xs text-center text-muted-foreground mb-2">
+            <p className="text-xs text-center text-muted-foreground mb-2 font-medium">
               Live Link
             </p>
-            <code className="block text-xs bg-muted/30 px-3 py-2 rounded text-center break-all" data-testid="text-share-url">
+            <code className="block text-xs bg-muted/30 px-3 py-2 rounded-lg text-center break-all font-mono" data-testid="text-share-url">
               {getBetUrl()}
             </code>
           </div>
