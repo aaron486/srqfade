@@ -26,21 +26,22 @@ export const useBetSettlement = () => {
   }, [toast]);
 
   useEffect(() => {
+    // Temporarily disabled - Edge Function not deployed yet
     // Check for bet settlements every 15 minutes (reduced frequency to avoid rate limits)
-    const interval = setInterval(() => {
-      settleBets();
-    }, 900000); // 15 minutes instead of 5
+    // const interval = setInterval(() => {
+    //   settleBets();
+    // }, 900000); // 15 minutes instead of 5
 
     // Don't run immediately on mount to reduce initial load
     // Run first check after 1 minute
-    const initialTimeout = setTimeout(() => {
-      settleBets();
-    }, 60000);
+    // const initialTimeout = setTimeout(() => {
+    //   settleBets();
+    // }, 60000);
 
-    return () => {
-      clearInterval(interval);
-      clearTimeout(initialTimeout);
-    };
+    // return () => {
+    //   clearInterval(interval);
+    //   clearTimeout(initialTimeout);
+    // };
   }, [settleBets]);
 
   return { settleBets };
