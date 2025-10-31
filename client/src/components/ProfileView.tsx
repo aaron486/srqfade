@@ -4,7 +4,10 @@ import { Card } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { LogOut, TrendingUp, TrendingDown } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { LogOut, TrendingUp, TrendingDown, Edit, Camera } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from '@/hooks/useRouter';
 import { useToast } from '@/hooks/use-toast';
@@ -29,10 +32,22 @@ export const ProfileView = () => {
   const { toast } = useToast();
   const [userBets, setUserBets] = useState<UserBet[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editUsername, setEditUsername] = useState('');
+  const [editDisplayName, setEditDisplayName] = useState('');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
 
   useEffect(() => {
     loadUserBets();
   }, [user]);
+
+  useEffect(() => {
+    if (userProfile && editDialogOpen) {
+      setEditUsername(userProfile.username || '');
+      setEditDisplayName(userProfile.display_name || '');
+    }
+  }, [userProfile, editDialogOpen]);
 
   const loadUserBets = async () => {
     if (!user) return;
@@ -66,6 +81,106 @@ export const ProfileView = () => {
       description: "You've been successfully signed out",
     });
     navigate('/auth');
+  };
+
+  const handleAvatarUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!user || !event.target.files || event.target.files.length === 0) return;
+
+    const file = event.target.files[0];
+    
+    if (!file.type.startsWith('image/')) {
+      toast({
+        title: "Invalid file type",
+        description: "Please upload an image file",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast({
+        title: "File too large",
+        description: "Please upload an image smaller than 5MB",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setUploadingAvatar(true);
+
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}-${Math.random()}.${fileExt}`;
+      const filePath = `${fileName}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, file, { upsert: true });
+
+      if (uploadError) throw uploadError;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      const { error: updateError } = await supabase
+        .from('profiles')
+        .update({ avatar_url: publicUrl })
+        .eq('user_id', user.id);
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "Avatar Updated",
+        description: "Your profile picture has been successfully updated",
+      });
+      
+      window.location.reload();
+    } catch (error: any) {
+      console.error('Error uploading avatar:', error);
+      toast({
+        title: "Upload Failed",
+        description: error.message || "Failed to upload avatar",
+        variant: "destructive",
+      });
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    if (!user) return;
+
+    setSavingProfile(true);
+
+    try {
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          username: editUsername || null,
+          display_name: editDisplayName || null,
+        })
+        .eq('user_id', user.id);
+
+      if (error) throw error;
+
+      toast({
+        title: "Profile Updated",
+        description: "Your profile has been successfully updated",
+      });
+      
+      setEditDialogOpen(false);
+      window.location.reload();
+    } catch (error: any) {
+      console.error('Error saving profile:', error);
+      toast({
+        title: "Save Failed",
+        description: error.message || "Failed to save profile",
+        variant: "destructive",
+      });
+    } finally {
+      setSavingProfile(false);
+    }
   };
 
   // Calculate EV (Expected Value) for a bet
@@ -143,14 +258,29 @@ export const ProfileView = () => {
         {/* Profile Header */}
         <Card className="glass-card p-6">
           <div className="flex flex-col items-center gap-4">
-            <Avatar className="h-24 w-24 ring-2 ring-primary/20">
-              <AvatarImage src={userProfile.avatar_url || undefined} />
-              <AvatarFallback className="text-2xl bg-gradient-to-br from-accent to-primary text-white font-bold">
-                {displayName.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
+            <div className="relative">
+              <Avatar className="h-24 w-24 ring-2 ring-primary/20">
+                <AvatarImage src={userProfile.avatar_url || undefined} />
+                <AvatarFallback className="text-2xl bg-gradient-to-br from-accent to-primary text-white font-bold">
+                  {displayName.charAt(0).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <label htmlFor="avatar-upload" className="absolute bottom-0 right-0 cursor-pointer">
+                <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-lg hover:bg-primary/90 transition">
+                  <Camera className="h-4 w-4" />
+                </div>
+                <input
+                  id="avatar-upload"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
+                  className="hidden"
+                />
+              </label>
+            </div>
             
-            <div className="text-center">
+            <div className="text-center w-full">
               <h2 className="text-2xl font-bold" data-testid="text-username">
                 {displayName}
               </h2>
@@ -160,6 +290,56 @@ export const ProfileView = () => {
                 </p>
               )}
             </div>
+
+            <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm" className="w-full">
+                  <Edit className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Edit Profile</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username</Label>
+                    <Input
+                      id="username"
+                      placeholder="Enter username"
+                      value={editUsername}
+                      onChange={(e) => setEditUsername(e.target.value)}
+                      data-testid="input-edit-username"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      This will be shown as @{editUsername || 'username'}
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="display-name">Display Name</Label>
+                    <Input
+                      id="display-name"
+                      placeholder="Enter display name"
+                      value={editDisplayName}
+                      onChange={(e) => setEditDisplayName(e.target.value)}
+                      data-testid="input-edit-display-name"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      Your public display name
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleSaveProfile}
+                    disabled={savingProfile}
+                    className="w-full"
+                    data-testid="button-save-profile"
+                  >
+                    {savingProfile ? 'Saving...' : 'Save Changes'}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </Card>
 
