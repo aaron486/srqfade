@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AlertCircle, Check } from 'lucide-react';
-import { FaApple, FaGoogle } from 'react-icons/fa';
+import { FaApple } from 'react-icons/fa';
 import { useAuth, emailSchema, passwordSchema, usernameSchema } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import fadeLogo from "@assets/Fade Black_1761882235365.png";
@@ -20,7 +20,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-  const { signIn, signUp, signInWithGoogle, signInWithApple, user } = useAuth();
+  const { signIn, signUp, signInWithApple, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -139,42 +139,27 @@ const Auth = () => {
           description: "Your account has been created",
         });
         setTimeout(() => navigate('/dashboard', { replace: true }), 1000);
-      } else if (result.error.message && (
-        result.error.message.toLowerCase().includes('database') ||
-        result.error.message.toLowerCase().includes('trigger') ||
-        result.error.message.toLowerCase().includes('profiles')
-      )) {
-        // Database setup issue - redirect to setup page
-        toast({
-          title: "Database Setup Required",
-          description: "Redirecting to setup page...",
-          variant: "destructive",
-        });
-        setTimeout(() => navigate('/setup'), 2000);
+      } else {
+        // Check for common setup issues
+        const errorMsg = result.error.message?.toLowerCase() || '';
+        if (errorMsg.includes('database') || 
+            errorMsg.includes('trigger') || 
+            errorMsg.includes('profiles') ||
+            errorMsg.includes('relation') ||
+            errorMsg.includes('does not exist')) {
+          // Database setup issue - redirect to setup page
+          toast({
+            title: "Database Setup Required",
+            description: "Your Supabase database needs to be configured. Redirecting to setup page...",
+            variant: "destructive",
+            duration: 5000,
+          });
+          setTimeout(() => navigate('/setup'), 2000);
+        }
+        // Other errors are already handled by AuthContext and shown via toast
       }
     } catch (error) {
       // Error is handled by auth context
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    // v0.0: Age gate check for OAuth
-    if (!ageConfirmed) {
-      toast({
-        title: "Age Verification Required",
-        description: "You must be 21+ to use FADE",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await signInWithGoogle();
-    } catch (error) {
-      // Error handled in context
     } finally {
       setLoading(false);
     }
@@ -293,7 +278,7 @@ const Auth = () => {
               <CardHeader>
                 <CardTitle className="text-2xl">Create Account</CardTitle>
                 <CardDescription className="text-foreground/70">
-                  Sign up with Google or Apple - fast and secure
+                  Sign up with Apple or email - fast and secure
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -315,31 +300,17 @@ const Auth = () => {
                 </div>
 
                 {/* OAuth Buttons */}
-                <div className="space-y-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleGoogleSignIn}
-                    disabled={loading || !ageConfirmed}
-                    className="w-full h-12 font-semibold text-base border-2"
-                    data-testid="button-google-signin"
-                  >
-                    <FaGoogle className="mr-2 h-5 w-5" />
-                    Continue with Google
-                  </Button>
-                  
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleAppleSignIn}
-                    disabled={loading || !ageConfirmed}
-                    className="w-full h-12 font-semibold text-base border-2"
-                    data-testid="button-apple-signin"
-                  >
-                    <FaApple className="mr-2 h-5 w-5" />
-                    Continue with Apple
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleAppleSignIn}
+                  disabled={loading || !ageConfirmed}
+                  className="w-full h-12 font-semibold text-base border-2"
+                  data-testid="button-apple-signin"
+                >
+                  <FaApple className="mr-2 h-5 w-5" />
+                  Continue with Apple
+                </Button>
 
                 {/* Divider */}
                 <div className="relative">

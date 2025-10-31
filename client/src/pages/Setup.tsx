@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle2, XCircle, Copy, ExternalLink, AlertCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import fadeLogo from "@/assets/fade-logo.png";
+import fadeLogo from "@assets/Fade Black_1761882235365.png";
 
 interface DatabaseCheck {
   name: string;
