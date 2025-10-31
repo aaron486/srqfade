@@ -287,7 +287,7 @@ const MOCK_GAMES: Game[] = [
 ];
 
 export const BetsPage = () => {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const { toast } = useToast();
   const [games, setGames] = useState<Game[]>([]);
   const [friendPicks, setFriendPicks] = useState<FriendPick[]>([]);
@@ -298,13 +298,6 @@ export const BetsPage = () => {
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [updatingBetId, setUpdatingBetId] = useState<string | null>(null);
   const [sharingBet, setSharingBet] = useState<UserBet | null>(null);
-  const [userProfile, setUserProfile] = useState<{ 
-    username?: string; 
-    display_name?: string;
-    avatar_url?: string;
-    fade_score?: number;
-    user_rank?: number;
-  } | null>(null);
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -320,43 +313,7 @@ export const BetsPage = () => {
     loadFriendPicks();
     loadUserBets();
     loadAllBets();
-    loadUserProfile();
   }, [user]);
-
-  const loadUserProfile = async () => {
-    if (!user) return;
-
-    try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('username, display_name, avatar_url, fade_score')
-        .eq('user_id', user.id)
-        .single();
-
-      if (error) throw error;
-      if (data) {
-        const userFadeScore = (data as any).fade_score ?? 50;
-        
-        // Calculate user rank based on fade score
-        const { count: higherRankedCount } = await supabase
-          .from('profiles')
-          .select('*', { count: 'exact', head: true })
-          .gt('fade_score', userFadeScore);
-        
-        const userRank = (higherRankedCount ?? 0) + 1;
-        
-        setUserProfile({
-          username: data.username ?? undefined,
-          display_name: data.display_name ?? undefined,
-          avatar_url: data.avatar_url ?? undefined,
-          fade_score: userFadeScore,
-          user_rank: userRank
-        });
-      }
-    } catch (error) {
-      console.error('Error loading user profile:', error);
-    }
-  };
 
   const loadGames = async () => {
     setLoading(true);
@@ -1303,9 +1260,8 @@ export const BetsPage = () => {
                 notes: sharingBet.notes
               }}
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
-              avatarUrl={userProfile?.avatar_url}
-              fadeScore={userProfile?.fade_score}
-              userRank={userProfile?.user_rank}
+              avatarUrl={userProfile?.avatar_url || undefined}
+              fadeScore={50}
               onTail={handleTailBet}
               onFade={handleFadeBet}
             />
