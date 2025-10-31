@@ -254,9 +254,12 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
               {/* Bet Type + Last 10 Record */}
               <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-2xl font-bold text-white uppercase tracking-wide">
-                    {marketLabels[bet.market] || bet.market}
-                  </h3>
+                  <div className="flex-1">
+                    <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Bet Type</p>
+                    <h3 className="text-xl font-bold text-white uppercase tracking-wide">
+                      {marketLabels[bet.market] || bet.market}
+                    </h3>
+                  </div>
                   <div className="text-right">
                     <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Last 10</p>
                     <div className="relative w-16 h-16">
@@ -290,22 +293,28 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                   </div>
                 </div>
 
-                {/* Selection/Event */}
+                {/* Team/Selection */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-3 p-3 bg-black/30 rounded-xl">
-                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-2xl">
+                  <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
+                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
                       🏈
                     </div>
-                    <div className="flex-1">
-                      <p className="text-base font-bold text-white">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-lg font-bold text-white mb-0.5">
                         {bet.selection}
+                      </p>
+                      <p className="text-xs text-white/50 uppercase tracking-wide">
+                        {marketLabels[bet.market] || bet.market}
                       </p>
                     </div>
                   </div>
                   
-                  <p className="text-sm text-white/60 px-3">
-                    {bet.event_name}
-                  </p>
+                  <div className="px-3">
+                    <p className="text-xs text-white/50 uppercase tracking-wide mb-1">Event</p>
+                    <p className="text-sm text-white/80 font-medium">
+                      {bet.event_name}
+                    </p>
+                  </div>
                 </div>
               </div>
 
