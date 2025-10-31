@@ -120,15 +120,38 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
   };
 
   const handleSMS = () => {
-    const text = encodeURIComponent(getBetText());
-    window.open(`sms:?body=${text}`, '_blank');
+    const betUrl = getBetUrl();
+    if (!betUrl) {
+      toast({
+        title: "Unable to Share",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Enhanced iMessage sharing with better mobile support
+    const shareText = `🎯 Check out my bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${bet.selection}\n\n${betUrl}`;
+    const encodedText = encodeURIComponent(shareText);
+    
+    // Try to detect iOS for better iMessage integration
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    
+    if (isIOS) {
+      // On iOS, use sms: protocol
+      window.location.href = `sms:&body=${encodedText}`;
+    } else {
+      // On Android/Desktop, try sms: protocol
+      window.open(`sms:?body=${encodedText}`, '_blank');
+    }
+    
     toast({
-      title: "iMessage Opened",
-      description: "Share your bet link with friends",
+      title: "Opening Messages",
+      description: "Share your bet via text message",
     });
   };
 
-  const handleInstagram = () => {
+  const handleInstagram = async () => {
     const betUrl = getBetUrl();
     if (!betUrl) {
       toast({
@@ -139,11 +162,32 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
       return;
     }
     
-    navigator.clipboard.writeText(betUrl);
+    // Try Web Share API first (works on mobile)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${username}'s Bet on FADE`,
+          text: `🎯 ${bet.sport} • ${bet.selection}`,
+          url: betUrl,
+        });
+        toast({
+          title: "Shared!",
+          description: "Share to Instagram via your device",
+        });
+        return;
+      } catch (error: any) {
+        if (error.name === 'AbortError') {
+          return; // User cancelled, don't show error
+        }
+      }
+    }
+    
+    // Fallback: Copy link and provide instructions
+    await navigator.clipboard.writeText(betUrl);
     toast({
       title: "Link Copied!",
-      description: "Paste it into your Instagram story or bio",
-      duration: 4000,
+      description: "Open Instagram and paste the link in your story, bio, or DM",
+      duration: 5000,
     });
   };
 
@@ -158,16 +202,35 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
       return;
     }
     
-    const tweetText = `🎯 Just logged this bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\n\nCheck it out:`;
-    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(betUrl)}`;
-    window.open(url, '_blank', 'width=550,height=420');
+    // Enhanced Twitter/X sharing
+    const tweetText = `🎯 Just logged this bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\nOdds: ${formatOdds(bet.odds)}\n\nCheck it out:`;
+    
+    // Try Twitter app URL scheme on mobile
+    const isMobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+    
+    if (isMobile) {
+      // Try to open Twitter app
+      const twitterAppUrl = `twitter://post?message=${encodeURIComponent(tweetText + '\n' + betUrl)}`;
+      window.location.href = twitterAppUrl;
+      
+      // Fallback to web after a short delay if app doesn't open
+      setTimeout(() => {
+        const webUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(betUrl)}`;
+        window.open(webUrl, '_blank');
+      }, 500);
+    } else {
+      // Desktop: Open Twitter web intent
+      const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(betUrl)}`;
+      window.open(url, '_blank', 'width=550,height=420');
+    }
+    
     toast({
       title: "Opening X (Twitter)",
       description: "Share your bet with followers",
     });
   };
 
-  const handleDiscord = () => {
+  const handleDiscord = async () => {
     const betUrl = getBetUrl();
     if (!betUrl) {
       toast({
@@ -178,11 +241,33 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
       return;
     }
     
-    navigator.clipboard.writeText(`🎯 Check out my bet on FADE!\n${betUrl}`);
+    const discordMessage = `🎯 **Check out my bet on FADE!**\n\n**${bet.sport}** • ${bet.event_name}\n**${marketLabels[bet.market] || bet.market}**: ${bet.selection}\n**Odds**: ${formatOdds(bet.odds)} | **Stake**: $${bet.stake_units}\n\n${betUrl}`;
+    
+    // Try Web Share API first (works on mobile)
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${username}'s Bet on FADE`,
+          text: discordMessage,
+        });
+        toast({
+          title: "Shared!",
+          description: "Select Discord from your share menu",
+        });
+        return;
+      } catch (error: any) {
+        if (error.name === 'AbortError') {
+          return; // User cancelled
+        }
+      }
+    }
+    
+    // Fallback: Copy formatted message
+    await navigator.clipboard.writeText(discordMessage);
     toast({
-      title: "Link Copied!",
-      description: "Paste in your Discord server",
-      duration: 4000,
+      title: "Message Copied!",
+      description: "Paste into your Discord server or DM",
+      duration: 5000,
     });
   };
 
