@@ -498,7 +498,7 @@ export const ShareableBetCard = ({
                   : 'shadow-2xl'
               }`}
             >
-              <div className="relative p-6 space-y-5">
+              <div className="relative p-6 space-y-5 z-10">
                 {/* Header: Profile + Logo */}
                 <div className="flex items-center gap-4">
                   <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">

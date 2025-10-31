@@ -370,7 +370,7 @@
   }
 
   /* Pulsing animations for win/loss bet cards */
-  @keyframes pulse-green {
+  @keyframes pulse-green-glow {
     0%, 100% {
       box-shadow: 0 0 60px 20px rgba(34, 197, 94, 0.8);
     }
@@ -379,7 +379,7 @@
     }
   }
 
-  @keyframes pulse-red {
+  @keyframes pulse-red-glow {
     0%, 100% {
       box-shadow: 0 0 60px 20px rgba(239, 68, 68, 0.8);
     }
@@ -388,11 +388,44 @@
     }
   }
 
+  @keyframes pulse-overlay {
+    0%, 100% {
+      opacity: 0.15;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
   .animate-pulse-green {
-    animation: pulse-green 2s ease-in-out infinite;
+    animation: pulse-green-glow 2s ease-in-out infinite;
+    position: relative;
+  }
+
+  .animate-pulse-green::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(34, 197, 94, 0.2);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: pulse-overlay 2s ease-in-out infinite;
+    z-index: 1;
   }
 
   .animate-pulse-red {
-    animation: pulse-red 2s ease-in-out infinite;
+    animation: pulse-red-glow 2s ease-in-out infinite;
+    position: relative;
+  }
+
+  .animate-pulse-red::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(239, 68, 68, 0.2);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: pulse-overlay 2s ease-in-out infinite;
+    z-index: 1;
   }
 }
