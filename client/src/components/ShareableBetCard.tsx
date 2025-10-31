@@ -301,9 +301,20 @@ export const ShareableBetCard = ({
     }
 
     setIsGeneratingImage(true);
-    setGenerationStatus('Preparing...');
+    setGenerationStatus('Preparing card...');
+
+    // Remember original state
+    const wasMoreInfoOpen = moreInfoOpen;
 
     try {
+      // Expand all collapsibles to show full card
+      setMoreInfoOpen(true);
+      
+      // Wait for DOM to update
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      setGenerationStatus('Capturing card...');
+
       const result = await generateCardImage({
         betId: bet.id,
         userId: user.id,
@@ -334,6 +345,8 @@ export const ShareableBetCard = ({
         variant: "destructive",
       });
     } finally {
+      // Restore original collapsible state
+      setMoreInfoOpen(wasMoreInfoOpen);
       setIsGeneratingImage(false);
       setGenerationStatus('');
     }
