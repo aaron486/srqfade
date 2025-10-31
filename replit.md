@@ -43,8 +43,11 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Bet Stories**: Instagram-style `BetStoryViewer` for displaying bet cards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
 - **Sharing**: `ShareableBetCard` with enhanced features:
-  - **User Identity**: Avatar and username display with profile picture support
+  - **User Identity**: Avatar and username display with profile picture support (from AuthContext)
   - **User Stats Badge**: FADE Score ranking (0-100) showing tier and score (e.g., "Sharp • 72")
+  - **Dynamic Sport Icons**: Emoji automatically matches bet sport (🏈 NFL, 🏀 NBA, ⚾ MLB, 🏒 NHL, ⚽ Soccer, etc.)
+  - **Real Last 10 Record**: Calculated from user's 10 most recent resolved bets with circular progress indicator
+  - **Win Percentage Graph**: Area chart showing actual win % over time (grouped by month) instead of mock EV data
   - **Payout Calculator**: "To Win" and "Total Return" calculations based on American odds
   - **TAIL Action**: Pre-fills bet confirmation with same selection, odds, and stake
   - **FADE Action**: Pre-fills opposite bet for manual adjustment and placement
