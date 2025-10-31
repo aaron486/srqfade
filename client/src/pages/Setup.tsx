@@ -119,7 +119,11 @@ BEGIN
     WHERE tgname = trigger_name
   );
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;`;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Add card_image_url column to bets table (for shareable bet cards)
+-- This column stores the public URL of the generated bet card image in Supabase Storage
+ALTER TABLE bets ADD COLUMN IF NOT EXISTS card_image_url TEXT;`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(SQL_SETUP);

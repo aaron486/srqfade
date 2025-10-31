@@ -9,6 +9,285 @@ const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Server-side rendered bet card page with Open Graph tags for link unfurling
+  app.get("/c/:betId", async (req, res) => {
+    try {
+      const { betId } = req.params;
+      const baseUrl = process.env.PUBLIC_BASE_URL || process.env.REPL_SLUG 
+        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+        : 'http://localhost:5000';
+
+      // Fetch bet with user profile data
+      const { data: bet, error: betError } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('id', betId)
+        .single();
+
+      if (betError || !bet) {
+        // Return 404 page with noindex meta
+        res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+        return res.status(404).send(`
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="robots" content="noindex">
+            <title>Bet Not Found - FADE</title>
+            <style>
+              body {
+                margin: 0;
+                padding: 0;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                background: #000;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 100vh;
+                text-align: center;
+              }
+              .container {
+                padding: 2rem;
+              }
+              h1 {
+                font-size: 2rem;
+                margin-bottom: 1rem;
+              }
+              p {
+                color: #888;
+                margin-bottom: 2rem;
+              }
+              a {
+                display: inline-block;
+                padding: 0.75rem 2rem;
+                background: linear-gradient(135deg, #3B82F6 0%, #EF4444 100%);
+                color: white;
+                text-decoration: none;
+                border-radius: 0.5rem;
+                font-weight: 600;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <h1>Bet Not Found</h1>
+              <p>This bet doesn't exist or has been removed.</p>
+              <a href="${baseUrl}">Open FADE</a>
+            </div>
+          </body>
+          </html>
+        `);
+      }
+
+      // Fetch user profile
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('user_id, username, display_name, avatar_url, wins, losses, total_bets, fade_score')
+        .eq('user_id', bet.user_id)
+        .single();
+
+      // Build Open Graph meta tags
+      const username = profile?.display_name || profile?.username || 'Anonymous';
+      const fadeScore = profile?.fade_score || 50;
+      const tier = fadeScore >= 80 ? 'Heater' : fadeScore >= 65 ? 'Sharp' : fadeScore >= 50 ? 'Solid' : fadeScore >= 35 ? 'Volatile' : 'Fade Fuel';
+      
+      const title = `${username}'s ${bet.selection} Pick`;
+      const description = `${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${bet.odds} • ${tier} ${fadeScore}`;
+      
+      // Use card image if available, otherwise use a default FADE logo
+      const ogImage = bet.card_image_url || `${baseUrl}/og-default.png`;
+      
+      // Calculate potential payout
+      const stake = bet.wager_amount || bet.stake_units;
+      let potentialWin = 0;
+      if (bet.odds > 0) {
+        potentialWin = stake * (bet.odds / 100);
+      } else {
+        potentialWin = stake * (100 / Math.abs(bet.odds));
+      }
+      const totalReturn = stake + potentialWin;
+
+      // Set cache headers
+      res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+
+      // Return server-side rendered HTML with Open Graph tags
+      res.send(`
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          
+          <!-- Open Graph Meta Tags -->
+          <meta property="og:type" content="website">
+          <meta property="og:url" content="${baseUrl}/c/${betId}">
+          <meta property="og:title" content="${title}">
+          <meta property="og:description" content="${description}">
+          <meta property="og:image" content="${ogImage}">
+          <meta property="og:image:width" content="1200">
+          <meta property="og:image:height" content="630">
+          <meta property="og:site_name" content="FADE">
+          
+          <!-- Twitter Card Meta Tags -->
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:url" content="${baseUrl}/c/${betId}">
+          <meta name="twitter:title" content="${title}">
+          <meta name="twitter:description" content="${description}">
+          <meta name="twitter:image" content="${ogImage}">
+          
+          <title>${title} - FADE</title>
+          
+          <style>
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            body {
+              font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+              background: #000;
+              color: #fff;
+              min-height: 100vh;
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              padding: 1rem;
+            }
+            .container {
+              max-width: 600px;
+              width: 100%;
+              text-align: center;
+            }
+            .card-image {
+              width: 100%;
+              max-width: 600px;
+              height: auto;
+              border-radius: 1rem;
+              margin-bottom: 2rem;
+              box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+            }
+            .bet-info {
+              background: rgba(255, 255, 255, 0.05);
+              backdrop-filter: blur(10px);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              border-radius: 1rem;
+              padding: 2rem;
+              margin-bottom: 2rem;
+            }
+            .user-info {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              gap: 1rem;
+              margin-bottom: 1.5rem;
+            }
+            .avatar {
+              width: 48px;
+              height: 48px;
+              border-radius: 50%;
+              background: linear-gradient(135deg, #3B82F6, #EF4444);
+            }
+            .username {
+              font-size: 1.25rem;
+              font-weight: 600;
+            }
+            .fade-score {
+              display: inline-block;
+              padding: 0.25rem 0.75rem;
+              background: linear-gradient(135deg, #3B82F6, #EF4444);
+              border-radius: 0.5rem;
+              font-size: 0.875rem;
+              font-weight: 600;
+            }
+            .bet-details {
+              margin-top: 1rem;
+              font-size: 1rem;
+              line-height: 1.6;
+              color: #bbb;
+            }
+            .bet-details strong {
+              color: #fff;
+            }
+            .selection {
+              font-size: 1.5rem;
+              font-weight: 700;
+              margin: 1rem 0;
+              color: #3B82F6;
+            }
+            .odds {
+              font-size: 1.25rem;
+              color: ${bet.odds > 0 ? '#10B981' : '#EF4444'};
+              font-weight: 600;
+            }
+            .cta-button {
+              display: inline-block;
+              padding: 1rem 3rem;
+              background: linear-gradient(135deg, #3B82F6 0%, #EF4444 100%);
+              color: white;
+              text-decoration: none;
+              border-radius: 0.75rem;
+              font-weight: 700;
+              font-size: 1.125rem;
+              transition: transform 0.2s;
+              box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            }
+            .cta-button:hover {
+              transform: translateY(-2px);
+            }
+            .footer {
+              margin-top: 2rem;
+              font-size: 0.875rem;
+              color: #666;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            ${bet.card_image_url ? `<img src="${bet.card_image_url}" alt="Bet Card" class="card-image">` : ''}
+            
+            <div class="bet-info">
+              <div class="user-info">
+                ${profile?.avatar_url ? `<img src="${profile.avatar_url}" alt="${username}" class="avatar">` : '<div class="avatar"></div>'}
+                <div>
+                  <div class="username">${username}</div>
+                  <div class="fade-score">${tier} • ${fadeScore}</div>
+                </div>
+              </div>
+              
+              <div class="selection">${bet.selection}</div>
+              <div class="odds">${bet.odds > 0 ? '+' : ''}${bet.odds}</div>
+              
+              <div class="bet-details">
+                <strong>${bet.sport}</strong><br>
+                ${bet.event_name}<br>
+                ${bet.market}${bet.market === 'Spread' || bet.market === 'O/U' ? ` (${bet.selection.match(/[+-]?\d+\.?\d*/)?.[0] || ''})` : ''}<br>
+                <br>
+                Stake: $${stake.toFixed(2)}<br>
+                To Win: $${potentialWin.toFixed(2)}<br>
+                Total Return: $${totalReturn.toFixed(2)}
+              </div>
+            </div>
+            
+            <a href="${baseUrl}" class="cta-button">Open FADE</a>
+            
+            <div class="footer">
+              Share your picks • Track your edge • Build your FADE Score
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
+
+    } catch (error) {
+      console.error('Error rendering bet card:', error);
+      res.status(500).send('Internal Server Error');
+    }
+  });
+
   // Public endpoint to fetch a bet by ID (for sharing)
   app.get("/api/bets/public/:betId", async (req, res) => {
     try {
