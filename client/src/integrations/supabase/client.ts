@@ -27,9 +27,6 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     debug: false,
   },
   global: {
-    headers: {
-      'x-application-name': 'fade-bet',
-    },
     fetch: async (url, options = {}) => {
       // Custom fetch with rate limit handling
       const makeRequest = async (retryCount = 0): Promise<Response> => {
