@@ -595,10 +595,10 @@ export const ShareableBetCard = ({
 
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
-            <Card className="p-5 space-y-5 bg-gradient-to-br from-card via-card to-card/95">
+            <Card className="p-6 space-y-6 bg-gradient-to-br from-card via-card to-card/95">
               {/* Win Percentage Timeline Chart */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-bold text-foreground">Win Percentage Over Time</h3>
                     <p className="text-xs text-muted-foreground">Historical Performance</p>
@@ -610,7 +610,7 @@ export const ShareableBetCard = ({
                     <p className="text-xs text-muted-foreground">Current</p>
                   </div>
                 </div>
-                <div className="h-32 w-full">
+                <div className="h-32 w-full bg-muted/20 rounded-lg p-2">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={actualWinPercentageData}>
                       <defs>
@@ -651,6 +651,9 @@ export const ShareableBetCard = ({
                   </ResponsiveContainer>
                 </div>
               </div>
+
+              {/* Divider */}
+              <div className="border-t border-border/40" />
 
               {/* FADE Score Gauge */}
               <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
@@ -786,13 +789,16 @@ export const ShareableBetCard = ({
                 </CollapsibleContent>
               </Collapsible>
 
+              {/* Divider */}
+              <div className="border-t border-border/40" />
+
               {/* Friends Leaderboard */}
-              <div>
-                <div className="flex items-center gap-2 mb-3">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-yellow-500" />
                   <h3 className="text-sm font-bold text-foreground">Friends Leaderboard</h3>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {leaderboardData.map((player, idx) => (
                     <div
                       key={idx}
