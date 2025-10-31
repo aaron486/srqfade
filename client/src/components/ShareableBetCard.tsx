@@ -99,7 +99,7 @@ export const ShareableBetCard = ({
   const getBetUrl = () => {
     if (!bet.id) return '';
     const baseUrl = window.location.origin;
-    return `${baseUrl}/bet/${bet.id}`;
+    return `${baseUrl}/c/${bet.id}`;
   };
 
   const getSportEmoji = (sport: string) => {
