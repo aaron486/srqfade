@@ -303,6 +303,7 @@ export const BetsPage = () => {
     display_name?: string;
     avatar_url?: string;
     fade_score?: number;
+    user_rank?: number;
   } | null>(null);
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
@@ -334,11 +335,22 @@ export const BetsPage = () => {
 
       if (error) throw error;
       if (data) {
+        const userFadeScore = (data as any).fade_score ?? 50;
+        
+        // Calculate user rank based on fade score
+        const { count: higherRankedCount } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+          .gt('fade_score', userFadeScore);
+        
+        const userRank = (higherRankedCount ?? 0) + 1;
+        
         setUserProfile({
           username: data.username ?? undefined,
           display_name: data.display_name ?? undefined,
           avatar_url: data.avatar_url ?? undefined,
-          fade_score: (data as any).fade_score ?? 50
+          fade_score: userFadeScore,
+          user_rank: userRank
         });
       }
     } catch (error) {
@@ -1293,6 +1305,7 @@ export const BetsPage = () => {
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
               avatarUrl={userProfile?.avatar_url}
               fadeScore={userProfile?.fade_score}
+              userRank={userProfile?.user_rank}
               onTail={handleTailBet}
               onFade={handleFadeBet}
             />

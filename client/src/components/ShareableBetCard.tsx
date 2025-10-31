@@ -25,11 +25,12 @@ interface ShareableBetCardProps {
   username?: string;
   avatarUrl?: string;
   fadeScore?: number;
+  userRank?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, onTail, onFade }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, userRank, onTail, onFade }: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -212,10 +213,10 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, onT
                     {username.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
-                <div>
+                <div className="flex-1">
                   <p className="font-bold text-foreground">{username}</p>
-                  {fadeScore !== undefined && (
-                    <div className="flex items-center gap-2 mt-0.5">
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                    {fadeScore !== undefined && (
                       <Badge 
                         variant="outline" 
                         className={`text-xs px-2 py-0.5 ${getFadeRanking(fadeScore).color}`}
@@ -223,8 +224,13 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, onT
                         <TrendingUp className="w-3 h-3 mr-1" />
                         {getFadeRanking(fadeScore).tier} • {Math.round(fadeScore)}
                       </Badge>
-                    </div>
-                  )}
+                    )}
+                    {userRank !== undefined && (
+                      <Badge variant="outline" className="text-xs px-2 py-0.5 text-muted-foreground">
+                        Ranked #{userRank.toLocaleString()}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
