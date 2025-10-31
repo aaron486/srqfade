@@ -282,6 +282,15 @@ export const ShareableBetCard = ({
       return;
     }
 
+    if (!user?.id) {
+      toast({
+        title: "Not Authenticated",
+        description: "Please sign in to generate card images",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!cardRef.current) {
       toast({
         title: "Card Not Ready",
@@ -297,6 +306,7 @@ export const ShareableBetCard = ({
     try {
       const result = await generateCardImage({
         betId: bet.id,
+        userId: user.id,
         cardElement: cardRef.current,
         onProgress: (status) => {
           setGenerationStatus(status);

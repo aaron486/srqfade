@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 export interface GenerateCardImageOptions {
   betId: string;
+  userId: string;
   cardElement: HTMLElement;
   onProgress?: (status: string) => void;
 }
@@ -20,6 +21,7 @@ export interface GenerateCardImageResult {
  */
 export async function generateCardImage({
   betId,
+  userId,
   cardElement,
   onProgress,
 }: GenerateCardImageOptions): Promise<GenerateCardImageResult> {
@@ -57,6 +59,8 @@ export async function generateCardImage({
     onProgress?.('Uploading to storage...');
 
     // Upload to Supabase Storage in the 'cards' bucket
+    // Use simple naming scheme that works with public bucket: <betId>.png
+    // No folder structure needed since bucket is public and RLS allows all reads
     const fileName = `${betId}.png`;
     const { error: uploadError } = await supabase.storage
       .from('cards')
@@ -108,40 +112,3 @@ export async function generateCardImage({
   }
 }
 
-/**
- * Checks if the 'cards' storage bucket exists and is properly configured
- */
-export async function checkStorageBucket(): Promise<{
-  exists: boolean;
-  isPublic: boolean;
-  error?: string;
-}> {
-  try {
-    const { data: buckets, error } = await supabase.storage.listBuckets();
-
-    if (error) {
-      return { exists: false, isPublic: false, error: error.message };
-    }
-
-    const cardsBucket = buckets?.find((b) => b.name === 'cards');
-
-    if (!cardsBucket) {
-      return {
-        exists: false,
-        isPublic: false,
-        error: 'Cards bucket does not exist',
-      };
-    }
-
-    return {
-      exists: true,
-      isPublic: cardsBucket.public,
-    };
-  } catch (error) {
-    return {
-      exists: false,
-      isPublic: false,
-      error: error instanceof Error ? error.message : 'Unknown error',
-    };
-  }
-}

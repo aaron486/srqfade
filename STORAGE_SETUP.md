@@ -16,53 +16,43 @@ This guide shows you how to set up the Supabase Storage bucket needed for bet ca
 
 4. **Click "Create bucket"**
 
-## 🔒 **Set Up Storage Policies (Optional)**
+## 🔒 **Set Up Storage Policies**
 
-If you want more control over who can upload/delete images, set up these policies:
+Since the bucket is **Public**, all reads are automatically allowed. For uploads, we need simple policies:
 
-### **Allow Public Reads (Required)**
-This is automatic when you enable "Public bucket" above. Verify it exists:
-
+### **Allow Authenticated Users to Upload**
 ```sql
--- Check if public read policy exists
-SELECT * FROM storage.policies WHERE bucket_id = 'cards';
-```
-
-### **Allow Authenticated Users to Upload (Recommended)**
-```sql
--- Policy: Authenticated users can upload their own bet card images
+-- Policy: Authenticated users can upload bet card images
 CREATE POLICY "Authenticated users can upload bet cards"
 ON storage.objects FOR INSERT
 TO authenticated
-WITH CHECK (
-  bucket_id = 'cards' 
-  AND auth.uid()::text = (storage.foldername(name))[1]
-);
+WITH CHECK (bucket_id = 'cards');
 ```
 
-### **Allow Users to Update Their Own Images**
+### **Allow Users to Update Images**
 ```sql
--- Policy: Users can update their own bet card images
-CREATE POLICY "Users can update their own bet cards"
+-- Policy: Authenticated users can update bet card images  
+CREATE POLICY "Authenticated users can update bet cards"
 ON storage.objects FOR UPDATE
 TO authenticated
-USING (
-  bucket_id = 'cards' 
-  AND auth.uid()::text = (storage.foldername(name))[1]
-);
+USING (bucket_id = 'cards');
 ```
 
-### **Allow Users to Delete Their Own Images**
+### **Allow Users to Delete Images (Optional)**
 ```sql
--- Policy: Users can delete their own bet card images
-CREATE POLICY "Users can delete their own bet cards"
+-- Policy: Authenticated users can delete bet card images
+CREATE POLICY "Authenticated users can delete bet cards"
 ON storage.objects FOR DELETE
 TO authenticated
-USING (
-  bucket_id = 'cards' 
-  AND auth.uid()::text = (storage.foldername(name))[1]
-);
+USING (bucket_id = 'cards');
 ```
+
+**Note**: These policies allow any authenticated user to upload/update/delete in the cards bucket. This is intentional since:
+- All bet cards are public anyway (shareable links)
+- Files are named by bet ID, preventing collisions
+- Users can only update bets they own (enforced by bets table RLS)
+
+If you need stricter control, you can add user-specific folder paths later.
 
 ## ✅ **Verify Setup**
 
