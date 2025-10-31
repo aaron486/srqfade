@@ -7,7 +7,7 @@ import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import fadeLogo from '@/assets/fade-logo.png';
+import fadeLogo from '@assets/Fade Black_1761882235365.png';
 
 interface ShareableBetCardProps {
   bet: {

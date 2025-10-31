@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useNavigate } from '@/hooks/useRouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
+import fadeLogo from "@assets/Fade Black_1761882235365.png";
 
 const Index = () => {
   const { user, loading } = useAuth();
@@ -12,6 +13,12 @@ const Index = () => {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-16 mx-auto mb-6 animate-pulse"
+            data-testid="img-logo-loading"
+          />
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
           <p className="text-white">Loading...</p>
         </div>
@@ -35,11 +42,14 @@ const Index = () => {
         </div>
 
         <div className="text-center space-y-12 max-w-6xl mx-auto relative z-10 animate-fade-in">
-          {/* Logo Text */}
+          {/* Logo */}
           <div className="space-y-6 animate-scale-in">
-            <h1 className="text-7xl md:text-8xl lg:text-[12rem] font-logo fade-text-gradient tracking-wider leading-none drop-shadow-2xl">
-              FADE
-            </h1>
+            <img 
+              src={fadeLogo} 
+              alt="FADE" 
+              className="h-32 md:h-48 lg:h-64 mx-auto drop-shadow-2xl animate-pulse"
+              data-testid="img-logo-landing"
+            />
             <h2 className="text-3xl md:text-5xl lg:text-6xl font-logo text-foreground tracking-wide">
               Bet Together
             </h2>

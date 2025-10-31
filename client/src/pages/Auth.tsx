@@ -10,7 +10,7 @@ import { AlertCircle, Check } from 'lucide-react';
 import { FaApple, FaGoogle } from 'react-icons/fa';
 import { useAuth, emailSchema, passwordSchema, usernameSchema } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import fadeLogo from "@/assets/fade-logo.png";
+import fadeLogo from "@assets/Fade Black_1761882235365.png";
 import { useToast } from '@/hooks/use-toast';
 
 const Auth = () => {
@@ -211,7 +211,12 @@ const Auth = () => {
 
       <div className="w-full max-w-md relative z-10">
         <div className="text-center mb-8">
-          <h1 className="text-5xl font-display font-bold fade-text-gradient mb-4 tracking-wider" data-testid="text-app-title">FADE</h1>
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-20 md:h-24 mx-auto mb-4 drop-shadow-2xl"
+            data-testid="img-logo-auth"
+          />
           <p className="text-foreground/60 text-lg font-medium">Premium Sports Betting</p>
         </div>
 

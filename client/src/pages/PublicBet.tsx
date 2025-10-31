@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, TrendingUp, TrendingDown, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
-import fadeLogo from '@/assets/fade-logo.png';
+import fadeLogo from '@assets/Fade Black_1761882235365.png';
 
 interface PublicBetData {
   bet: {
@@ -100,6 +100,12 @@ export default function PublicBet() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
         <div className="text-center space-y-4">
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-16 mx-auto mb-4 animate-pulse"
+            data-testid="img-logo-loading"
+          />
           <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
           <p className="text-muted-foreground">Loading bet...</p>
         </div>
@@ -111,9 +117,12 @@ export default function PublicBet() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
         <Card className="max-w-md w-full p-6 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center mx-auto">
-            <span className="text-3xl">🎯</span>
-          </div>
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-12 mx-auto opacity-50"
+            data-testid="img-logo-error"
+          />
           <div>
             <h2 className="text-xl font-bold mb-2">Bet Not Found</h2>
             <p className="text-sm text-muted-foreground">
