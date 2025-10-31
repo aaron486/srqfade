@@ -52,7 +52,13 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
   - **TAIL Action**: Pre-fills bet confirmation with same selection, odds, and stake
   - **FADE Action**: Pre-fills opposite bet for manual adjustment and placement
   - **Share Options**: Copy link, SMS, Discord, Instagram, X (Twitter)
-  - **Public URL**: Live shareable links at `/bet/:betId` route
+  - **Public URL**: Live shareable links at `/c/:betId` route with Open Graph/Twitter Card support for unfurling in iMessage, Slack, Discord, X
+  - **Link Unfurling**: Server-side rendered HTML with Open Graph meta tags for rich previews in messaging apps
+    - `og:image` points to bet card PNG in Supabase Storage (cards/<uuid>.png) stored in `bets.card_image_url`
+    - Falls back to default FADE logo if no card image exists
+    - Cache headers: `Cache-Control: public, max-age=300, s-maxage=300` for 5-minute cache
+    - Displays bet details, user info, FADE Score, and "Open FADE" CTA button
+    - Returns 404 with noindex meta for non-existent bets
 - **Feed**: `FeedContent` displays friends' bets in a story format.
 - **Bet Management**: `BetsPage` for upload, creation, and tracking.
 - **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and FADE Score. The FADE Score is a recency-weighted blend of edge, execution, discipline, and consistency, calculated from betting performance.
