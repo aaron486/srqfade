@@ -483,8 +483,10 @@ export const BetsPage = () => {
   };
 
   const handleBetExtracted = (betDetails: any) => {
+    console.log('[BetsPage] Received bet details from OCR:', betDetails);
     setSelectedBet(betDetails);
-    setShowImageUpload(false);
+    // Don't close the dialog immediately - let OCR complete in background
+    // The user can manually close it or it will close on form submission
   };
 
   const handleTailBet = () => {

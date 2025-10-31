@@ -69,6 +69,7 @@ const resizeImageForOCR = (file: File): Promise<string> => {
 
 const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCancel }) => {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStatus, setProcessingStatus] = useState<string>('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,6 +94,7 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
 
     // Process the image
     setIsProcessing(true);
+    setProcessingStatus('Uploading image...');
     try {
       // Upload image to storage first
       const { data: { user } } = await supabase.auth.getUser();
@@ -122,20 +124,9 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
 
       setUploadedImageUrl(publicUrl);
 
-      // Open form immediately with placeholder data
-      onBetExtracted({
-        sport: 'NFL',
-        event_name: '',
-        market: 'ML',
-        selection: '',
-        odds: '-110',
-        stake_units: '1',
-        image_url: publicUrl,
-        notes: ''
-      });
-
-      // Process OCR in background to auto-fill details
+      // Process OCR to extract bet details
       try {
+        setProcessingStatus('Analyzing image with AI...');
         console.log('Starting OCR processing...');
         
         // Resize and convert image to base64 for OCR
@@ -199,7 +190,7 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
           
           console.log('Normalized OCR data:', normalizedData);
           
-          // Update form with OCR results
+          // Send OCR results to form
           onBetExtracted(normalizedData);
           
           // Show appropriate message based on confidence and completeness
@@ -235,6 +226,17 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
           }
         } else {
           console.warn('No bet details in OCR response');
+          // Open form with placeholder data if OCR returned nothing
+          onBetExtracted({
+            sport: 'NFL',
+            event_name: '',
+            market: 'ML',
+            selection: '',
+            odds: '-110',
+            stake_units: '1',
+            image_url: publicUrl,
+            notes: ''
+          });
           toast({
             title: 'OCR Complete',
             description: 'Could not extract details - please fill in manually',
@@ -243,6 +245,17 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
         }
       } catch (ocrError) {
         console.error('OCR processing error:', ocrError);
+        // Open form with placeholder data on OCR error
+        onBetExtracted({
+          sport: 'NFL',
+          event_name: '',
+          market: 'ML',
+          selection: '',
+          odds: '-110',
+          stake_units: '1',
+          image_url: publicUrl,
+          notes: ''
+        });
         toast({
           title: 'OCR Processing Failed',
           description: ocrError instanceof Error ? ocrError.message : 'Could not process image - fill in manually',
@@ -316,8 +329,9 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
           {isProcessing && (
             <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center rounded-lg">
               <div className="text-center space-y-2">
-                <Loader2 className="h-8 w-8 animate-spin mx-auto" />
-                <p className="text-sm font-medium">Uploading image...</p>
+                <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                <p className="text-sm font-medium">{processingStatus || 'Processing...'}</p>
+                <p className="text-xs text-muted-foreground">This may take a few seconds</p>
               </div>
             </div>
           )}
