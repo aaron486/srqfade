@@ -13,6 +13,11 @@ import { getFadeRanking } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 
+interface WinPercentageData {
+  month: string;
+  winRate: number;
+}
+
 interface ShareableBetCardProps {
   bet: {
     id?: string;
@@ -31,11 +36,26 @@ interface ShareableBetCardProps {
   friendRank?: number;
   totalFriends?: number;
   evValue?: number;
+  last10Record?: { wins: number; losses: number };
+  winPercentageData?: WinPercentageData[];
   onTail?: () => void;
   onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, userRank, friendRank, totalFriends, evValue, onTail, onFade }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ 
+  bet, 
+  username, 
+  avatarUrl, 
+  fadeScore = 50, 
+  userRank, 
+  friendRank, 
+  totalFriends, 
+  evValue, 
+  last10Record,
+  winPercentageData,
+  onTail, 
+  onFade 
+}: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -303,20 +323,16 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
     setTouchEnd(0);
   };
 
-  // Mock Last 10 record - in production, this would come from props
-  const last10Record = { wins: 7, losses: 3 };
-  const winPercentage = (last10Record.wins / (last10Record.wins + last10Record.losses)) * 100;
+  // Use provided data or fallback to default values
+  const actualLast10 = last10Record || { wins: 0, losses: 0 };
+  const winPercentage = actualLast10.wins + actualLast10.losses > 0 
+    ? (actualLast10.wins / (actualLast10.wins + actualLast10.losses)) * 100 
+    : 0;
 
-  // Mock EV timeline data - in production, this would come from historical bet data
-  const evTimelineData = [
-    { month: 'Jan', ev: 2.3 },
-    { month: 'Feb', ev: 4.1 },
-    { month: 'Mar', ev: 3.8 },
-    { month: 'Apr', ev: 5.2 },
-    { month: 'May', ev: 6.8 },
-    { month: 'Jun', ev: 7.5 },
-    { month: 'Jul', ev: 8.5 },
-  ];
+  // Use provided win percentage data or fallback to mock data
+  const actualWinPercentageData = winPercentageData && winPercentageData.length > 0
+    ? winPercentageData
+    : [{ month: 'No Data', winRate: 0 }];
 
   // Mock leaderboard data - in production, this would come from friend rankings
   const leaderboardData = [
@@ -435,7 +451,7 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-sm font-bold text-white">{last10Record.wins}-{last10Record.losses}</span>
+                          <span className="text-sm font-bold text-white">{actualLast10.wins}-{actualLast10.losses}</span>
                         </div>
                       </div>
                     </div>
@@ -566,25 +582,27 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-5 space-y-5 bg-gradient-to-br from-card via-card to-card/95">
-              {/* EV Timeline Chart */}
+              {/* Win Percentage Timeline Chart */}
               <div>
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h3 className="text-sm font-bold text-foreground">All-Time EV Value</h3>
-                    <p className="text-xs text-muted-foreground">Expected Value Over Time</p>
+                    <h3 className="text-sm font-bold text-foreground">Win Percentage Over Time</h3>
+                    <p className="text-xs text-muted-foreground">Historical Performance</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-black text-green-500">+{evTimelineData[evTimelineData.length - 1].ev}%</p>
+                    <p className={`text-2xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500' : 'text-red-500'}`}>
+                      {actualWinPercentageData.length > 0 ? `${actualWinPercentageData[actualWinPercentageData.length - 1].winRate.toFixed(0)}%` : '0%'}
+                    </p>
                     <p className="text-xs text-muted-foreground">Current</p>
                   </div>
                 </div>
                 <div className="h-32 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={evTimelineData}>
+                    <AreaChart data={actualWinPercentageData}>
                       <defs>
-                        <linearGradient id="evGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#22c55e" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
+                        <linearGradient id="winRateGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
+                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
@@ -596,7 +614,8 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                       <YAxis 
                         tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
                         stroke="hsl(var(--border))"
-                        domain={[0, 'auto']}
+                        domain={[0, 100]}
+                        tickFormatter={(value) => `${value}%`}
                       />
                       <Tooltip 
                         contentStyle={{
@@ -605,14 +624,14 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                           borderRadius: '8px',
                           fontSize: '12px'
                         }}
-                        formatter={(value: number) => [`+${value.toFixed(1)}%`, 'EV']}
+                        formatter={(value: number) => [`${value.toFixed(1)}%`, 'Win Rate']}
                       />
                       <Area 
                         type="monotone" 
-                        dataKey="ev" 
-                        stroke="#22c55e" 
+                        dataKey="winRate" 
+                        stroke="#3b82f6" 
                         strokeWidth={2}
-                        fill="url(#evGradient)"
+                        fill="url(#winRateGradient)"
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -641,7 +660,7 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
-                          Last 10: {last10Record.wins}W-{last10Record.losses}L
+                          Last 10: {actualLast10.wins}W-{actualLast10.losses}L
                         </p>
                       </div>
                       <div className="relative w-20 h-20">

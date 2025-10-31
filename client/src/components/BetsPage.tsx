@@ -613,6 +613,59 @@ export const BetsPage = () => {
     return odds > 0 ? `+${odds}` : `${odds}`;
   };
 
+  // Calculate Last 10 record from resolved bets
+  const calculateLast10Record = () => {
+    const resolvedBets = userBets
+      .filter(bet => bet.status === 'win' || bet.status === 'loss')
+      .slice(0, 10);
+    
+    const wins = resolvedBets.filter(bet => bet.status === 'win').length;
+    const losses = resolvedBets.filter(bet => bet.status === 'loss').length;
+    
+    return { wins, losses };
+  };
+
+  // Calculate win percentage over time (monthly)
+  const calculateWinPercentageOverTime = () => {
+    const resolvedBets = userBets
+      .filter(bet => bet.status === 'win' || bet.status === 'loss')
+      .sort((a, b) => new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime());
+
+    if (resolvedBets.length === 0) {
+      return [];
+    }
+
+    // Group bets by month
+    const monthlyData: Record<string, { wins: number; total: number }> = {};
+    
+    resolvedBets.forEach(bet => {
+      const date = new Date(bet.placed_at);
+      const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const monthLabel = date.toLocaleDateString('en-US', { month: 'short' });
+      
+      if (!monthlyData[monthKey]) {
+        monthlyData[monthKey] = { wins: 0, total: 0 };
+      }
+      
+      monthlyData[monthKey].total++;
+      if (bet.status === 'win') {
+        monthlyData[monthKey].wins++;
+      }
+    });
+
+    // Convert to array and calculate win percentages
+    return Object.entries(monthlyData)
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([key, data]) => {
+        const date = new Date(key + '-01');
+        const monthLabel = date.toLocaleDateString('en-US', { month: 'short' });
+        return {
+          month: monthLabel,
+          winRate: (data.wins / data.total) * 100
+        };
+      });
+  };
+
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString('en-US', {
@@ -1262,6 +1315,8 @@ export const BetsPage = () => {
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
               avatarUrl={userProfile?.avatar_url || undefined}
               fadeScore={50}
+              last10Record={calculateLast10Record()}
+              winPercentageData={calculateWinPercentageOverTime()}
               onTail={handleTailBet}
               onFade={handleFadeBet}
             />
