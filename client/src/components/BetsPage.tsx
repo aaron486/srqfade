@@ -328,7 +328,12 @@ export const BetsPage = () => {
         .single();
 
       if (error) throw error;
-      setUserProfile(data);
+      if (data) {
+        setUserProfile({
+          username: data.username ?? undefined,
+          display_name: data.display_name ?? undefined
+        });
+      }
     } catch (error) {
       console.error('Error loading user profile:', error);
     }
@@ -372,7 +377,12 @@ export const BetsPage = () => {
         .order('placed_at', { ascending: false });
 
       if (error) throw error;
-      setUserBets(data || []);
+      const bets = (data || []).map(bet => ({
+        ...bet,
+        notes: bet.notes ?? undefined,
+        resolved_at: bet.resolved_at ?? undefined
+      }));
+      setUserBets(bets);
     } catch (error) {
       console.error('Error loading user bets:', error);
     }
@@ -387,7 +397,12 @@ export const BetsPage = () => {
         .limit(100);
 
       if (error) throw error;
-      setAllBets(data || []);
+      const bets = (data || []).map(bet => ({
+        ...bet,
+        notes: bet.notes ?? undefined,
+        resolved_at: bet.resolved_at ?? undefined
+      }));
+      setAllBets(bets);
     } catch (error) {
       console.error('Error loading all bets:', error);
     }
@@ -452,7 +467,7 @@ export const BetsPage = () => {
         return {
           id: bet.id,
           friend_name: profile?.display_name || profile?.username || 'Friend',
-          friend_avatar: profile?.avatar_url,
+          friend_avatar: profile?.avatar_url ?? undefined,
           event_name: bet.event_name,
           selection: bet.selection,
           odds: bet.odds,
