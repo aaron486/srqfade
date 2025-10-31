@@ -45,14 +45,15 @@ CREATE TABLE IF NOT EXISTS profiles (
   total_bets INTEGER DEFAULT 0,
   current_streak INTEGER DEFAULT 0,
   streak_type TEXT,
+  fade_score REAL DEFAULT 50,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Enable Row Level Security
+-- Enable Row Level Security on profiles
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 
--- Create RLS policies
+-- Create RLS policies for profiles
 CREATE POLICY "Public profiles are viewable by everyone" 
   ON profiles FOR SELECT 
   USING (true);
@@ -63,6 +64,52 @@ CREATE POLICY "Users can insert their own profile"
 
 CREATE POLICY "Users can update their own profile" 
   ON profiles FOR UPDATE 
+  USING (auth.uid() = user_id);
+
+-- Create bets table
+CREATE TABLE IF NOT EXISTS bets (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  sport TEXT NOT NULL,
+  event_name TEXT NOT NULL,
+  market TEXT NOT NULL,
+  selection TEXT NOT NULL,
+  odds REAL NOT NULL,
+  stake_units REAL DEFAULT 100,
+  status TEXT DEFAULT 'pending',
+  placed_at TIMESTAMPTZ DEFAULT NOW(),
+  resolved_at TIMESTAMPTZ,
+  notes TEXT,
+  image_url TEXT,
+  card_image_url TEXT,
+  action_type TEXT,
+  pick_id UUID,
+  channel_id UUID,
+  team_id UUID,
+  units REAL,
+  wager_amount REAL,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Enable Row Level Security on bets
+ALTER TABLE bets ENABLE ROW LEVEL SECURITY;
+
+-- Create RLS policies for bets
+CREATE POLICY "Public bets are viewable by everyone" 
+  ON bets FOR SELECT 
+  USING (true);
+
+CREATE POLICY "Users can insert their own bets" 
+  ON bets FOR INSERT 
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own bets" 
+  ON bets FOR UPDATE 
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete their own bets" 
+  ON bets FOR DELETE 
   USING (auth.uid() = user_id);
 
 -- Function to automatically create profile on user signup
@@ -109,6 +156,12 @@ CREATE TRIGGER on_profile_updated
   BEFORE UPDATE ON profiles
   FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+-- Trigger to update updated_at on bet updates
+DROP TRIGGER IF EXISTS on_bet_updated ON bets;
+CREATE TRIGGER on_bet_updated
+  BEFORE UPDATE ON bets
+  FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
+
 -- Helper function to check if trigger exists (for health checks)
 CREATE OR REPLACE FUNCTION public.check_trigger_exists(trigger_name text)
 RETURNS boolean AS $$
@@ -121,9 +174,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
--- Add card_image_url column to bets table (for shareable bet cards)
--- This column stores the public URL of the generated bet card image in Supabase Storage
-ALTER TABLE bets ADD COLUMN IF NOT EXISTS card_image_url TEXT;`;
+-- Add fade_score column to profiles if it doesn't exist (migration)
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS fade_score REAL DEFAULT 50;`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(SQL_SETUP);
