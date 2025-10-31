@@ -161,31 +161,56 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
         console.log('OCR extracted data:', betDetails);
 
         if (betDetails) {
-          // Validate and normalize OCR data
+          // Validate and normalize OCR data with intelligent defaults
           const normalizedData = {
-            sport: betDetails.sport || 'NFL',
-            event_name: betDetails.event_name || '',
-            selection: betDetails.selection || '',
-            market: betDetails.market || 'ML',
-            line: betDetails.line || '',
-            odds: betDetails.odds || '-110',
+            sport: betDetails.sport?.trim() || 'NFL',
+            event_name: betDetails.event_name?.trim() || '',
+            selection: betDetails.selection?.trim() || '',
+            market: betDetails.market?.trim() || 'ML',
+            line: betDetails.line?.trim() || '',
+            odds: betDetails.odds?.toString().trim() || '-110',
             stake_units: betDetails.stake_units?.toString() || '1',
-            potential_payout: betDetails.potential_payout || '',
-            notes: betDetails.notes || '',
+            potential_payout: betDetails.potential_payout?.toString() || '',
+            notes: betDetails.notes?.trim() || '',
             image_url: publicUrl,
-            sportsbook: betDetails.sportsbook || '',
+            sportsbook: betDetails.sportsbook?.trim() || '',
             confidence: betDetails.confidence || 50,
             raw_text: betDetails.raw_text || '',
             needs_confirmation: betDetails.needs_confirmation || false
           };
+          
+          // Check if we got the critical required fields
+          const hasRequiredFields = 
+            normalizedData.sport && 
+            normalizedData.event_name && 
+            normalizedData.selection && 
+            normalizedData.odds;
+          
+          if (!hasRequiredFields) {
+            console.warn('OCR missing required fields:', {
+              sport: !!normalizedData.sport,
+              event_name: !!normalizedData.event_name,
+              selection: !!normalizedData.selection,
+              odds: !!normalizedData.odds
+            });
+            normalizedData.needs_confirmation = true;
+            normalizedData.confidence = Math.min(normalizedData.confidence || 0, 50);
+          }
           
           console.log('Normalized OCR data:', normalizedData);
           
           // Update form with OCR results
           onBetExtracted(normalizedData);
           
-          // Show appropriate message based on confidence
-          if (normalizedData.needs_confirmation) {
+          // Show appropriate message based on confidence and completeness
+          if (!hasRequiredFields) {
+            toast({
+              title: '⚠️ Incomplete Detection',
+              description: 'Some fields could not be extracted - please fill in missing details',
+              variant: 'destructive',
+              duration: 5000,
+            });
+          } else if (normalizedData.needs_confirmation) {
             toast({
               title: '⚠️ Low Confidence Detection',
               description: `${normalizedData.confidence}% confidence - Please verify all details carefully`,
@@ -194,9 +219,17 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
             });
           } else {
             const sportsbookText = normalizedData.sportsbook ? ` from ${normalizedData.sportsbook}` : '';
+            const missingFields = [];
+            if (!normalizedData.event_name) missingFields.push('event');
+            if (!normalizedData.selection) missingFields.push('selection');
+            
+            const detailsText = missingFields.length > 0 
+              ? `${normalizedData.sport} bet extracted - verify ${missingFields.join(', ')}`
+              : `${normalizedData.sport} - ${normalizedData.event_name}${sportsbookText}`;
+            
             toast({
               title: '✅ Details Extracted',
-              description: `${normalizedData.sport} - ${normalizedData.event_name || 'Fill in game details'}${sportsbookText} (${normalizedData.confidence}% confidence)`,
+              description: `${detailsText} (${normalizedData.confidence}% confidence)`,
               duration: 4000,
             });
           }
