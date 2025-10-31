@@ -13,48 +13,48 @@
     --elevate-2: rgba(255,255,255, .09);
 
     /* Light mode (fallback - app is dark-first) */
-    --background: 0 0% 3.53%;
-    --foreground: 0 0% 92.16%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
 
-    --card: 300 4.35% 6.67%;
-    --card-foreground: 0 0% 100%;
+    --card: 0 0% 96.47%;
+    --card-foreground: 0 0% 0%;
     --card-border: 0 0% 90%;
 
-    --popover: 45 25% 97%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 0%;
     --popover-border: 0 0% 90%;
 
     /* Ice Blue primary */
-    --primary: 0 0% 96.08%;
-    --primary-foreground: 0 0% 5.1%;
+    --primary: 96 85.19% 73.53%;
+    --primary-foreground: 0 0% 0%;
 
-    --secondary: 0 0% 92.16%;
-    --secondary-foreground: 0 0% 5.1%;
+    --secondary: 0 0% 0%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 0 0% 25.1%;
-    --muted-foreground: 0 0% 67.06%;
+    --muted: 0 0% 96.08%;
+    --muted-foreground: 0 0% 52.94%;
 
     /* Fire Red accent */
-    --accent: 0 0% 92.16%;
+    --accent: 254.21 100% 92.55%;
     --accent-foreground: 0 0% 0%;
 
-    --destructive: 356.3033 90.5579% 54.3137%;
+    --destructive: 2.04 74.62% 61.37%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 16.86%;
-    --input: 0 0% 16.86%;
-    --ring: 221.74 13.14% 34.31%;
+    --border: 0 0% 96.47%;
+    --input: 0 0% 0%;
+    --ring: 0 0% 0%;
 
-    --sidebar: 45 25% 97%;
-    --sidebar-foreground: 20 14% 17%;
-    --sidebar-border: 45 15% 80%;
-    --sidebar-primary: 9 75% 61%;
+    --sidebar: 180 6.6667% 97.0588%;
+    --sidebar-foreground: 210 25% 7.8431%;
+    --sidebar-border: 205.0000 25.0000% 90.5882%;
+    --sidebar-primary: 203.8863 88.2845% 53.1373%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 25 45% 80%;
-    --sidebar-accent-foreground: 20 14% 17%;
-    --sidebar-ring: 9 75% 61%;
+    --sidebar-accent: 211.5789 51.3514% 92.7451%;
+    --sidebar-accent-foreground: 203.8863 88.2845% 53.1373%;
+    --sidebar-ring: 202.8169 89.1213% 53.1373%;
 
-    --radius: 0.4rem;
+    --radius: 0rem;
     
     /* Custom FADE variables - DraftKings Dark theme */
     --fade-win: 213 91% 68%;
@@ -67,9 +67,9 @@
     --glass-bg: rgba(255, 255, 255, 0.08);
     --glass-bg-strong: rgba(255, 255, 255, 0.12);
 
-    --font-sans: 'Inter', sans-serif;
-    --font-serif: 'Inter', sans-serif;
-    --font-mono: Menlo, monospace;
+    --font-sans: 'Space Grotesk', sans-serif;
+    --font-serif: 'Geist', sans-serif;
+    --font-mono: 'Geist Mono', monospace;
     --font-display: Outfit, Inter, sans-serif;
 
     /* Automatically computed borders */
@@ -81,20 +81,20 @@
     --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --shadow: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00), 0px 1px 2px -1px hsl(9, 75%, 61% / 0.00);
-    --chart-1: hsl(203.8863, 88.2845%, 53.1373%);
-    --chart-2: hsl(159.7826, 100%, 36.0784%);
-    --chart-3: hsl(42.0290, 92.8251%, 56.2745%);
-    --chart-4: hsl(147.1429, 78.5047%, 41.9608%);
-    --chart-5: hsl(341.4894, 75.2000%, 50.9804%);
+    --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --chart-1: hsl(203.8863 88.2845% 53.1373%);
+    --chart-2: hsl(159.7826 100% 36.0784%);
+    --chart-3: hsl(42.0290 92.8251% 56.2745%);
+    --chart-4: hsl(147.1429 78.5047% 41.9608%);
+    --chart-5: hsl(341.4894 75.2000% 50.9804%);
     --spacing: 0.25rem;
-    --shadow-lg: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00), 0px 4px 6px -1px hsl(9, 75%, 61% / 0.00);
-    --shadow-md: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00), 0px 2px 4px -1px hsl(9, 75%, 61% / 0.00);
-    --shadow-sm: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00), 0px 1px 2px -1px hsl(9, 75%, 61% / 0.00);
-    --shadow-xl: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00), 0px 8px 10px -1px hsl(9, 75%, 61% / 0.00);
-    --shadow-xs: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00);
-    --shadow-2xl: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00);
-    --shadow-2xs: 0px 2px 0px 0px hsl(9, 75%, 61% / 0.00);
+    --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
     --tracking-normal: 0em;
   }
 
@@ -106,46 +106,46 @@
     --elevate-2: rgba(255,255,255, .09);
 
     /* DraftKings Dark mode - Deep blacks with neon accents */
-    --background: 20 14% 4%;
-    --foreground: 45 25% 91%;
+    --background: 0 0% 0%;
+    --foreground: 200 6.6667% 91.1765%;
 
-    --card: 20 14% 8%;
-    --card-foreground: 45 25% 85%;
+    --card: 228 9.8039% 10%;
+    --card-foreground: 0 0% 85.0980%;
     --card-border: 0 0% 20%;
 
-    --popover: 20 14% 4%;
-    --popover-foreground: 45 25% 91%;
+    --popover: 0 0% 0%;
+    --popover-foreground: 200 6.6667% 91.1765%;
     --popover-border: 0 0% 20%;
 
     /* Ice Blue primary (#60A5FA) */
-    --primary: 9 75% 61%;
+    --primary: 203.7736 87.6033% 52.5490%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 30 15% 52%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 195.0000 15.3846% 94.9020%;
+    --secondary-foreground: 210 25% 7.8431%;
 
-    --muted: 20 14% 15%;
-    --muted-foreground: 45 15% 46%;
+    --muted: 0 0% 9.4118%;
+    --muted-foreground: 210 3.3898% 46.2745%;
 
     /* Fire Red accent (#FF4500) */
-    --accent: 25 45% 20%;
-    --accent-foreground: 45 25% 85%;
+    --accent: 205.7143 70% 7.8431%;
+    --accent-foreground: 203.7736 87.6033% 52.5490%;
 
     --destructive: 356.3033 90.5579% 54.3137%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 20 14% 15%;
-    --input: 20 14% 18%;
-    --ring: 9 75% 61%;
+    --border: 210 5.2632% 14.9020%;
+    --input: 207.6923 27.6596% 18.4314%;
+    --ring: 202.8169 89.1213% 53.1373%;
 
-    --sidebar: 20 14% 8%;
-    --sidebar-foreground: 45 25% 85%;
-    --sidebar-border: 20 14% 15%;
-    --sidebar-primary: 9 75% 61%;
+    --sidebar: 228 9.8039% 10%;
+    --sidebar-foreground: 0 0% 85.0980%;
+    --sidebar-border: 205.7143 15.7895% 26.0784%;
+    --sidebar-primary: 202.8169 89.1213% 53.1373%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 25 45% 20%;
-    --sidebar-accent-foreground: 45 25% 85%;
-    --sidebar-ring: 9 75% 61%;
+    --sidebar-accent: 205.7143 70% 7.8431%;
+    --sidebar-accent-foreground: 203.7736 87.6033% 52.5490%;
+    --sidebar-ring: 202.8169 89.1213% 53.1373%;
 
     /* FADE DraftKings Dark theme colors */
     --fade-win: 213 91% 68%;
@@ -167,12 +167,25 @@
     --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --font-sans: 'Open Sans', sans-serif;
-    --chart-1: hsl(203.8863, 88.2845%, 53.1373%);
-    --chart-2: hsl(159.7826, 100%, 36.0784%);
-    --chart-3: hsl(42.0290, 92.8251%, 56.2745%);
-    --chart-4: hsl(147.1429, 78.5047%, 41.9608%);
-    --chart-5: hsl(341.4894, 75.2000%, 50.9804%);
+    --font-sans: Open Sans, sans-serif;
+    --chart-1: hsl(203.8863 88.2845% 53.1373%);
+    --chart-2: hsl(159.7826 100% 36.0784%);
+    --chart-3: hsl(42.0290 92.8251% 56.2745%);
+    --chart-4: hsl(147.1429 78.5047% 41.9608%);
+    --chart-5: hsl(341.4894 75.2000% 50.9804%);
+    --radius: 1.3rem;
+    --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --spacing: 0.25rem;
+    --font-mono: Menlo, monospace;
+    --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --font-serif: Georgia, serif;
+    --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --tracking-normal: 0em;
   }
 
   * {
