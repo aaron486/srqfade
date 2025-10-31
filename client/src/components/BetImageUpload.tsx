@@ -190,8 +190,22 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
           
           console.log('Normalized OCR data:', normalizedData);
           
+          // Send only the fields that BetConfirmation expects
+          const betSlipData = {
+            sport: normalizedData.sport,
+            event_name: normalizedData.event_name,
+            market: normalizedData.market,
+            selection: normalizedData.selection,
+            odds: normalizedData.odds,
+            stake_units: normalizedData.stake_units,
+            notes: normalizedData.notes,
+            image_url: normalizedData.image_url
+          };
+          
+          console.log('[BetImageUpload] Sending to bet slip:', betSlipData);
+          
           // Send OCR results to form
-          onBetExtracted(normalizedData);
+          onBetExtracted(betSlipData);
           
           // Show appropriate message based on confidence and completeness
           if (!hasRequiredFields) {
@@ -227,7 +241,7 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
         } else {
           console.warn('No bet details in OCR response');
           // Open form with placeholder data if OCR returned nothing
-          onBetExtracted({
+          const placeholderData = {
             sport: 'NFL',
             event_name: '',
             market: 'ML',
@@ -236,7 +250,9 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
             stake_units: '1',
             image_url: publicUrl,
             notes: ''
-          });
+          };
+          console.log('[BetImageUpload] No OCR data, sending placeholder:', placeholderData);
+          onBetExtracted(placeholderData);
           toast({
             title: 'OCR Complete',
             description: 'Could not extract details - please fill in manually',
@@ -246,7 +262,7 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
       } catch (ocrError) {
         console.error('OCR processing error:', ocrError);
         // Open form with placeholder data on OCR error
-        onBetExtracted({
+        const placeholderData = {
           sport: 'NFL',
           event_name: '',
           market: 'ML',
@@ -255,7 +271,9 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
           stake_units: '1',
           image_url: publicUrl,
           notes: ''
-        });
+        };
+        console.log('[BetImageUpload] OCR error, sending placeholder:', placeholderData);
+        onBetExtracted(placeholderData);
         toast({
           title: 'OCR Processing Failed',
           description: ocrError instanceof Error ? ocrError.message : 'Could not process image - fill in manually',
