@@ -593,7 +593,7 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* Sport Expertise Badge */}
+                {/* FADE Score Ranking - Moved to Top */}
                 {fadeScore !== undefined && (
                   <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-primary/20 to-primary/10 rounded-xl border border-primary/30">
                     <div className="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center">
@@ -604,9 +604,10 @@ export const ShareableBetCard = ({
                         {favoriteTeam || `${bet.sport} EXPERT`}
                       </p>
                       <p className="text-xs text-white/70">
-                        {getFadeRanking(fadeScore).tier} • Score: {Math.round(fadeScore)}
-                        {overallRank && totalUsers && (
-                          <> • #{overallRank.toLocaleString()} of {totalUsers.toLocaleString()}</>
+                        {overallRank && totalUsers ? (
+                          <>Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors • Score: {Math.round(fadeScore)}</>
+                        ) : (
+                          <>Score: {Math.round(fadeScore)}</>
                         )}
                       </p>
                     </div>
