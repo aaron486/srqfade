@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -460,7 +460,7 @@ export const ShareableBetCard = ({
 
   return (
     <div 
-      className={`min-h-screen -m-6 p-6 ${
+      className={`min-h-screen max-h-screen overflow-y-auto -m-6 p-6 ${
         bet.status === 'win' 
           ? 'animate-bg-pulse-green' 
           : bet.status === 'loss' 
@@ -468,20 +468,77 @@ export const ShareableBetCard = ({
           : ''
       }`}
     >
-      <div className="space-y-4 w-full max-w-md mx-auto">
-        {/* Page Indicators */}
-        <div className="flex justify-center gap-2">
-        {[0, 1, 2].map((page) => (
-          <button
-            key={page}
-            onClick={() => setCurrentPage(page)}
-            className={`h-2 rounded-full transition-all ${
-              currentPage === page ? 'w-8 bg-primary' : 'w-2 bg-muted'
-            }`}
-            data-testid={`page-indicator-${page}`}
-          />
-        ))}
-      </div>
+      <div className="space-y-4 w-full max-w-md mx-auto pb-6">
+        {/* Enhanced Page Navigation */}
+        <div className="space-y-3">
+          {/* Page Labels with Icons */}
+          <div className="flex justify-center gap-2">
+            {[
+              { label: 'Bet Card', Icon: Target },
+              { label: 'Analytics', Icon: BarChart3 },
+              { label: 'Share', Icon: Share2 }
+            ].map((page, idx) => (
+              <button
+                key={idx}
+                onClick={() => setCurrentPage(idx)}
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
+                  currentPage === idx 
+                    ? 'bg-primary text-primary-foreground shadow-lg scale-105' 
+                    : 'bg-muted/50 text-muted-foreground hover-elevate'
+                }`}
+                data-testid={`page-tab-${idx}`}
+              >
+                <page.Icon className="w-3.5 h-3.5" />
+                <span>{page.label}</span>
+              </button>
+            ))}
+          </div>
+          
+          {/* Arrow Navigation */}
+          <div className="flex items-center justify-between gap-4">
+            <button
+              onClick={() => setCurrentPage(Math.max(0, currentPage - 1))}
+              disabled={currentPage === 0}
+              className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                currentPage === 0
+                  ? 'opacity-30 cursor-not-allowed'
+                  : 'bg-primary/10 text-primary hover-elevate active-elevate-2'
+              }`}
+              data-testid="button-prev-page"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">Prev</span>
+            </button>
+            
+            {/* Page Indicators (dots) */}
+            <div className="flex gap-2">
+              {[0, 1, 2].map((page) => (
+                <button
+                  key={page}
+                  onClick={() => setCurrentPage(page)}
+                  className={`h-2.5 rounded-full transition-all ${
+                    currentPage === page ? 'w-10 bg-primary' : 'w-2.5 bg-muted hover:bg-muted-foreground/50'
+                  }`}
+                  data-testid={`page-indicator-${page}`}
+                />
+              ))}
+            </div>
+            
+            <button
+              onClick={() => setCurrentPage(Math.min(2, currentPage + 1))}
+              disabled={currentPage === 2}
+              className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+                currentPage === 2
+                  ? 'opacity-30 cursor-not-allowed'
+                  : 'bg-primary/10 text-primary hover-elevate active-elevate-2'
+              }`}
+              data-testid="button-next-page"
+            >
+              <span className="hidden sm:inline">Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
 
       {/* Swipeable Container */}
       <div 
@@ -723,56 +780,77 @@ export const ShareableBetCard = ({
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-6 space-y-6 bg-gradient-to-br from-card via-card to-card/95">
-              {/* Win Percentage Timeline Chart */}
-              <div className="space-y-4">
+              {/* Win Percentage Timeline Chart - Enhanced */}
+              <div className="space-y-4 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-5 border border-primary/20">
+                {/* Decorative glow effects */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10" />
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/20 rounded-full blur-2xl -z-10" />
+                
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-foreground">Win Percentage Over Time</h3>
-                    <p className="text-xs text-muted-foreground">Historical Performance</p>
+                    <h3 className="text-base font-black text-foreground bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                      Win % Over Time
+                    </h3>
+                    <p className="text-xs text-muted-foreground font-medium">Performance Trend</p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-2xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500' : 'text-red-500'}`}>
+                    <p className={`text-3xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
                       {actualWinPercentageData.length > 0 ? `${actualWinPercentageData[actualWinPercentageData.length - 1].winRate.toFixed(0)}%` : '0%'}
                     </p>
-                    <p className="text-xs text-muted-foreground">Current</p>
+                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Current</p>
                   </div>
                 </div>
-                <div className="h-32 w-full bg-muted/20 rounded-lg p-2">
+                <div className="h-56 w-full bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30 shadow-lg">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={actualWinPercentageData}>
                       <defs>
-                        <linearGradient id="winRateGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                        {/* Fire-to-Ice gradient for area fill */}
+                        <linearGradient id="fireToIceGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#ef4444" stopOpacity={0.4}/>
+                          <stop offset="50%" stopColor="#eab308" stopOpacity={0.3}/>
+                          <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.2}/>
+                        </linearGradient>
+                        {/* Stroke gradient from freezing blue to fire red based on performance */}
+                        <linearGradient id="strokeGradient" x1="0" y1="0" x2="1" y2="0">
+                          <stop offset="0%" stopColor="#3b82f6"/>
+                          <stop offset="50%" stopColor="#8b5cf6"/>
+                          <stop offset="100%" stopColor="#ef4444"/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
                       <XAxis 
                         dataKey="month" 
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
                         stroke="hsl(var(--border))"
+                        axisLine={{ strokeWidth: 2 }}
                       />
                       <YAxis 
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 10 }}
+                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
                         stroke="hsl(var(--border))"
                         domain={[0, 100]}
                         tickFormatter={(value) => `${value}%`}
+                        axisLine={{ strokeWidth: 2 }}
                       />
                       <Tooltip 
                         contentStyle={{
                           backgroundColor: 'hsl(var(--popover))',
-                          border: '1px solid hsl(var(--border))',
-                          borderRadius: '8px',
-                          fontSize: '12px'
+                          border: '2px solid hsl(var(--primary))',
+                          borderRadius: '12px',
+                          fontSize: '13px',
+                          fontWeight: 600,
+                          padding: '12px',
+                          boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
                         }}
                         formatter={(value: number) => [`${value.toFixed(1)}%`, 'Win Rate']}
+                        labelStyle={{ fontWeight: 700, color: 'hsl(var(--primary))' }}
                       />
                       <Area 
                         type="monotone" 
                         dataKey="winRate" 
-                        stroke="#3b82f6" 
-                        strokeWidth={2}
-                        fill="url(#winRateGradient)"
+                        stroke="url(#strokeGradient)" 
+                        strokeWidth={3}
+                        fill="url(#fireToIceGradient)"
+                        animationDuration={1500}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
