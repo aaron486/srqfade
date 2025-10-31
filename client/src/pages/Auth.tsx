@@ -5,7 +5,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Checkbox } from '@/components/ui/checkbox';
 import { AlertCircle, Check } from 'lucide-react';
+import { FaApple, FaGoogle } from 'react-icons/fa';
 import { useAuth, emailSchema, passwordSchema, usernameSchema } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import fadeLogo from "@/assets/fade-logo.png";
@@ -16,8 +18,9 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, signInWithGoogle, signInWithApple, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -105,6 +108,16 @@ const Auth = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // v0.0: Age gate check
+    if (!ageConfirmed) {
+      toast({
+        title: "Age Verification Required",
+        description: "You must be 21+ to use FADE",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     if (!validateForm(true) || !checkRateLimit()) {
       return;
     }
@@ -141,6 +154,48 @@ const Auth = () => {
       }
     } catch (error) {
       // Error is handled by auth context
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    // v0.0: Age gate check for OAuth
+    if (!ageConfirmed) {
+      toast({
+        title: "Age Verification Required",
+        description: "You must be 21+ to use FADE",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await signInWithGoogle();
+    } catch (error) {
+      // Error handled in context
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    // v0.0: Age gate check for OAuth
+    if (!ageConfirmed) {
+      toast({
+        title: "Age Verification Required",
+        description: "You must be 21+ to use FADE",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await signInWithApple();
+    } catch (error) {
+      // Error handled in context
     } finally {
       setLoading(false);
     }
@@ -233,10 +288,65 @@ const Auth = () => {
               <CardHeader>
                 <CardTitle className="text-2xl">Create Account</CardTitle>
                 <CardDescription className="text-foreground/70">
-                  Get started in seconds - just email and password
+                  Sign up with Google or Apple - fast and secure
                 </CardDescription>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-4">
+                {/* Age Gate - v0.0 Required */}
+                <div className="flex items-start space-x-3 p-4 bg-accent/10 rounded-lg border border-accent/30">
+                  <Checkbox 
+                    id="age-confirm"
+                    checked={ageConfirmed}
+                    onCheckedChange={(checked) => setAgeConfirmed(checked as boolean)}
+                    data-testid="checkbox-age-gate"
+                    className="mt-0.5"
+                  />
+                  <label 
+                    htmlFor="age-confirm" 
+                    className="text-sm font-medium leading-tight cursor-pointer"
+                  >
+                    I confirm that I am 21 years of age or older
+                  </label>
+                </div>
+
+                {/* OAuth Buttons */}
+                <div className="space-y-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleGoogleSignIn}
+                    disabled={loading || !ageConfirmed}
+                    className="w-full h-12 font-semibold text-base border-2"
+                    data-testid="button-google-signin"
+                  >
+                    <FaGoogle className="mr-2 h-5 w-5" />
+                    Continue with Google
+                  </Button>
+                  
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleAppleSignIn}
+                    disabled={loading || !ageConfirmed}
+                    className="w-full h-12 font-semibold text-base border-2"
+                    data-testid="button-apple-signin"
+                  >
+                    <FaApple className="mr-2 h-5 w-5" />
+                    Continue with Apple
+                  </Button>
+                </div>
+
+                {/* Divider */}
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t border-muted-foreground/20" />
+                  </div>
+                  <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">Or continue with email</span>
+                  </div>
+                </div>
+
+                {/* Email/Password Form */}
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="signup-username">Username</Label>
@@ -256,9 +366,6 @@ const Auth = () => {
                         <span>{validationErrors.username}</span>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      Letters, numbers, and underscores only
-                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
@@ -298,22 +405,16 @@ const Auth = () => {
                         <span>{validationErrors.password}</span>
                       </div>
                     )}
-                    <p className="text-xs text-muted-foreground">
-                      At least 6 characters
-                    </p>
                   </div>
                   <Button
                     type="submit"
                     variant="default"
                     className="w-full bg-[#DC2626] hover:bg-[#B91C1C] text-white glow-fire transition-all font-semibold"
-                    disabled={loading}
+                    disabled={loading || !ageConfirmed}
                     data-testid="button-signup"
                   >
                     {loading ? 'Creating Account...' : 'Create Account'}
                   </Button>
-                  <p className="text-xs text-center text-muted-foreground">
-                    You'll be able to add your profile details, favorite teams, and social links after signing up
-                  </p>
                 </form>
               </CardContent>
             </Card>
