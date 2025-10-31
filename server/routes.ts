@@ -102,7 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <div class="container">
               <h1>Bet Not Found</h1>
               <p>This bet doesn't exist or has been removed.</p>
-              <a href="${baseUrl}">Open FADE</a>
+              <a href="${baseUrl}" data-testid="button-open-fade">Open FADE</a>
             </div>
           </body>
           </html>
@@ -307,7 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               </div>
             </div>
             
-            <a href="${baseUrl}" class="cta-button">Open FADE</a>
+            <a href="${baseUrl}" class="cta-button" data-testid="button-open-fade">Open FADE</a>
             
             <div class="footer">
               Share your picks • Track your edge • Build your FADE Score
