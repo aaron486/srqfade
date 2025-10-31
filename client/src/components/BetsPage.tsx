@@ -1310,7 +1310,8 @@ export const BetsPage = () => {
                 selection: sharingBet.selection,
                 odds: sharingBet.odds,
                 stake_units: sharingBet.stake_units,
-                notes: sharingBet.notes
+                notes: sharingBet.notes,
+                status: sharingBet.status
               }}
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
               avatarUrl={userProfile?.avatar_url || undefined}
