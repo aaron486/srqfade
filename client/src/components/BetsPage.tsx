@@ -301,6 +301,7 @@ export const BetsPage = () => {
   const [userProfile, setUserProfile] = useState<{ 
     username?: string; 
     display_name?: string;
+    avatar_url?: string;
     instagram_followers?: number;
     x_followers?: number;
     discord_followers?: number;
@@ -330,7 +331,7 @@ export const BetsPage = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('username, display_name, instagram_followers, x_followers, discord_followers, fade_followers')
+        .select('username, display_name, avatar_url, instagram_followers, x_followers, discord_followers, fade_followers')
         .eq('user_id', user.id)
         .single();
 
@@ -339,6 +340,7 @@ export const BetsPage = () => {
         setUserProfile({
           username: data.username ?? undefined,
           display_name: data.display_name ?? undefined,
+          avatar_url: data.avatar_url ?? undefined,
           instagram_followers: (data as any).instagram_followers ?? undefined,
           x_followers: (data as any).x_followers ?? undefined,
           discord_followers: (data as any).discord_followers ?? undefined,
@@ -1302,6 +1304,7 @@ export const BetsPage = () => {
                   notes: sharingBet.notes
                 }}
                 username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
+                avatarUrl={userProfile?.avatar_url}
                 userStats={{
                   total_followers: totalFollowers
                 }}

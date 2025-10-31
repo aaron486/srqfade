@@ -1,0 +1,70 @@
+Fade Score (MVP)
+
+Definition (0–100):
+A recency-weighted blend of edge (are your bets +EV vs the market), execution (are you beating the close), discipline (are you sizing sensibly), and consistency (variance vs. sample size). 50 = typical bettor. >60 = “tailable”, <40 = “fade fuel”.
+
+Inputs per bet (what you’ll store)
+
+stake (in native currency)
+
+odds_decimal (or convert from US)
+
+sport, bet_type (straight, parlay, SGP, prop, etc.)
+
+timestamp_placed
+
+Outcome data: result (win/loss/push), payout
+
+Market data: closing_odds_decimal (or fair price), line_movement
+
+Meta: is_parlay, legs, implied_prob_placed, implied_prob_close
+
+If you can’t capture closing odds yet, keep the field nullable and softly down-weight the CLV component.
+
+Core per-user aggregates (rolling, with decay)
+
+ROI (decayed): sum(pnl * w) / sum(stake * w)
+
+CLV (Closing Line Value): average (implied_prob_close – implied_prob_placed)
+
+EV delta: average (fair_prob – implied_prob_placed) if you model fair_prob (optional in MVP; otherwise proxy with CLV).
+
+Sizing discipline: correlation between stake% bankroll and edge; penalize oversized bets with negative edge.
+
+Volatility: std dev of per-bet ROI; penalize extreme variance without edge.
+
+Sample size & recency: exponential decay w = exp(-λ * age_days); minimum effective sample floor.
+
+The formula
+RawScore =
+  35 * z(ROI_decayed)          // realized edge
++ 25 * z(CLV)                  // market-respected edge
++ 15 * z(SizingDiscipline)     // discipline: stake aligned with edge
++ 10 * z(Consistency)          // lower variance = higher score
++ 10 * z(WinProbCalibration)   // accuracy vs implied (Brier-ish)
++  5 * z(ParlayPenalty)        // too many parlays without edge -> down
+
+FadeScore = clamp( 50 + RawScore, 0, 100 )
+
+
+z(x) = standardized vs community distribution (month-to-date) with Bayesian shrinkage toward the pool mean when a user’s effective sample is small.
+
+Notes
+
+Consistency: use -z(variance) so steadier performance pushes up.
+
+ParlayPenalty: start at 0; subtract when parlay share is high and CLV/ROI are weak.
+
+Small-sample guardrails: interpolate every component toward 0 as N_eff < 30.
+
+Tiers (for UI & notifications)
+
+80–100 “Heater” – Auto “Tail This Run” banner + Moment Maker.
+
+65–79 “Sharp” – “Beating the books lately.”
+
+50–64 “Solid” – Neutral.
+
+35–49 “Volatile” – “High swings—bet carefully.”
+
+0–34 “Fade Fuel” – “Opposite picks are outperforming.”

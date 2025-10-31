@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Copy, Share2, MessageCircle, Send, Users, Flame, Snowflake } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
@@ -21,6 +22,7 @@ interface ShareableBetCardProps {
     notes?: string;
   };
   username?: string;
+  avatarUrl?: string;
   userStats?: {
     total_followers: number;
   };
@@ -28,7 +30,7 @@ interface ShareableBetCardProps {
   onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ bet, username, avatarUrl, userStats, onTail, onFade }: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -205,11 +207,12 @@ export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: S
           {username && (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/30 to-accent/30 flex items-center justify-center ring-2 ring-primary/20">
-                  <span className="text-xl font-bold text-foreground">
+                <Avatar className="w-12 h-12 ring-2 ring-primary/20">
+                  <AvatarImage src={avatarUrl} alt={username} />
+                  <AvatarFallback className="bg-gradient-to-br from-primary/30 to-accent/30 text-xl font-bold text-foreground">
                     {username.charAt(0).toUpperCase()}
-                  </span>
-                </div>
+                  </AvatarFallback>
+                </Avatar>
                 <div>
                   <p className="font-bold text-foreground">{username}</p>
                   {userStats && userStats.total_followers > 0 && (
