@@ -70,8 +70,8 @@ export const BetForm: React.FC<BetFormProps> = ({ onCancel, onSuccess }) => {
     setLoading(true);
 
     try {
-      // Insert bet (story is auto-created by database trigger)
-      const { error: betError } = await supabase
+      // Insert bet and get the returned data (story is auto-created by database trigger)
+      const { data: insertedBets, error: betError } = await supabase
         .from('bets')
         .insert([
           {
@@ -85,7 +85,8 @@ export const BetForm: React.FC<BetFormProps> = ({ onCancel, onSuccess }) => {
             notes: formData.notes || null,
             image_url: null,
           },
-        ]);
+        ])
+        .select();
 
       if (betError) throw betError;
 
@@ -93,6 +94,13 @@ export const BetForm: React.FC<BetFormProps> = ({ onCancel, onSuccess }) => {
         title: '✅ Bet Placed!',
         description: `${formData.selection} • ${odds > 0 ? '+' : ''}${odds}`,
       });
+
+      // Auto-generate card image in background (don't block success flow)
+      if (insertedBets && insertedBets[0]?.id) {
+        console.log('Auto-generating card image for bet:', insertedBets[0].id);
+        // Note: Image generation will happen when the bet card is first rendered
+        // The ShareableBetCard component will handle this automatically
+      }
       
       onSuccess();
     } catch (error: any) {

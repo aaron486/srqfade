@@ -13,6 +13,7 @@ import { getFadeRanking } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
+import { useAutoGenerateCardImage } from '@/hooks/useAutoGenerateCardImage';
 
 interface WinPercentageData {
   month: string;
@@ -29,6 +30,7 @@ interface ShareableBetCardProps {
     odds: number;
     stake_units: number;
     notes?: string;
+    card_image_url?: string | null;
   };
   username?: string;
   avatarUrl?: string;
@@ -68,6 +70,15 @@ export const ShareableBetCard = ({
   const [touchEnd, setTouchEnd] = useState(0);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generationStatus, setGenerationStatus] = useState<string>('');
+
+  // Auto-generate card image for new bets without an image
+  useAutoGenerateCardImage({
+    betId: bet.id,
+    userId: user?.id,
+    cardElement: cardRef.current,
+    hasExistingImage: !!bet.card_image_url,
+    enabled: !!bet.id && !!user?.id,
+  });
 
   const formatOdds = (odds: number) => {
     return odds > 0 ? `+${odds}` : odds.toString();
