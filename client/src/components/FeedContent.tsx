@@ -26,12 +26,6 @@ export const FeedContent = () => {
             </h3>
             <FriendsPicks />
           </div>
-
-          {/* Friends & Celebrity Picks */}
-          <div>
-            <h3 className="text-lg font-semibold mb-3">Friends & Celebrity Picks</h3>
-            <PicksFeed />
-          </div>
         </div>
       </div>
     </div>
