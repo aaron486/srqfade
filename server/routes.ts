@@ -8,14 +8,26 @@ const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+// HTML escape function to prevent XSS
+function escapeHtml(unsafe: string): string {
+  return unsafe
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Server-side rendered bet card page with Open Graph tags for link unfurling
   app.get("/c/:betId", async (req, res) => {
     try {
       const { betId } = req.params;
-      const baseUrl = process.env.PUBLIC_BASE_URL || process.env.REPL_SLUG 
-        ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-        : 'http://localhost:5000';
+      const baseUrl = process.env.PUBLIC_BASE_URL ?? (
+        process.env.REPL_SLUG 
+          ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
+          : 'http://localhost:5000'
+      );
 
       // Fetch bet with user profile data
       const { data: bet, error: betError } = await supabase
@@ -88,16 +100,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .eq('user_id', bet.user_id)
         .single();
 
-      // Build Open Graph meta tags
-      const username = profile?.display_name || profile?.username || 'Anonymous';
+      // Build Open Graph meta tags with proper HTML escaping
+      const username = escapeHtml(profile?.display_name || profile?.username || 'Anonymous');
       const fadeScore = profile?.fade_score || 50;
       const tier = fadeScore >= 80 ? 'Heater' : fadeScore >= 65 ? 'Sharp' : fadeScore >= 50 ? 'Solid' : fadeScore >= 35 ? 'Volatile' : 'Fade Fuel';
       
-      const title = `${username}'s ${bet.selection} Pick`;
-      const description = `${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${bet.odds} • ${tier} ${fadeScore}`;
+      const title = escapeHtml(`${profile?.display_name || profile?.username || 'Anonymous'}'s ${bet.selection} Pick`);
+      const description = escapeHtml(`${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${bet.odds} • ${tier} ${fadeScore}`);
       
       // Use card image if available, otherwise use a default FADE logo
-      const ogImage = bet.card_image_url || `${baseUrl}/og-default.png`;
+      // Validate URL to prevent XSS via javascript: URLs
+      const ogImage = (bet.card_image_url && (bet.card_image_url.startsWith('http://') || bet.card_image_url.startsWith('https://')))
+        ? escapeHtml(bet.card_image_url)
+        : `${baseUrl}/og-default.png`;
       
       // Calculate potential payout
       const stake = bet.wager_amount || bet.stake_units;
@@ -247,24 +262,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         </head>
         <body>
           <div class="container">
-            ${bet.card_image_url ? `<img src="${bet.card_image_url}" alt="Bet Card" class="card-image">` : ''}
+            ${bet.card_image_url && (bet.card_image_url.startsWith('http://') || bet.card_image_url.startsWith('https://')) 
+              ? `<img src="${escapeHtml(bet.card_image_url)}" alt="Bet Card" class="card-image">` 
+              : ''}
             
             <div class="bet-info">
               <div class="user-info">
-                ${profile?.avatar_url ? `<img src="${profile.avatar_url}" alt="${username}" class="avatar">` : '<div class="avatar"></div>'}
+                ${profile?.avatar_url && (profile.avatar_url.startsWith('http://') || profile.avatar_url.startsWith('https://')) 
+                  ? `<img src="${escapeHtml(profile.avatar_url)}" alt="${username}" class="avatar">` 
+                  : '<div class="avatar"></div>'}
                 <div>
                   <div class="username">${username}</div>
-                  <div class="fade-score">${tier} • ${fadeScore}</div>
+                  <div class="fade-score">${escapeHtml(tier)} • ${fadeScore}</div>
                 </div>
               </div>
               
-              <div class="selection">${bet.selection}</div>
+              <div class="selection">${escapeHtml(bet.selection)}</div>
               <div class="odds">${bet.odds > 0 ? '+' : ''}${bet.odds}</div>
               
               <div class="bet-details">
-                <strong>${bet.sport}</strong><br>
-                ${bet.event_name}<br>
-                ${bet.market}${bet.market === 'Spread' || bet.market === 'O/U' ? ` (${bet.selection.match(/[+-]?\d+\.?\d*/)?.[0] || ''})` : ''}<br>
+                <strong>${escapeHtml(bet.sport)}</strong><br>
+                ${escapeHtml(bet.event_name)}<br>
+                ${escapeHtml(bet.market)}${bet.market === 'Spread' || bet.market === 'O/U' ? ` (${escapeHtml(bet.selection.match(/[+-]?\d+\.?\d*/)?.[0] || '')})` : ''}<br>
                 <br>
                 Stake: $${stake.toFixed(2)}<br>
                 To Win: $${potentialWin.toFixed(2)}<br>
