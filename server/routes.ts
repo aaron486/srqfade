@@ -2,8 +2,65 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Public endpoint to fetch a bet by ID (for sharing)
+  app.get("/api/bets/public/:betId", async (req, res) => {
+    try {
+      const { betId } = req.params;
+
+      if (!betId) {
+        return res.status(400).json({ error: 'Bet ID is required' });
+      }
+
+      // Fetch bet with user profile data
+      const { data: bet, error: betError } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('id', betId)
+        .single();
+
+      if (betError || !bet) {
+        return res.status(404).json({ error: 'Bet not found' });
+      }
+
+      // Fetch user profile
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('id, username, display_name, avatar_url, wins, losses, total_bets')
+        .eq('user_id', bet.user_id)
+        .single();
+
+      if (profileError) {
+        console.error('Error fetching profile:', profileError);
+      }
+
+      res.json({
+        bet,
+        user: profile || {
+          id: bet.user_id,
+          username: null,
+          display_name: null,
+          avatar_url: null,
+          wins: 0,
+          losses: 0,
+          total_bets: 0
+        }
+      });
+
+    } catch (error) {
+      console.error('Error fetching bet:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to fetch bet'
+      });
+    }
+  });
+
   // OCR endpoint for extracting bet details from images
   app.post("/api/extract-bet-from-image", async (req, res) => {
     try {

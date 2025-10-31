@@ -2,11 +2,14 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Copy, Share2, MessageCircle, Send } from 'lucide-react';
+import { FaInstagram } from 'react-icons/fa';
+import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import fadeLogo from '@/assets/fade-logo.png';
 
 interface ShareableBetCardProps {
   bet: {
+    id?: string;
     sport: string;
     event_name: string;
     market: string;
@@ -35,8 +38,16 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
     'Parlay': 'Parlay'
   };
 
+  const getBetUrl = () => {
+    if (!bet.id) return '';
+    const baseUrl = window.location.origin;
+    return `${baseUrl}/bet/${bet.id}`;
+  };
+
   const getBetText = () => {
-    return `🎯 ${username || 'Someone'} just logged a bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\n\nOdds: ${formatOdds(bet.odds)} | Stake: ${bet.stake_units}u${bet.notes ? `\n\n💭 ${bet.notes}` : ''}\n\nJoin me on FADE - Bet Together 🚀`;
+    const betUrl = getBetUrl();
+    const urlText = betUrl ? `\n\n${betUrl}` : '';
+    return `🎯 ${username || 'Someone'} just logged a bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\n\nOdds: ${formatOdds(bet.odds)} | Stake: ${bet.stake_units}u${bet.notes ? `\n\n💭 ${bet.notes}` : ''}${urlText}\n\nJoin me on FADE - Bet Together 🚀`;
   };
 
   const handleCopy = async () => {
@@ -81,13 +92,68 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
   const handleSMS = () => {
     const text = encodeURIComponent(getBetText());
     window.open(`sms:?body=${text}`, '_blank');
+    toast({
+      title: "iMessage Opened",
+      description: "Share your bet link with friends",
+    });
+  };
+
+  const handleInstagram = () => {
+    const betUrl = getBetUrl();
+    if (!betUrl) {
+      toast({
+        title: "Unable to Share",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    // Copy link for Instagram Stories
+    navigator.clipboard.writeText(betUrl);
+    toast({
+      title: "Link Copied!",
+      description: "Paste into Instagram Stories or DMs",
+      duration: 4000,
+    });
+  };
+
+  const handleTwitter = () => {
+    const betUrl = getBetUrl();
+    if (!betUrl) {
+      toast({
+        title: "Unable to Share",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const tweetText = `🎯 Just logged this bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\n\nCheck it out:`;
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(betUrl)}`;
+    window.open(url, '_blank', 'width=550,height=420');
+    toast({
+      title: "Opening X (Twitter)",
+      description: "Share your bet with followers",
+    });
   };
 
   const handleDiscord = () => {
-    handleCopy();
+    const betUrl = getBetUrl();
+    if (!betUrl) {
+      toast({
+        title: "Unable to Share",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    navigator.clipboard.writeText(`🎯 Check out my bet on FADE!\n${betUrl}`);
     toast({
-      title: "Copied for Discord!",
-      description: "Paste in your Discord chat",
+      title: "Link Copied!",
+      description: "Paste in your Discord server",
+      duration: 4000,
     });
   };
 
@@ -189,41 +255,76 @@ export const ShareableBetCard = ({ bet, username }: ShareableBetCardProps) => {
         
         <div className="grid grid-cols-2 gap-3">
           <Button 
+            onClick={handleCopy}
+            variant="outline" 
+            className="w-full gap-2"
+            data-testid="button-copy-link"
+          >
+            <Copy className="h-4 w-4" />
+            Copy Link
+          </Button>
+          
+          <Button 
             onClick={handleShare}
             variant="outline" 
             className="w-full gap-2"
+            data-testid="button-share"
           >
             <Share2 className="h-4 w-4" />
             Share
           </Button>
           
           <Button 
-            onClick={handleCopy}
-            variant="outline" 
-            className="w-full gap-2"
-          >
-            <Copy className="h-4 w-4" />
-            Copy
-          </Button>
-          
-          <Button 
             onClick={handleSMS}
             variant="outline" 
             className="w-full gap-2"
+            data-testid="button-imessage"
           >
             <MessageCircle className="h-4 w-4" />
             iMessage
           </Button>
           
           <Button 
+            onClick={handleInstagram}
+            variant="outline" 
+            className="w-full gap-2"
+            data-testid="button-instagram"
+          >
+            <FaInstagram className="h-4 w-4" />
+            Instagram
+          </Button>
+          
+          <Button 
+            onClick={handleTwitter}
+            variant="outline" 
+            className="w-full gap-2"
+            data-testid="button-twitter"
+          >
+            <FaXTwitter className="h-4 w-4" />
+            X
+          </Button>
+          
+          <Button 
             onClick={handleDiscord}
             variant="outline" 
             className="w-full gap-2"
+            data-testid="button-discord"
           >
             <Send className="h-4 w-4" />
             Discord
           </Button>
         </div>
+        
+        {bet.id && (
+          <div className="pt-3 border-t border-border/30">
+            <p className="text-xs text-center text-muted-foreground mb-2">
+              Live Link
+            </p>
+            <code className="block text-xs bg-muted/30 px-3 py-2 rounded text-center break-all" data-testid="text-share-url">
+              {getBetUrl()}
+            </code>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
+import PublicBet from "./pages/PublicBet";
 import NotFound from "./pages/NotFound";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/setup" component={Setup} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/auth" component={Auth} />
+      <Route path="/bet/:betId" component={PublicBet} />
       <Route component={NotFound} />
     </Switch>
   );
