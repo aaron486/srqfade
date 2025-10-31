@@ -151,6 +151,16 @@ export const ProfileView = () => {
   const handleSaveProfile = async () => {
     if (!user) return;
 
+    // Validation
+    if (editUsername && editUsername.length < 3) {
+      toast({
+        title: "Invalid Username",
+        description: "Username must be at least 3 characters long",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setSavingProfile(true);
 
     try {
@@ -162,7 +172,13 @@ export const ProfileView = () => {
         })
         .eq('user_id', user.id);
 
-      if (error) throw error;
+      if (error) {
+        // Handle duplicate username error specifically
+        if (error.code === '23505' && error.message.includes('profiles_username_key')) {
+          throw new Error(`Username "${editUsername}" is already taken. Please choose a different username.`);
+        }
+        throw error;
+      }
 
       toast({
         title: "Profile Updated",
@@ -307,13 +323,13 @@ export const ProfileView = () => {
                     <Label htmlFor="username">Username</Label>
                     <Input
                       id="username"
-                      placeholder="Enter username"
+                      placeholder="Enter username (min 3 characters)"
                       value={editUsername}
                       onChange={(e) => setEditUsername(e.target.value)}
                       data-testid="input-edit-username"
                     />
                     <p className="text-xs text-muted-foreground">
-                      This will be shown as @{editUsername || 'username'}
+                      This will be shown as @{editUsername || 'username'}. Must be unique.
                     </p>
                   </div>
                   <div className="space-y-2">
