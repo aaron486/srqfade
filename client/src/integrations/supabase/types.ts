@@ -52,6 +52,7 @@ export type Database = {
       bets: {
         Row: {
           action_type: string | null
+          card_image_url: string | null
           channel_id: string | null
           created_at: string
           event_name: string
@@ -75,6 +76,7 @@ export type Database = {
         }
         Insert: {
           action_type?: string | null
+          card_image_url?: string | null
           channel_id?: string | null
           created_at?: string
           event_name: string
@@ -98,6 +100,7 @@ export type Database = {
         }
         Update: {
           action_type?: string | null
+          card_image_url?: string | null
           channel_id?: string | null
           created_at?: string
           event_name?: string
