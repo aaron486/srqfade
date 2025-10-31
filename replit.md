@@ -38,7 +38,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 
 ### Feature Specifications (v0.0 - "The Core Loop")
 - **Authentication**: Apple/Google OAuth with Supabase Auth, including a 21+ age gate.
-- **Bet Upload**: Screenshot upload with OCR via `BetImageUpload` component.
+- **Bet Upload**: Screenshot upload with manual entry via `BetImageUpload` component.
 - **Bet Stories**: Instagram-style `BetStoryViewer` for displaying bet cards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
 - **Sharing**: `ShareableBetCard` with options for iMessage, Discord, and clipboard.
@@ -50,9 +50,14 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is deliberately lean to focus on validating the core sharing and engagement loop.
 - **Mobile-First Development**: Optimized for mobile UX, touch interactions, and PWA installation on iOS.
+- **Manual Entry for v0.0**: OCR deliberately skipped to focus on testing the sharing hypothesis. Kalshi API integration planned for v1.0+ to auto-sync bets from sportsbooks.
 
 ## External Dependencies
 - **Backend**: Supabase (PostgreSQL, Real-time, Authentication, Storage).
-- **OAuth Providers**: Apple and Google for social login.
-- **OCR**: Integrated for bet slip screenshot processing (implied by "Screenshot Upload → OCR").
+- **OAuth Providers**: Apple and Google for social login (optional for v0.0).
 - **Third-Party Integrations**: iMessage, Discord (for sharing functionality).
+
+## Planned Integrations (Post-v0.0)
+- **Kalshi API**: Prediction market integration (v1.0+) - https://docs.kalshi.com/welcome
+- **Sportsbook API Sync**: Auto-import bets from major sportsbooks (v1.0+)
+- **Email Bet Slip Parsing**: Manual forward-to-email import (v0.75)
