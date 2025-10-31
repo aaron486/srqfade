@@ -41,6 +41,7 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
   const cardRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [moreInfoOpen, setMoreInfoOpen] = useState(false);
+  const [fadeScoreInfoOpen, setFadeScoreInfoOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -619,51 +620,138 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
               </div>
 
               {/* FADE Score Gauge */}
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-accent/10 border border-primary/30 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">FADE Score</p>
-                    <div className="flex items-center gap-3">
-                      <p className="text-4xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                        {Math.round(fadeScore || 50)}
+              <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
+                <CollapsibleTrigger asChild>
+                  <button 
+                    className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-accent/10 border border-primary/30 p-4 hover-elevate transition-all"
+                    data-testid="button-fade-score-info"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <p className="text-xs text-muted-foreground uppercase tracking-wide">FADE Score</p>
+                          <Info className="w-3 h-3 text-muted-foreground" />
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <p className="text-4xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                            {Math.round(fadeScore || 50)}
+                          </p>
+                          <Badge variant="outline" className={`${getFadeRanking(fadeScore || 50).color} bg-background/50`}>
+                            {getFadeRanking(fadeScore || 50).tier}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          Last 10: {last10Record.wins}W-{last10Record.losses}L
+                        </p>
+                      </div>
+                      <div className="relative w-20 h-20">
+                        <svg className="w-20 h-20 transform -rotate-90">
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="34"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            className="text-muted/30"
+                          />
+                          <circle
+                            cx="40"
+                            cy="40"
+                            r="34"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            strokeDasharray={`${((fadeScore || 50) / 100) * 213.6} 213.6`}
+                            className="text-primary"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <TrendingUp className="w-8 h-8 text-primary" />
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="mt-3">
+                  <div className="rounded-xl bg-muted/50 border border-border/30 p-4 space-y-4">
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score?</h4>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        A 0-100 ranking system measuring betting performance through recency-weighted analysis of edge, execution, discipline, and consistency.
                       </p>
-                      <Badge variant="outline" className={`${getFadeRanking(fadeScore || 50).color} bg-background/50`}>
-                        {getFadeRanking(fadeScore || 50).tier}
-                      </Badge>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Last 10: {last10Record.wins}W-{last10Record.losses}L
-                    </p>
-                  </div>
-                  <div className="relative w-20 h-20">
-                    <svg className="w-20 h-20 transform -rotate-90">
-                      <circle
-                        cx="40"
-                        cy="40"
-                        r="34"
-                        stroke="currentColor"
-                        strokeWidth="6"
-                        fill="none"
-                        className="text-muted/30"
-                      />
-                      <circle
-                        cx="40"
-                        cy="40"
-                        r="34"
-                        stroke="currentColor"
-                        strokeWidth="6"
-                        fill="none"
-                        strokeDasharray={`${((fadeScore || 50) / 100) * 213.6} 213.6`}
-                        className="text-primary"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <TrendingUp className="w-8 h-8 text-primary" />
+
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground mb-2">Score Breakdown</h4>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">ROI (Return on Investment)</span>
+                          <span className="text-xs font-semibold text-foreground">35%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">CLV (Closing Line Value)</span>
+                          <span className="text-xs font-semibold text-foreground">25%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">Sizing Discipline</span>
+                          <span className="text-xs font-semibold text-foreground">15%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">Consistency</span>
+                          <span className="text-xs font-semibold text-foreground">10%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">Win Probability Calibration</span>
+                          <span className="text-xs font-semibold text-foreground">10%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">Parlay Penalty</span>
+                          <span className="text-xs font-semibold text-foreground">5%</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-sm font-bold text-foreground mb-2">Tier Rankings</h4>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                          <span className="text-xs font-semibold text-foreground">Heater (80-100)</span>
+                          <span className="text-xs text-muted-foreground">- Beating the books consistently</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-green-500" />
+                          <span className="text-xs font-semibold text-foreground">Sharp (65-79)</span>
+                          <span className="text-xs text-muted-foreground">- Sharp bettor</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-blue-500" />
+                          <span className="text-xs font-semibold text-foreground">Solid (50-64)</span>
+                          <span className="text-xs text-muted-foreground">- Solid performance</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-orange-500" />
+                          <span className="text-xs font-semibold text-foreground">Volatile (35-49)</span>
+                          <span className="text-xs text-muted-foreground">- High variance</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 rounded-full bg-red-500" />
+                          <span className="text-xs font-semibold text-foreground">Fade Fuel (0-34)</span>
+                          <span className="text-xs text-muted-foreground">- Opposite picks outperforming</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-border/30">
+                      <p className="text-xs text-center text-muted-foreground italic">
+                        New users start at 50 (typical bettor baseline)
+                      </p>
                     </div>
                   </div>
-                </div>
-              </div>
+                </CollapsibleContent>
+              </Collapsible>
 
               {/* Friends Leaderboard */}
               <div>
