@@ -459,9 +459,18 @@ export const ShareableBetCard = ({
   ];
 
   return (
-    <div className="space-y-4 w-full max-w-md mx-auto">
-      {/* Page Indicators */}
-      <div className="flex justify-center gap-2">
+    <div 
+      className={`min-h-screen -m-6 p-6 ${
+        bet.status === 'win' 
+          ? 'animate-bg-pulse-green' 
+          : bet.status === 'loss' 
+          ? 'animate-bg-pulse-red'
+          : ''
+      }`}
+    >
+      <div className="space-y-4 w-full max-w-md mx-auto">
+        {/* Page Indicators */}
+        <div className="flex justify-center gap-2">
         {[0, 1, 2].map((page) => (
           <button
             key={page}
@@ -1073,6 +1082,7 @@ export const ShareableBetCard = ({
       <p className="text-xs text-center text-muted-foreground">
         Swipe left or right to view more
       </p>
+      </div>
     </div>
   );
 };

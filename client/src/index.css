@@ -428,4 +428,31 @@
     animation: pulse-overlay 2s ease-in-out infinite;
     z-index: 1;
   }
+
+  /* Background pulsing animations for entire viewport */
+  @keyframes bg-pulse-green {
+    0%, 100% {
+      background-color: rgba(34, 197, 94, 0.15);
+    }
+    50% {
+      background-color: rgba(34, 197, 94, 0.35);
+    }
+  }
+
+  @keyframes bg-pulse-red {
+    0%, 100% {
+      background-color: rgba(239, 68, 68, 0.15);
+    }
+    50% {
+      background-color: rgba(239, 68, 68, 0.35);
+    }
+  }
+
+  .animate-bg-pulse-green {
+    animation: bg-pulse-green 2s ease-in-out infinite;
+  }
+
+  .animate-bg-pulse-red {
+    animation: bg-pulse-red 2s ease-in-out infinite;
+  }
 }
