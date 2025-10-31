@@ -27,11 +27,14 @@ interface ShareableBetCardProps {
   avatarUrl?: string;
   fadeScore?: number;
   userRank?: number;
+  friendRank?: number;
+  totalFriends?: number;
+  evValue?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, userRank, onTail, onFade }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, userRank, friendRank, totalFriends, evValue, onTail, onFade }: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -538,12 +541,12 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
             </Card>
           </div>
 
-          {/* Page 2: Profile Stats */}
+          {/* Page 2: Profile Stats with Visual Graphics */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-6 space-y-6 bg-gradient-to-br from-card via-card to-card/95">
               {username && (
                 <div className="text-center space-y-4">
-                  <Avatar className="w-24 h-24 mx-auto ring-4 ring-primary/30 ring-offset-4 ring-offset-background">
+                  <Avatar className="w-20 h-20 mx-auto ring-4 ring-primary/30 ring-offset-4 ring-offset-background">
                     <AvatarImage src={avatarUrl} alt={username} />
                     <AvatarFallback className="bg-gradient-to-br from-primary/40 to-accent/40 text-3xl font-bold">
                       {username.charAt(0).toUpperCase()}
@@ -551,52 +554,146 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
                   </Avatar>
                   
                   <div>
-                    <h2 className="text-2xl font-bold text-foreground mb-2">{username}</h2>
-                    
-                    {fadeScore !== undefined && (
-                      <div className="flex flex-col items-center gap-3 mb-4">
-                        <Badge 
-                          variant="outline" 
-                          className={`text-base px-4 py-2 font-bold ${getFadeRanking(fadeScore).color} bg-background/50`}
-                        >
-                          <TrendingUp className="w-4 h-4 mr-2" />
-                          {getFadeRanking(fadeScore).tier}
-                        </Badge>
-                        
-                        <div className="text-center">
-                          <p className="text-4xl font-black bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">
-                            {Math.round(fadeScore)}
-                          </p>
-                          <p className="text-sm text-muted-foreground mt-1">FADE Score</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {userRank !== undefined && (
-                      <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted/30 rounded-full border border-border/50">
-                        <BarChart3 className="w-4 h-4 text-primary" />
-                        <span className="text-sm font-semibold">
-                          Ranked <span className="text-primary font-bold">#{userRank.toLocaleString()}</span> Overall
-                        </span>
-                      </div>
-                    )}
+                    <h2 className="text-xl font-bold text-foreground mb-1">{username}</h2>
+                    <p className="text-xs text-muted-foreground">
+                      Last 10: {last10Record.wins}W-{last10Record.losses}L ({winPercentage.toFixed(0)}%)
+                    </p>
                   </div>
                 </div>
               )}
 
+              {/* Visual Metrics Grid */}
+              <div className="grid grid-cols-3 gap-3">
+                {/* EV Value Gauge */}
+                <div className="relative">
+                  <div className="aspect-square rounded-2xl bg-gradient-to-br from-green-500/20 to-green-600/10 border border-green-500/30 p-3 flex flex-col items-center justify-center">
+                    <div className="relative w-16 h-16">
+                      <svg className="w-16 h-16 transform -rotate-90">
+                        <circle
+                          cx="32"
+                          cy="32"
+                          r="28"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                          className="text-green-900/30"
+                        />
+                        <circle
+                          cx="32"
+                          cy="32"
+                          r="28"
+                          stroke="currentColor"
+                          strokeWidth="4"
+                          fill="none"
+                          strokeDasharray={`${((evValue || 8.5) / 15) * 176} 176`}
+                          className="text-green-500"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-lg font-black text-green-500">
+                          +{(evValue || 8.5).toFixed(1)}%
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-[10px] font-bold text-green-600 mt-2 uppercase tracking-wide">EV Value</p>
+                  </div>
+                </div>
+
+                {/* FADE Rank Tier */}
+                <div className="relative">
+                  <div className="aspect-square rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 border border-primary/30 p-3 flex flex-col items-center justify-center">
+                    {fadeScore !== undefined && (
+                      <>
+                        <div className="relative">
+                          {/* Tier visualization - 5 tiers */}
+                          <div className="flex flex-col gap-1 mb-2">
+                            {[
+                              { min: 80, color: 'bg-yellow-500', label: 'Heater' },
+                              { min: 65, color: 'bg-green-500', label: 'Sharp' },
+                              { min: 50, color: 'bg-blue-500', label: 'Solid' },
+                              { min: 35, color: 'bg-orange-500', label: 'Volatile' },
+                              { min: 0, color: 'bg-red-500', label: 'Fade' }
+                            ].map((tier, idx) => {
+                              const isActive = fadeScore >= tier.min && (idx === 0 || fadeScore < ([80, 65, 50, 35][idx - 1] || 101));
+                              return (
+                                <div
+                                  key={tier.label}
+                                  className={`h-1.5 w-12 rounded-full ${tier.color} transition-opacity ${
+                                    isActive ? 'opacity-100' : 'opacity-20'
+                                  }`}
+                                />
+                              );
+                            })}
+                          </div>
+                          <div className="text-center">
+                            <p className="text-2xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                              {Math.round(fadeScore)}
+                            </p>
+                          </div>
+                        </div>
+                        <p className="text-[10px] font-bold text-primary mt-1 uppercase tracking-wide">
+                          {getFadeRanking(fadeScore).tier}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {/* Friend Rank Podium */}
+                <div className="relative">
+                  <div className="aspect-square rounded-2xl bg-gradient-to-br from-yellow-500/20 to-orange-500/10 border border-yellow-500/30 p-3 flex flex-col items-center justify-center">
+                    <div className="relative flex items-end gap-0.5 h-12 mb-2">
+                      {/* Podium visualization */}
+                      <div className={`w-4 rounded-t ${(friendRank || 2) === 2 ? 'h-8 bg-gray-400' : 'h-6 bg-gray-700/30'}`} />
+                      <div className={`w-4 rounded-t ${(friendRank || 2) === 1 ? 'h-12 bg-yellow-500' : 'h-9 bg-gray-700/30'}`} />
+                      <div className={`w-4 rounded-t ${(friendRank || 2) === 3 ? 'h-7 bg-orange-600' : 'h-5 bg-gray-700/30'}`} />
+                    </div>
+                    <div className="text-center">
+                      <p className="text-2xl font-black text-yellow-600">
+                        #{friendRank || 2}
+                      </p>
+                    </div>
+                    <p className="text-[10px] font-bold text-yellow-700 mt-1 uppercase tracking-wide">
+                      of {totalFriends || 12}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Overall Rank Banner */}
+              {userRank !== undefined && (
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/30 via-primary/20 to-accent/20 border border-primary/40 p-4">
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-primary/30 flex items-center justify-center">
+                        <BarChart3 className="w-5 h-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground uppercase tracking-wide">Global Rank</p>
+                        <p className="text-xl font-black text-primary">#{userRank.toLocaleString()}</p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <Badge variant="outline" className="bg-background/50">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        Top {((userRank / 10000) * 100).toFixed(1)}%
+                      </Badge>
+                    </div>
+                  </div>
+                  {/* Decorative background gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-50" />
+                </div>
+              )}
+
+              {/* Description */}
               {fadeScore !== undefined && (
                 <div className="p-4 bg-gradient-to-r from-muted/40 to-muted/20 rounded-xl border border-border/30">
-                  <p className="text-sm text-foreground/90 text-center leading-relaxed">
+                  <p className="text-xs text-foreground/90 text-center leading-relaxed">
                     {getFadeRanking(fadeScore).description}
                   </p>
                 </div>
               )}
-
-              <div className="pt-4 border-t border-border/30 text-center">
-                <p className="text-xs text-muted-foreground">
-                  Last 10 Picks: {last10Record.wins}W - {last10Record.losses}L ({winPercentage.toFixed(0)}%)
-                </p>
-              </div>
             </Card>
           </div>
 
