@@ -709,17 +709,28 @@ export const BetsPage = () => {
                               {formatTime(bet.placed_at)}
                             </span>
                           </div>
-                          <Badge 
-                            variant={
-                              bet.status === 'win' ? 'default' :
-                              bet.status === 'loss' ? 'destructive' :
-                              bet.status === 'push' ? 'secondary' :
-                              'outline'
-                            }
-                            className="text-xs"
-                          >
-                            {bet.status.toUpperCase()}
-                          </Badge>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="h-7 w-7 p-0"
+                              onClick={() => setSharingBet(bet)}
+                              data-testid="button-share-bet"
+                            >
+                              <Share2 className="w-4 h-4" />
+                            </Button>
+                            <Badge 
+                              variant={
+                                bet.status === 'win' ? 'default' :
+                                bet.status === 'loss' ? 'destructive' :
+                                bet.status === 'push' ? 'secondary' :
+                                'outline'
+                              }
+                              className="text-xs"
+                            >
+                              {bet.status.toUpperCase()}
+                            </Badge>
+                          </div>
                         </div>
 
                         {/* Game Info and Bet Button */}

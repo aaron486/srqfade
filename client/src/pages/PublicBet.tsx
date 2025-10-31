@@ -66,20 +66,27 @@ export default function PublicBet() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'won':
+      case 'win':
         return (
           <Badge className="bg-primary/20 text-primary border-primary/50">
             <TrendingUp className="h-3 w-3 mr-1" />
             Won
           </Badge>
         );
-      case 'lost':
+      case 'loss':
         return (
           <Badge className="bg-accent/20 text-accent border-accent/50">
             <TrendingDown className="h-3 w-3 mr-1" />
             Lost
           </Badge>
         );
+      case 'push':
+        return (
+          <Badge variant="secondary" className="bg-muted/50">
+            Push
+          </Badge>
+        );
+      case 'pending':
       default:
         return (
           <Badge variant="outline" className="bg-muted/30">
