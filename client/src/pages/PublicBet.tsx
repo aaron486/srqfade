@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, TrendingUp, TrendingDown, ArrowRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
+import { getFadeRanking } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 
 interface PublicBetData {
@@ -24,13 +25,15 @@ interface PublicBetData {
     image_url?: string | null;
   };
   user: {
-    id: string;
+    user_id: string;
     username?: string | null;
     display_name?: string | null;
     avatar_url?: string | null;
     wins?: number;
     losses?: number;
     total_bets?: number;
+    fade_score?: number;
+    user_rank?: number | null;
   };
 }
 
@@ -172,25 +175,44 @@ export default function PublicBet() {
           <Card className="p-6 glass-card">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16 ring-2 ring-primary/20">
+                <Avatar className="h-16 w-16 ring-2 ring-primary/30 ring-offset-2 ring-offset-background">
                   <AvatarImage src={user.avatar_url || undefined} />
-                  <AvatarFallback className="text-xl bg-gradient-to-br from-accent to-primary text-white font-bold">
+                  <AvatarFallback className="text-xl bg-gradient-to-br from-primary/40 to-accent/40 font-bold">
                     {displayName.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 
-                <div>
+                <div className="flex-1">
                   <h2 className="text-xl font-bold" data-testid="text-username">
                     {displayName}
                   </h2>
                   {user.username && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-muted-foreground mb-2">
                       @{user.username}
                     </p>
                   )}
                   
+                  {/* FADE Score & Ranking */}
+                  <div className="flex items-center gap-2 flex-wrap mb-2">
+                    {user.fade_score !== undefined && (
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs px-2.5 py-0.5 font-semibold ${getFadeRanking(user.fade_score).color} bg-background/50`}
+                      >
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        {getFadeRanking(user.fade_score).tier} • {Math.round(user.fade_score)}
+                      </Badge>
+                    )}
+                    {user.user_rank && (
+                      <Badge variant="outline" className="text-xs px-2.5 py-0.5 bg-background/50">
+                        Ranked #{user.user_rank.toLocaleString()}
+                      </Badge>
+                    )}
+                  </div>
+                  
+                  {/* Stats */}
                   {user.total_bets && user.total_bets > 0 && (
-                    <div className="flex items-center gap-3 mt-2 text-sm">
+                    <div className="flex items-center gap-3 text-sm">
                       <span className="text-muted-foreground">
                         {user.total_bets} bets
                       </span>

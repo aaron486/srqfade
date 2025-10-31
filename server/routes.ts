@@ -29,10 +29,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Bet not found' });
       }
 
-      // Fetch user profile
+      // Fetch user profile with FADE Score
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('id, username, display_name, avatar_url, wins, losses, total_bets')
+        .select('user_id, username, display_name, avatar_url, wins, losses, total_bets, fade_score')
         .eq('user_id', bet.user_id)
         .single();
 
@@ -40,16 +40,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Error fetching profile:', profileError);
       }
 
+      // Calculate user's rank based on fade_score
+      let userRank = null;
+      if (profile?.fade_score !== undefined) {
+        const { count } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true })
+          .gt('fade_score', profile.fade_score);
+        
+        userRank = (count ?? 0) + 1;
+      }
+
       res.json({
         bet,
-        user: profile || {
-          id: bet.user_id,
+        user: profile ? {
+          ...profile,
+          user_rank: userRank
+        } : {
+          user_id: bet.user_id,
           username: null,
           display_name: null,
           avatar_url: null,
           wins: 0,
           losses: 0,
-          total_bets: 0
+          total_bets: 0,
+          fade_score: 50,
+          user_rank: null
         }
       });
 
