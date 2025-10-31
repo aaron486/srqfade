@@ -26,12 +26,43 @@ interface BetImageUploadProps {
   onCancel: () => void;
 }
 
-// Helper function to convert file to base64
-const fileToBase64 = (file: File): Promise<string> => {
+// Helper function to resize image for OCR - reduces payload size
+const resizeImageForOCR = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context not available'));
+          return;
+        }
+
+        // Resize to max 1200px width for better OCR while keeping file size reasonable
+        const maxWidth = 1200;
+        let width = img.width;
+        let height = img.height;
+        
+        if (width > maxWidth) {
+          height = (height * maxWidth) / width;
+          width = maxWidth;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Convert to base64 with compression (0.8 quality for good balance)
+        const resizedBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        console.log('Image resized for OCR, base64 length:', resizedBase64.length);
+        resolve(resizedBase64);
+      };
+      img.onerror = () => reject(new Error('Failed to load image'));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error('Failed to read file'));
     reader.readAsDataURL(file);
   });
 };
@@ -107,8 +138,8 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
       try {
         console.log('Starting OCR processing...');
         
-        // Convert image to base64 for OCR
-        const imageBase64 = await fileToBase64(file);
+        // Resize and convert image to base64 for OCR
+        const imageBase64 = await resizeImageForOCR(file);
         
         console.log('Calling OCR API...');
         
