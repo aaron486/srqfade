@@ -1271,28 +1271,62 @@ export const BetsPage = () => {
       {/* Share Bet Dialog */}
       <Dialog open={!!sharingBet} onOpenChange={(open) => !open && setSharingBet(null)}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-6">
-          {sharingBet && (
-            <ShareableBetCard
-              bet={{
-                id: sharingBet.id,
-                sport: sharingBet.sport,
-                event_name: sharingBet.event_name,
-                market: sharingBet.market,
-                selection: sharingBet.selection,
-                odds: sharingBet.odds,
-                stake_units: sharingBet.stake_units,
-                notes: sharingBet.notes
-              }}
-              username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
-              userStats={{
-                wins: userBets.filter(b => b.status === 'win').length,
-                losses: userBets.filter(b => b.status === 'loss').length,
-                total_bets: userBets.length
-              }}
-              onTail={handleTailBet}
-              onFade={handleFadeBet}
-            />
-          )}
+          {sharingBet && (() => {
+            // Calculate ROI from last 30 days (settled bets only)
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            
+            const recentBets = userBets.filter(bet => {
+              const betDate = new Date(bet.placed_at);
+              return betDate >= thirtyDaysAgo && bet.status !== 'pending';
+            });
+            
+            const calculateBetProfit = (bet: typeof userBets[0]) => {
+              const stake = bet.stake_units;
+              
+              if (bet.status === 'win') {
+                // Calculate profit for a win
+                if (bet.odds > 0) {
+                  return stake * (bet.odds / 100);
+                } else {
+                  return stake * (100 / Math.abs(bet.odds));
+                }
+              } else if (bet.status === 'loss') {
+                return -stake;
+              } else if (bet.status === 'push') {
+                return 0;
+              }
+              return 0;
+            };
+            
+            const totalStake = recentBets.reduce((sum, bet) => sum + bet.stake_units, 0);
+            const totalProfit = recentBets.reduce((sum, bet) => sum + calculateBetProfit(bet), 0);
+            
+            // ROI = (total profit / total stake) * 100
+            const averageROI = totalStake > 0 ? (totalProfit / totalStake) * 100 : 0;
+            
+            return (
+              <ShareableBetCard
+                bet={{
+                  id: sharingBet.id,
+                  sport: sharingBet.sport,
+                  event_name: sharingBet.event_name,
+                  market: sharingBet.market,
+                  selection: sharingBet.selection,
+                  odds: sharingBet.odds,
+                  stake_units: sharingBet.stake_units,
+                  notes: sharingBet.notes
+                }}
+                username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
+                userStats={{
+                  average_roi: averageROI,
+                  total_bets: recentBets.length
+                }}
+                onTail={handleTailBet}
+                onFade={handleFadeBet}
+              />
+            );
+          })()}
         </DialogContent>
       </Dialog>
     </div>

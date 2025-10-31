@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Copy, Share2, MessageCircle, Send, TrendingUp, TrendingDown, Flame, Snowflake } from 'lucide-react';
+import { Copy, Share2, MessageCircle, Send, TrendingUp, Flame, Snowflake } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -22,8 +22,7 @@ interface ShareableBetCardProps {
   };
   username?: string;
   userStats?: {
-    wins: number;
-    losses: number;
+    average_roi: number;
     total_bets: number;
   };
   onTail?: () => void;
@@ -54,10 +53,6 @@ export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: S
 
   const potentialProfit = calculatePayout();
   const totalReturn = bet.stake_units + potentialProfit;
-
-  const winRate = userStats && userStats.total_bets > 0
-    ? Math.round((userStats.wins / userStats.total_bets) * 100)
-    : 0;
 
   const marketLabels: Record<string, string> = {
     'ML': 'Moneyline',
@@ -220,16 +215,12 @@ export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: S
                   <p className="font-bold text-foreground">{username}</p>
                   {userStats && userStats.total_bets > 0 && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <Badge variant="outline" className="text-xs px-1.5 py-0">
-                        <TrendingUp className="w-3 h-3 mr-1 text-primary" />
-                        {userStats.wins}W
+                      <Badge variant="outline" className="text-xs px-2 py-0.5">
+                        <TrendingUp className={`w-3 h-3 mr-1 ${userStats.average_roi >= 0 ? 'text-primary' : 'text-accent'}`} />
+                        {userStats.average_roi > 0 ? '+' : ''}{userStats.average_roi.toFixed(1)}% ROI
                       </Badge>
-                      <Badge variant="outline" className="text-xs px-1.5 py-0">
-                        <TrendingDown className="w-3 h-3 mr-1 text-accent" />
-                        {userStats.losses}L
-                      </Badge>
-                      <span className="text-xs text-primary font-semibold">
-                        {winRate}%
+                      <span className="text-xs text-muted-foreground">
+                        {userStats.total_bets} bets • 30d
                       </span>
                     </div>
                   )}
