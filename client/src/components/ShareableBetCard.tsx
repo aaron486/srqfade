@@ -3,9 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Copy, Share2, MessageCircle, Send, TrendingUp, TrendingDown, ChevronDown, Info, User, BarChart3, Activity } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, Info, BarChart3 } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -36,7 +35,6 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState("bet");
   const [moreInfoOpen, setMoreInfoOpen] = useState(false);
 
   const formatOdds = (odds: number) => {
@@ -190,25 +188,6 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
 
   return (
     <div className="space-y-0 w-full max-w-md mx-auto">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        {/* Tab Navigation */}
-        <TabsList className="grid w-full grid-cols-3 mb-4 bg-muted/50">
-          <TabsTrigger value="bet" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" data-testid="tab-bet">
-            <Activity className="w-4 h-4" />
-            Bet
-          </TabsTrigger>
-          <TabsTrigger value="profile" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" data-testid="tab-profile">
-            <User className="w-4 h-4" />
-            Profile
-          </TabsTrigger>
-          <TabsTrigger value="share" className="gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground" data-testid="tab-share">
-            <Share2 className="w-4 h-4" />
-            Share
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Tab 1: Premium Bet Card (Matching Reference Design) */}
-        <TabsContent value="bet" className="space-y-0 m-0">
           <Card 
             ref={cardRef}
             className="relative overflow-hidden border-0 bg-black text-white shadow-2xl rounded-3xl"
@@ -412,164 +391,6 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, use
               </div>
             </div>
           </Card>
-        </TabsContent>
-
-        {/* Tab 2: Profile Stats */}
-        <TabsContent value="profile" className="space-y-4 m-0">
-          <Card className="p-6 space-y-6 bg-gradient-to-br from-card via-card to-card/95">
-            {username && (
-              <div className="text-center space-y-4">
-                <Avatar className="w-24 h-24 mx-auto ring-4 ring-primary/30 ring-offset-4 ring-offset-background">
-                  <AvatarImage src={avatarUrl} alt={username} />
-                  <AvatarFallback className="bg-gradient-to-br from-primary/40 to-accent/40 text-3xl font-bold">
-                    {username.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                
-                <div>
-                  <h2 className="text-2xl font-bold text-foreground mb-2">{username}</h2>
-                  
-                  {fadeScore !== undefined && (
-                    <div className="flex flex-col items-center gap-3 mb-4">
-                      <Badge 
-                        variant="outline" 
-                        className={`text-base px-4 py-2 font-bold ${getFadeRanking(fadeScore).color} bg-background/50`}
-                      >
-                        <TrendingUp className="w-4 h-4 mr-2" />
-                        {getFadeRanking(fadeScore).tier}
-                      </Badge>
-                      
-                      <div className="text-center">
-                        <p className="text-4xl font-black bg-gradient-to-r from-primary via-primary to-accent bg-clip-text text-transparent">
-                          {Math.round(fadeScore)}
-                        </p>
-                        <p className="text-sm text-muted-foreground mt-1">FADE Score</p>
-                      </div>
-                    </div>
-                  )}
-
-                  {userRank !== undefined && (
-                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-muted/30 rounded-full border border-border/50">
-                      <BarChart3 className="w-4 h-4 text-primary" />
-                      <span className="text-sm font-semibold">
-                        Ranked <span className="text-primary font-bold">#{userRank.toLocaleString()}</span> Overall
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {fadeScore !== undefined && (
-              <div className="p-4 bg-gradient-to-r from-muted/40 to-muted/20 rounded-xl border border-border/30">
-                <p className="text-sm text-foreground/90 text-center leading-relaxed">
-                  {getFadeRanking(fadeScore).description}
-                </p>
-              </div>
-            )}
-
-            <div className="pt-4 border-t border-border/30 text-center">
-              <p className="text-xs text-muted-foreground">
-                Last 10 Picks: {last10Record.wins}W - {last10Record.losses}L ({winPercentage.toFixed(0)}%)
-              </p>
-            </div>
-          </Card>
-        </TabsContent>
-
-        {/* Tab 3: Share Options */}
-        <TabsContent value="share" className="space-y-4 m-0">
-          <Card className="p-6 space-y-6">
-            <div className="text-center space-y-2">
-              <Share2 className="w-12 h-12 mx-auto text-primary" />
-              <h3 className="text-xl font-bold">Share Your Pick</h3>
-              <p className="text-sm text-muted-foreground">
-                Let your friends know about this bet
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <Button 
-                onClick={handleShare}
-                size="lg"
-                className="w-full gap-2 bg-gradient-to-r from-primary to-primary/80"
-                data-testid="button-share"
-              >
-                <Share2 className="h-5 w-5" />
-                Share Now
-              </Button>
-              
-              <Button 
-                onClick={handleCopy}
-                variant="outline"
-                size="lg" 
-                className="w-full gap-2"
-                data-testid="button-copy-link"
-              >
-                <Copy className="h-5 w-5" />
-                Copy Link
-              </Button>
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-muted-foreground mb-3 text-center">
-                Share to Platform
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <Button 
-                  onClick={handleSMS}
-                  variant="outline" 
-                  className="w-full gap-2 h-16 flex-col hover-elevate"
-                  data-testid="button-imessage"
-                >
-                  <MessageCircle className="h-5 w-5" />
-                  <span className="text-xs">iMessage</span>
-                </Button>
-                
-                <Button 
-                  onClick={handleInstagram}
-                  variant="outline" 
-                  className="w-full gap-2 h-16 flex-col hover-elevate"
-                  data-testid="button-instagram"
-                >
-                  <FaInstagram className="h-5 w-5" />
-                  <span className="text-xs">Instagram</span>
-                </Button>
-                
-                <Button 
-                  onClick={handleTwitter}
-                  variant="outline" 
-                  className="w-full gap-2 h-16 flex-col hover-elevate"
-                  data-testid="button-twitter"
-                >
-                  <FaXTwitter className="h-5 w-5" />
-                  <span className="text-xs">X (Twitter)</span>
-                </Button>
-                
-                <Button 
-                  onClick={handleDiscord}
-                  variant="outline" 
-                  className="w-full gap-2 h-16 flex-col hover-elevate"
-                  data-testid="button-discord"
-                >
-                  <Send className="h-5 w-5" />
-                  <span className="text-xs">Discord</span>
-                </Button>
-              </div>
-            </div>
-
-            {bet.id && (
-              <div className="pt-4 border-t border-border/30">
-                <p className="text-xs text-center text-muted-foreground mb-3 font-medium">
-                  Live Shareable Link
-                </p>
-                <code className="block text-xs bg-muted/30 px-3 py-3 rounded-lg text-center break-all font-mono border border-border/30" data-testid="text-share-url">
-                  {getBetUrl()}
-                </code>
-              </div>
-            )}
-          </Card>
-        </TabsContent>
-      </Tabs>
     </div>
   );
 };
