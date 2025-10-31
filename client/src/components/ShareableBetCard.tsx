@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { generateCardImage } from '@/lib/cardImageGenerator';
 
 interface WinPercentageData {
   month: string;
@@ -65,6 +66,8 @@ export const ShareableBetCard = ({
   const [currentPage, setCurrentPage] = useState(0);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
+  const [isGeneratingImage, setIsGeneratingImage] = useState(false);
+  const [generationStatus, setGenerationStatus] = useState<string>('');
 
   const formatOdds = (odds: number) => {
     return odds > 0 ? `+${odds}` : odds.toString();
@@ -267,6 +270,63 @@ export const ShareableBetCard = ({
       title: "Opening X (Twitter)",
       description: "Share your bet with followers",
     });
+  };
+
+  const handleGenerateCardImage = async () => {
+    if (!bet.id) {
+      toast({
+        title: "Cannot Generate Image",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!cardRef.current) {
+      toast({
+        title: "Card Not Ready",
+        description: "Please wait for the card to load",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGeneratingImage(true);
+    setGenerationStatus('Preparing...');
+
+    try {
+      const result = await generateCardImage({
+        betId: bet.id,
+        cardElement: cardRef.current,
+        onProgress: (status) => {
+          setGenerationStatus(status);
+        },
+      });
+
+      if (result.success) {
+        toast({
+          title: "Card Image Generated!",
+          description: "Your shareable bet card is ready. Links will now show a preview image!",
+          duration: 5000,
+        });
+      } else {
+        toast({
+          title: "Generation Failed",
+          description: result.error || "Could not create bet card image",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Card generation error:', error);
+      toast({
+        title: "Generation Failed",
+        description: "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsGeneratingImage(false);
+      setGenerationStatus('');
+    }
   };
 
   const handleDiscord = async () => {
@@ -862,6 +922,27 @@ export const ShareableBetCard = ({
                 >
                   <Share2 className="h-5 w-5" />
                   Share Now
+                </Button>
+
+                <Button 
+                  onClick={handleGenerateCardImage}
+                  disabled={isGeneratingImage || !bet.id}
+                  variant="outline"
+                  size="lg"
+                  className="w-full gap-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+                  data-testid="button-generate-card"
+                >
+                  {isGeneratingImage ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      {generationStatus || 'Generating...'}
+                    </>
+                  ) : (
+                    <>
+                      <ImageIcon className="h-5 w-5" />
+                      Generate Preview Image
+                    </>
+                  )}
                 </Button>
                 
                 <Button 
