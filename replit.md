@@ -20,6 +20,7 @@ The platform utilizes a DraftKings Dark theme with a "Fire to Ice" color scheme.
 - **Accent**: Fire Red (for losses, fade actions, alerts).
 - **Background**: Near black in dark mode, near white in light mode.
 - **Gradients**: Fire-to-ice gradient for branding and highlights.
+- **Logo**: FADE logo (Fade Black_1761882235365.png) displayed prominently across all pages including landing page hero, auth page header, dashboard header, shareable bet cards, public bet pages, and all loading states.
 Glassmorphism is used for UI elements like cards and modals.
 Animations include live-pulse for betting indicators and story-ring-active for animated gradients.
 Neon glows (red, blue, gold) are used for interactive elements.
