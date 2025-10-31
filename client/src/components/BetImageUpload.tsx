@@ -26,6 +26,16 @@ interface BetImageUploadProps {
   onCancel: () => void;
 }
 
+// Helper function to convert file to base64
+const fileToBase64 = (file: File): Promise<string> => {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+};
+
 const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCancel }) => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -81,8 +91,7 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
 
       setUploadedImageUrl(publicUrl);
 
-      // Open form with placeholder data for manual entry
-      // OCR removed for v0.0 - Kalshi API integration planned for v1.0+
+      // Open form immediately with placeholder data
       onBetExtracted({
         sport: 'NFL',
         event_name: '',
@@ -94,11 +103,88 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
         notes: ''
       });
 
-      toast({
-        title: '✅ Screenshot Uploaded',
-        description: 'Fill in your bet details below',
-        duration: 3000,
-      });
+      // Process OCR in background to auto-fill details
+      try {
+        console.log('Starting OCR processing...');
+        
+        // Convert image to base64 for OCR
+        const imageBase64 = await fileToBase64(file);
+        
+        console.log('Calling OCR API...');
+        
+        const response = await fetch('/api/extract-bet-from-image', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ imageBase64 }),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'OCR failed');
+        }
+
+        const { betDetails } = await response.json();
+
+        console.log('OCR extracted data:', betDetails);
+
+        if (betDetails) {
+          // Validate and normalize OCR data
+          const normalizedData = {
+            sport: betDetails.sport || 'NFL',
+            event_name: betDetails.event_name || '',
+            selection: betDetails.selection || '',
+            market: betDetails.market || 'ML',
+            line: betDetails.line || '',
+            odds: betDetails.odds || '-110',
+            stake_units: betDetails.stake_units?.toString() || '1',
+            potential_payout: betDetails.potential_payout || '',
+            notes: betDetails.notes || '',
+            image_url: publicUrl,
+            sportsbook: betDetails.sportsbook || '',
+            confidence: betDetails.confidence || 50,
+            raw_text: betDetails.raw_text || '',
+            needs_confirmation: betDetails.needs_confirmation || false
+          };
+          
+          console.log('Normalized OCR data:', normalizedData);
+          
+          // Update form with OCR results
+          onBetExtracted(normalizedData);
+          
+          // Show appropriate message based on confidence
+          if (normalizedData.needs_confirmation) {
+            toast({
+              title: '⚠️ Low Confidence Detection',
+              description: `${normalizedData.confidence}% confidence - Please verify all details carefully`,
+              variant: 'destructive',
+              duration: 5000,
+            });
+          } else {
+            const sportsbookText = normalizedData.sportsbook ? ` from ${normalizedData.sportsbook}` : '';
+            toast({
+              title: '✅ Details Extracted',
+              description: `${normalizedData.sport} - ${normalizedData.event_name || 'Fill in game details'}${sportsbookText} (${normalizedData.confidence}% confidence)`,
+              duration: 4000,
+            });
+          }
+        } else {
+          console.warn('No bet details in OCR response');
+          toast({
+            title: 'OCR Complete',
+            description: 'Could not extract details - please fill in manually',
+            duration: 3000,
+          });
+        }
+      } catch (ocrError) {
+        console.error('OCR processing error:', ocrError);
+        toast({
+          title: 'OCR Processing Failed',
+          description: ocrError instanceof Error ? ocrError.message : 'Could not process image - fill in manually',
+          duration: 3000,
+        });
+      }
 
     } catch (error) {
       console.error('Error uploading image:', error);
