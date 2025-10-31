@@ -485,8 +485,7 @@ export const BetsPage = () => {
   const handleBetExtracted = (betDetails: any) => {
     console.log('[BetsPage] Received bet details from OCR:', betDetails);
     setSelectedBet(betDetails);
-    // Don't close the dialog immediately - let OCR complete in background
-    // The user can manually close it or it will close on form submission
+    setShowImageUpload(false); // Close upload dialog so bet confirmation can show
   };
 
   const handleTailBet = () => {
@@ -1313,7 +1312,7 @@ export const BetsPage = () => {
                 odds: sharingBet.odds,
                 stake_units: sharingBet.stake_units,
                 notes: sharingBet.notes,
-                status: sharingBet.status
+                status: sharingBet.status as 'win' | 'loss' | 'push' | 'pending'
               }}
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
               avatarUrl={userProfile?.avatar_url || undefined}
