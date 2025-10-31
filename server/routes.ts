@@ -158,6 +158,42 @@ Return valid JSON with all fields filled.`;
     }
   });
 
+  // Update user follower counts
+  app.patch("/api/profile/followers", async (req, res) => {
+    try {
+      const { userId, instagram_followers, x_followers, discord_followers, fade_followers } = req.body;
+
+      if (!userId) {
+        return res.status(400).json({ error: 'User ID is required' });
+      }
+
+      const updateData: any = {};
+      if (instagram_followers !== undefined) updateData.instagram_followers = instagram_followers;
+      if (x_followers !== undefined) updateData.x_followers = x_followers;
+      if (discord_followers !== undefined) updateData.discord_followers = discord_followers;
+      if (fade_followers !== undefined) updateData.fade_followers = fade_followers;
+
+      const { data, error } = await supabase
+        .from('profiles')
+        .update(updateData)
+        .eq('user_id', userId)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Error updating follower counts:', error);
+        return res.status(500).json({ error: 'Failed to update follower counts' });
+      }
+
+      res.json(data);
+    } catch (error) {
+      console.error('Error updating followers:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to update followers'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

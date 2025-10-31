@@ -44,7 +44,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
 - **Sharing**: `ShareableBetCard` with enhanced features:
   - **User Identity**: Avatar and username display (larger avatar for prominence)
-  - **User Stats Badge**: 30-day ROI metric showing realized return on investment from settled bets (e.g., "+12.5% ROI • 15 bets • 30d")
+  - **User Stats Badge**: Total combined followers across Instagram, X (Twitter), Discord, and FADE (e.g., "25,000 followers")
   - **Payout Calculator**: "To Win" and "Total Return" calculations based on American odds
   - **TAIL Action**: Pre-fills bet confirmation with same selection, odds, and stake
   - **FADE Action**: Pre-fills opposite bet for manual adjustment and placement
@@ -52,7 +52,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
   - **Public URL**: Live shareable links at `/bet/:betId` route
 - **Feed**: `FeedContent` displays friends' bets in a story format.
 - **Bet Management**: `BetsPage` for upload, creation, and tracking.
-- **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and 30-day ROI.
+- **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and social media follower counts. Users can manually input their follower counts from Instagram, X (Twitter), Discord, and FADE in profile settings.
 - **Navigation**: Three-tab `BottomNav` (Feed, Bets, Profile).
 
 ### System Design Choices

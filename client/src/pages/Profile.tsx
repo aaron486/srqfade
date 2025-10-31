@@ -95,7 +95,11 @@ const Profile = () => {
     instagram_url: '',
     tiktok_url: '',
     x_url: '',
-    discord_url: ''
+    discord_url: '',
+    instagram_followers: 0,
+    x_followers: 0,
+    discord_followers: 0,
+    fade_followers: 0
   });
 
   const US_STATES = [
@@ -143,6 +147,7 @@ const Profile = () => {
   const loadProfile = async () => {
     try {
       const targetUserId = userId || user?.id;
+      if (!targetUserId) return;
       
       const { data, error } = await supabase
         .from('profiles')
@@ -170,7 +175,11 @@ const Profile = () => {
           instagram_url: data.instagram_url || '',
           tiktok_url: data.tiktok_url || '',
           x_url: data.x_url || '',
-          discord_url: data.discord_url || ''
+          discord_url: data.discord_url || '',
+          instagram_followers: (data as any).instagram_followers || 0,
+          x_followers: (data as any).x_followers || 0,
+          discord_followers: (data as any).discord_followers || 0,
+          fade_followers: (data as any).fade_followers || 0
         });
       }
     } catch (error: any) {
@@ -187,6 +196,7 @@ const Profile = () => {
   const loadUserStats = async () => {
     try {
       const targetUserId = userId || user?.id;
+      if (!targetUserId) return;
       
       const { data, error } = await supabase
         .from('user_records')
@@ -295,14 +305,14 @@ const Profile = () => {
   };
 
   const handleSave = async () => {
-    if (!isOwnProfile) return;
+    if (!isOwnProfile || !user?.id) return;
     
     setSaving(true);
     try {
       const { error } = await supabase
         .from('profiles')
         .update(formData)
-        .eq('user_id', user?.id);
+        .eq('user_id', user.id);
 
       if (error) throw error;
 
@@ -682,6 +692,7 @@ const Profile = () => {
                             value={formData.instagram_url}
                             onChange={(e) => setFormData(prev => ({ ...prev, instagram_url: e.target.value }))}
                             placeholder="username (without @)"
+                            data-testid="input-instagram"
                           />
                         </div>
                         <div className="space-y-2">
@@ -694,6 +705,7 @@ const Profile = () => {
                             value={formData.x_url}
                             onChange={(e) => setFormData(prev => ({ ...prev, x_url: e.target.value }))}
                             placeholder="username (without @)"
+                            data-testid="input-x"
                           />
                         </div>
                         <div className="space-y-2">
@@ -706,6 +718,7 @@ const Profile = () => {
                             value={formData.tiktok_url}
                             onChange={(e) => setFormData(prev => ({ ...prev, tiktok_url: e.target.value }))}
                             placeholder="username (without @)"
+                            data-testid="input-tiktok"
                           />
                         </div>
                         <div className="space-y-2">
@@ -717,7 +730,80 @@ const Profile = () => {
                             id="discord_url"
                             value={formData.discord_url}
                             onChange={(e) => setFormData(prev => ({ ...prev, discord_url: e.target.value }))}
-                            placeholder="https://discord.gg/..."
+                            placeholder="https://discord.gg..."
+                            data-testid="input-discord"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Follower Counts Section */}
+                    <div className="space-y-4">
+                      <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                        Social Media Followers
+                      </h3>
+                      <p className="text-sm text-muted-foreground">
+                        Your total combined followers will be displayed on your shared bet cards
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="instagram_followers" className="flex items-center gap-2">
+                            <Instagram className="w-4 h-4" />
+                            Instagram Followers
+                          </Label>
+                          <Input
+                            id="instagram_followers"
+                            type="number"
+                            min="0"
+                            value={formData.instagram_followers}
+                            onChange={(e) => setFormData(prev => ({ ...prev, instagram_followers: parseInt(e.target.value) || 0 }))}
+                            placeholder="0"
+                            data-testid="input-instagram-followers"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="x_followers" className="flex items-center gap-2">
+                            <Twitter className="w-4 h-4" />
+                            X Followers
+                          </Label>
+                          <Input
+                            id="x_followers"
+                            type="number"
+                            min="0"
+                            value={formData.x_followers}
+                            onChange={(e) => setFormData(prev => ({ ...prev, x_followers: parseInt(e.target.value) || 0 }))}
+                            placeholder="0"
+                            data-testid="input-x-followers"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="discord_followers" className="flex items-center gap-2">
+                            <MessageCircle className="w-4 h-4" />
+                            Discord Members
+                          </Label>
+                          <Input
+                            id="discord_followers"
+                            type="number"
+                            min="0"
+                            value={formData.discord_followers}
+                            onChange={(e) => setFormData(prev => ({ ...prev, discord_followers: parseInt(e.target.value) || 0 }))}
+                            placeholder="0"
+                            data-testid="input-discord-followers"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="fade_followers" className="flex items-center gap-2">
+                            <Users className="w-4 h-4" />
+                            FADE Followers
+                          </Label>
+                          <Input
+                            id="fade_followers"
+                            type="number"
+                            min="0"
+                            value={formData.fade_followers}
+                            onChange={(e) => setFormData(prev => ({ ...prev, fade_followers: parseInt(e.target.value) || 0 }))}
+                            placeholder="0"
+                            data-testid="input-fade-followers"
                           />
                         </div>
                       </div>

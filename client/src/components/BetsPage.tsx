@@ -298,7 +298,14 @@ export const BetsPage = () => {
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [updatingBetId, setUpdatingBetId] = useState<string | null>(null);
   const [sharingBet, setSharingBet] = useState<UserBet | null>(null);
-  const [userProfile, setUserProfile] = useState<{ username?: string; display_name?: string } | null>(null);
+  const [userProfile, setUserProfile] = useState<{ 
+    username?: string; 
+    display_name?: string;
+    instagram_followers?: number;
+    x_followers?: number;
+    discord_followers?: number;
+    fade_followers?: number;
+  } | null>(null);
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -323,7 +330,7 @@ export const BetsPage = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('username, display_name')
+        .select('username, display_name, instagram_followers, x_followers, discord_followers, fade_followers')
         .eq('user_id', user.id)
         .single();
 
@@ -331,7 +338,11 @@ export const BetsPage = () => {
       if (data) {
         setUserProfile({
           username: data.username ?? undefined,
-          display_name: data.display_name ?? undefined
+          display_name: data.display_name ?? undefined,
+          instagram_followers: (data as any).instagram_followers ?? undefined,
+          x_followers: (data as any).x_followers ?? undefined,
+          discord_followers: (data as any).discord_followers ?? undefined,
+          fade_followers: (data as any).fade_followers ?? undefined
         });
       }
     } catch (error) {
@@ -1272,38 +1283,11 @@ export const BetsPage = () => {
       <Dialog open={!!sharingBet} onOpenChange={(open) => !open && setSharingBet(null)}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-6">
           {sharingBet && (() => {
-            // Calculate ROI from last 30 days (settled bets only)
-            const thirtyDaysAgo = new Date();
-            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-            
-            const recentBets = userBets.filter(bet => {
-              const betDate = new Date(bet.placed_at);
-              return betDate >= thirtyDaysAgo && bet.status !== 'pending';
-            });
-            
-            const calculateBetProfit = (bet: typeof userBets[0]) => {
-              const stake = bet.stake_units;
-              
-              if (bet.status === 'win') {
-                // Calculate profit for a win
-                if (bet.odds > 0) {
-                  return stake * (bet.odds / 100);
-                } else {
-                  return stake * (100 / Math.abs(bet.odds));
-                }
-              } else if (bet.status === 'loss') {
-                return -stake;
-              } else if (bet.status === 'push') {
-                return 0;
-              }
-              return 0;
-            };
-            
-            const totalStake = recentBets.reduce((sum, bet) => sum + bet.stake_units, 0);
-            const totalProfit = recentBets.reduce((sum, bet) => sum + calculateBetProfit(bet), 0);
-            
-            // ROI = (total profit / total stake) * 100
-            const averageROI = totalStake > 0 ? (totalProfit / totalStake) * 100 : 0;
+            // Calculate total followers from user profile
+            const totalFollowers = (userProfile?.instagram_followers || 0) + 
+                                   (userProfile?.x_followers || 0) + 
+                                   (userProfile?.discord_followers || 0) + 
+                                   (userProfile?.fade_followers || 0);
             
             return (
               <ShareableBetCard
@@ -1319,8 +1303,7 @@ export const BetsPage = () => {
                 }}
                 username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
                 userStats={{
-                  average_roi: averageROI,
-                  total_bets: recentBets.length
+                  total_followers: totalFollowers
                 }}
                 onTail={handleTailBet}
                 onFade={handleFadeBet}

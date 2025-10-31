@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Copy, Share2, MessageCircle, Send, TrendingUp, Flame, Snowflake } from 'lucide-react';
+import { Copy, Share2, MessageCircle, Send, Users, Flame, Snowflake } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -22,8 +22,7 @@ interface ShareableBetCardProps {
   };
   username?: string;
   userStats?: {
-    average_roi: number;
-    total_bets: number;
+    total_followers: number;
   };
   onTail?: () => void;
   onFade?: () => void;
@@ -213,15 +212,12 @@ export const ShareableBetCard = ({ bet, username, userStats, onTail, onFade }: S
                 </div>
                 <div>
                   <p className="font-bold text-foreground">{username}</p>
-                  {userStats && userStats.total_bets > 0 && (
+                  {userStats && userStats.total_followers > 0 && (
                     <div className="flex items-center gap-2 mt-0.5">
                       <Badge variant="outline" className="text-xs px-2 py-0.5">
-                        <TrendingUp className={`w-3 h-3 mr-1 ${userStats.average_roi >= 0 ? 'text-primary' : 'text-accent'}`} />
-                        {userStats.average_roi > 0 ? '+' : ''}{userStats.average_roi.toFixed(1)}% ROI
+                        <Users className="w-3 h-3 mr-1 text-primary" />
+                        {userStats.total_followers.toLocaleString()} followers
                       </Badge>
-                      <span className="text-xs text-muted-foreground">
-                        {userStats.total_bets} bets • 30d
-                      </span>
                     </div>
                   )}
                 </div>
