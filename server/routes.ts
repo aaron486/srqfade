@@ -23,6 +23,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/c/:betId", async (req, res) => {
     try {
       const { betId } = req.params;
+      
+      // Validate and sanitize betId (should be a UUID)
+      if (!betId || typeof betId !== 'string' || betId.length > 100) {
+        return res.status(400).send('Invalid bet ID');
+      }
+      
+      // baseUrl comes from trusted environment variables (PUBLIC_BASE_URL, REPL_SLUG, REPL_OWNER)
+      // These should never contain user input, but are controlled by the deployment environment
       const baseUrl = process.env.PUBLIC_BASE_URL ?? (
         process.env.REPL_SLUG 
           ? `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
@@ -106,7 +114,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const tier = fadeScore >= 80 ? 'Heater' : fadeScore >= 65 ? 'Sharp' : fadeScore >= 50 ? 'Solid' : fadeScore >= 35 ? 'Volatile' : 'Fade Fuel';
       
       const title = escapeHtml(`${profile?.display_name || profile?.username || 'Anonymous'}'s ${bet.selection} Pick`);
-      const description = escapeHtml(`${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${bet.odds} • ${tier} ${fadeScore}`);
+      const description = escapeHtml(`${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${String(bet.odds)} • ${tier} ${String(fadeScore)}`);
       
       // Use card image if available, otherwise use a default FADE logo
       // Validate URL to prevent XSS via javascript: URLs
@@ -138,7 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           <!-- Open Graph Meta Tags -->
           <meta property="og:type" content="website">
-          <meta property="og:url" content="${baseUrl}/c/${betId}">
+          <meta property="og:url" content="${escapeHtml(`${baseUrl}/c/${encodeURIComponent(betId)}`)}">
           <meta property="og:title" content="${title}">
           <meta property="og:description" content="${description}">
           <meta property="og:image" content="${ogImage}">
@@ -148,7 +156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           <!-- Twitter Card Meta Tags -->
           <meta name="twitter:card" content="summary_large_image">
-          <meta name="twitter:url" content="${baseUrl}/c/${betId}">
+          <meta name="twitter:url" content="${escapeHtml(`${baseUrl}/c/${encodeURIComponent(betId)}`)}">
           <meta name="twitter:title" content="${title}">
           <meta name="twitter:description" content="${description}">
           <meta name="twitter:image" content="${ogImage}">
@@ -273,21 +281,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   : '<div class="avatar"></div>'}
                 <div>
                   <div class="username">${username}</div>
-                  <div class="fade-score">${escapeHtml(tier)} • ${fadeScore}</div>
+                  <div class="fade-score">${escapeHtml(tier)} • ${escapeHtml(String(fadeScore))}</div>
                 </div>
               </div>
               
               <div class="selection">${escapeHtml(bet.selection)}</div>
-              <div class="odds">${bet.odds > 0 ? '+' : ''}${bet.odds}</div>
+              <div class="odds">${bet.odds > 0 ? '+' : ''}${escapeHtml(String(bet.odds))}</div>
               
               <div class="bet-details">
                 <strong>${escapeHtml(bet.sport)}</strong><br>
                 ${escapeHtml(bet.event_name)}<br>
                 ${escapeHtml(bet.market)}${bet.market === 'Spread' || bet.market === 'O/U' ? ` (${escapeHtml(bet.selection.match(/[+-]?\d+\.?\d*/)?.[0] || '')})` : ''}<br>
                 <br>
-                Stake: $${stake.toFixed(2)}<br>
-                To Win: $${potentialWin.toFixed(2)}<br>
-                Total Return: $${totalReturn.toFixed(2)}
+                Stake: $${escapeHtml(stake.toFixed(2))}<br>
+                To Win: $${escapeHtml(potentialWin.toFixed(2))}<br>
+                Total Return: $${escapeHtml(totalReturn.toFixed(2))}
               </div>
             </div>
             
