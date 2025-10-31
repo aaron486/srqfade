@@ -6,6 +6,10 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
+
+console.log('[Supabase Init] URL exists:', !!supabaseUrl);
+console.log('[Supabase Init] Key exists:', !!supabaseAnonKey);
+
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 // HTML escape function to prevent XSS
@@ -38,11 +42,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       );
 
       // Fetch bet with user profile data
+      console.log(`[/c/:betId] Fetching bet: ${betId}`);
       const { data: bet, error: betError } = await supabase
         .from('bets')
         .select('*')
         .eq('id', betId)
         .single();
+
+      console.log(`[/c/:betId] Bet found:`, !!bet);
+      console.log(`[/c/:betId] Error:`, betError?.message || 'none');
 
       if (betError || !bet) {
         // Return 404 page with noindex meta
@@ -325,11 +333,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Fetch bet with user profile data
+      console.log(`[/c/:betId] Fetching bet: ${betId}`);
       const { data: bet, error: betError } = await supabase
         .from('bets')
         .select('*')
         .eq('id', betId)
         .single();
+
+      console.log(`[/c/:betId] Bet found:`, !!bet);
+      console.log(`[/c/:betId] Error:`, betError?.message || 'none');
 
       if (betError || !bet) {
         return res.status(404).json({ error: 'Bet not found' });
