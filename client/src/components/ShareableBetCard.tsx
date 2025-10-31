@@ -41,6 +41,9 @@ interface ShareableBetCardProps {
   evValue?: number;
   last10Record?: { wins: number; losses: number };
   winPercentageData?: WinPercentageData[];
+  favoriteTeam?: string;
+  overallRank?: number;
+  totalUsers?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -56,6 +59,9 @@ export const ShareableBetCard = ({
   evValue, 
   last10Record,
   winPercentageData,
+  favoriteTeam,
+  overallRank,
+  totalUsers,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -514,10 +520,13 @@ export const ShareableBetCard = ({
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-bold text-white uppercase tracking-wider">
-                        {bet.sport} EXPERT
+                        {favoriteTeam || `${bet.sport} EXPERT`}
                       </p>
                       <p className="text-xs text-white/70">
                         {getFadeRanking(fadeScore).tier} • Score: {Math.round(fadeScore)}
+                        {overallRank && totalUsers && (
+                          <> • #{overallRank.toLocaleString()} of {totalUsers.toLocaleString()}</>
+                        )}
                       </p>
                     </div>
                   </div>
