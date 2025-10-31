@@ -302,10 +302,7 @@ export const BetsPage = () => {
     username?: string; 
     display_name?: string;
     avatar_url?: string;
-    instagram_followers?: number;
-    x_followers?: number;
-    discord_followers?: number;
-    fade_followers?: number;
+    fade_score?: number;
   } | null>(null);
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
@@ -331,7 +328,7 @@ export const BetsPage = () => {
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('username, display_name, avatar_url, instagram_followers, x_followers, discord_followers, fade_followers')
+        .select('username, display_name, avatar_url, fade_score')
         .eq('user_id', user.id)
         .single();
 
@@ -341,10 +338,7 @@ export const BetsPage = () => {
           username: data.username ?? undefined,
           display_name: data.display_name ?? undefined,
           avatar_url: data.avatar_url ?? undefined,
-          instagram_followers: (data as any).instagram_followers ?? undefined,
-          x_followers: (data as any).x_followers ?? undefined,
-          discord_followers: (data as any).discord_followers ?? undefined,
-          fade_followers: (data as any).fade_followers ?? undefined
+          fade_score: (data as any).fade_score ?? 50
         });
       }
     } catch (error) {
@@ -1284,35 +1278,25 @@ export const BetsPage = () => {
       {/* Share Bet Dialog */}
       <Dialog open={!!sharingBet} onOpenChange={(open) => !open && setSharingBet(null)}>
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-6">
-          {sharingBet && (() => {
-            // Calculate total followers from user profile
-            const totalFollowers = (userProfile?.instagram_followers || 0) + 
-                                   (userProfile?.x_followers || 0) + 
-                                   (userProfile?.discord_followers || 0) + 
-                                   (userProfile?.fade_followers || 0);
-            
-            return (
-              <ShareableBetCard
-                bet={{
-                  id: sharingBet.id,
-                  sport: sharingBet.sport,
-                  event_name: sharingBet.event_name,
-                  market: sharingBet.market,
-                  selection: sharingBet.selection,
-                  odds: sharingBet.odds,
-                  stake_units: sharingBet.stake_units,
-                  notes: sharingBet.notes
-                }}
-                username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
-                avatarUrl={userProfile?.avatar_url}
-                userStats={{
-                  total_followers: totalFollowers
-                }}
-                onTail={handleTailBet}
-                onFade={handleFadeBet}
-              />
-            );
-          })()}
+          {sharingBet && (
+            <ShareableBetCard
+              bet={{
+                id: sharingBet.id,
+                sport: sharingBet.sport,
+                event_name: sharingBet.event_name,
+                market: sharingBet.market,
+                selection: sharingBet.selection,
+                odds: sharingBet.odds,
+                stake_units: sharingBet.stake_units,
+                notes: sharingBet.notes
+              }}
+              username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
+              avatarUrl={userProfile?.avatar_url}
+              fadeScore={userProfile?.fade_score}
+              onTail={handleTailBet}
+              onFade={handleFadeBet}
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>

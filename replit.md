@@ -43,8 +43,8 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Bet Stories**: Instagram-style `BetStoryViewer` for displaying bet cards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
 - **Sharing**: `ShareableBetCard` with enhanced features:
-  - **User Identity**: Avatar and username display (larger avatar for prominence)
-  - **User Stats Badge**: Total combined followers across Instagram, X (Twitter), Discord, and FADE (e.g., "25,000 followers")
+  - **User Identity**: Avatar and username display with profile picture support
+  - **User Stats Badge**: FADE Score ranking (0-100) showing tier and score (e.g., "Sharp • 72")
   - **Payout Calculator**: "To Win" and "Total Return" calculations based on American odds
   - **TAIL Action**: Pre-fills bet confirmation with same selection, odds, and stake
   - **FADE Action**: Pre-fills opposite bet for manual adjustment and placement
@@ -52,13 +52,25 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
   - **Public URL**: Live shareable links at `/bet/:betId` route
 - **Feed**: `FeedContent` displays friends' bets in a story format.
 - **Bet Management**: `BetsPage` for upload, creation, and tracking.
-- **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and social media follower counts. Users can manually input their follower counts from Instagram, X (Twitter), Discord, and FADE in profile settings.
+- **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and FADE Score. The FADE Score is a recency-weighted blend of edge, execution, discipline, and consistency, calculated from betting performance.
 - **Navigation**: Three-tab `BottomNav` (Feed, Bets, Profile).
 
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is deliberately lean to focus on validating the core sharing and engagement loop.
 - **Mobile-First Development**: Optimized for mobile UX, touch interactions, and PWA installation on iOS.
 - **OCR Implementation**: Uses OpenAI Vision API (GPT-4o) via Replit AI Integrations to extract bet details from screenshots. Falls back to manual entry if OCR fails.
+
+## FADE Score System
+The FADE Score is a 0-100 ranking system that measures betting performance:
+- **Components**: ROI (35%), CLV (25%), Sizing Discipline (15%), Consistency (10%), Win Probability Calibration (10%), Parlay Penalty (5%)
+- **Tiers**:
+  - 80-100: "Heater" - Beating the books consistently
+  - 65-79: "Sharp" - Sharp bettor
+  - 50-64: "Solid" - Solid performance
+  - 35-49: "Volatile" - High variance
+  - 0-34: "Fade Fuel" - Opposite picks outperforming
+- **Display**: Shows on shareable bet cards and user profiles as social proof
+- **Default**: New users start at 50 (typical bettor baseline)
 
 ## External Dependencies
 - **Backend**: Supabase (PostgreSQL, Real-time, Authentication, Storage).

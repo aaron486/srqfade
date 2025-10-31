@@ -31,6 +31,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import Navigation from '@/components/Navigation';
 import { TeamSelector } from '@/components/TeamSelector';
+import { getFadeRanking } from '@/lib/fadeScore';
 import {
   Select,
   SelectContent,
@@ -95,12 +96,9 @@ const Profile = () => {
     instagram_url: '',
     tiktok_url: '',
     x_url: '',
-    discord_url: '',
-    instagram_followers: 0,
-    x_followers: 0,
-    discord_followers: 0,
-    fade_followers: 0
+    discord_url: ''
   });
+  const [fadeScore, setFadeScore] = useState<number>(50);
 
   const US_STATES = [
     'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -175,12 +173,9 @@ const Profile = () => {
           instagram_url: data.instagram_url || '',
           tiktok_url: data.tiktok_url || '',
           x_url: data.x_url || '',
-          discord_url: data.discord_url || '',
-          instagram_followers: (data as any).instagram_followers || 0,
-          x_followers: (data as any).x_followers || 0,
-          discord_followers: (data as any).discord_followers || 0,
-          fade_followers: (data as any).fade_followers || 0
+          discord_url: data.discord_url || ''
         });
+        setFadeScore((data as any).fade_score || 50);
       }
     } catch (error: any) {
       toast({
@@ -737,75 +732,28 @@ const Profile = () => {
                       </div>
                     </div>
 
-                    {/* Follower Counts Section */}
+                    {/* Fade Score Section */}
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                        Social Media Followers
+                        FADE Score
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        Your total combined followers will be displayed on your shared bet cards
+                        Your ranking is calculated based on betting performance, edge, and discipline
                       </p>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="instagram_followers" className="flex items-center gap-2">
-                            <Instagram className="w-4 h-4" />
-                            Instagram Followers
-                          </Label>
-                          <Input
-                            id="instagram_followers"
-                            type="number"
-                            min="0"
-                            value={formData.instagram_followers}
-                            onChange={(e) => setFormData(prev => ({ ...prev, instagram_followers: parseInt(e.target.value) || 0 }))}
-                            placeholder="0"
-                            data-testid="input-instagram-followers"
-                          />
+                      <div className="p-4 bg-muted/30 rounded-lg border border-border">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground">Current Score</p>
+                            <p className="text-2xl font-bold text-foreground">{Math.round(fadeScore)}</p>
+                          </div>
+                          <Badge variant="outline" className="text-base px-4 py-2">
+                            <TrendingUp className="w-4 h-4 mr-2" />
+                            {getFadeRanking(fadeScore).tier}
+                          </Badge>
                         </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="x_followers" className="flex items-center gap-2">
-                            <Twitter className="w-4 h-4" />
-                            X Followers
-                          </Label>
-                          <Input
-                            id="x_followers"
-                            type="number"
-                            min="0"
-                            value={formData.x_followers}
-                            onChange={(e) => setFormData(prev => ({ ...prev, x_followers: parseInt(e.target.value) || 0 }))}
-                            placeholder="0"
-                            data-testid="input-x-followers"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="discord_followers" className="flex items-center gap-2">
-                            <MessageCircle className="w-4 h-4" />
-                            Discord Members
-                          </Label>
-                          <Input
-                            id="discord_followers"
-                            type="number"
-                            min="0"
-                            value={formData.discord_followers}
-                            onChange={(e) => setFormData(prev => ({ ...prev, discord_followers: parseInt(e.target.value) || 0 }))}
-                            placeholder="0"
-                            data-testid="input-discord-followers"
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="fade_followers" className="flex items-center gap-2">
-                            <Users className="w-4 h-4" />
-                            FADE Followers
-                          </Label>
-                          <Input
-                            id="fade_followers"
-                            type="number"
-                            min="0"
-                            value={formData.fade_followers}
-                            onChange={(e) => setFormData(prev => ({ ...prev, fade_followers: parseInt(e.target.value) || 0 }))}
-                            placeholder="0"
-                            data-testid="input-fade-followers"
-                          />
-                        </div>
+                        <p className="text-xs text-muted-foreground mt-3">
+                          {getFadeRanking(fadeScore).description}
+                        </p>
                       </div>
                     </div>
 

@@ -3,11 +3,12 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { Copy, Share2, MessageCircle, Send, Users, Flame, Snowflake } from 'lucide-react';
+import { Copy, Share2, MessageCircle, Send, TrendingUp, Flame, Snowflake } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
+import { getFadeRanking } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 
 interface ShareableBetCardProps {
@@ -23,14 +24,12 @@ interface ShareableBetCardProps {
   };
   username?: string;
   avatarUrl?: string;
-  userStats?: {
-    total_followers: number;
-  };
+  fadeScore?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
 
-export const ShareableBetCard = ({ bet, username, avatarUrl, userStats, onTail, onFade }: ShareableBetCardProps) => {
+export const ShareableBetCard = ({ bet, username, avatarUrl, fadeScore = 50, onTail, onFade }: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
@@ -215,11 +214,14 @@ export const ShareableBetCard = ({ bet, username, avatarUrl, userStats, onTail, 
                 </Avatar>
                 <div>
                   <p className="font-bold text-foreground">{username}</p>
-                  {userStats && userStats.total_followers > 0 && (
+                  {fadeScore !== undefined && (
                     <div className="flex items-center gap-2 mt-0.5">
-                      <Badge variant="outline" className="text-xs px-2 py-0.5">
-                        <Users className="w-3 h-3 mr-1 text-primary" />
-                        {userStats.total_followers.toLocaleString()} followers
+                      <Badge 
+                        variant="outline" 
+                        className={`text-xs px-2 py-0.5 ${getFadeRanking(fadeScore).color}`}
+                      >
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        {getFadeRanking(fadeScore).tier} • {Math.round(fadeScore)}
                       </Badge>
                     </div>
                   )}

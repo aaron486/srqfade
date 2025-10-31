@@ -323,17 +323,6 @@ const BetStoriesBar = () => {
       <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-4 p-2">
-            {/* Add Friend Button */}
-            <button
-              onClick={() => setShowAddFriend(true)}
-              className="flex flex-col items-center gap-2 flex-shrink-0"
-            >
-              <div className="w-16 h-16 rounded-full border-2 border-dashed border-primary/50 bg-primary/10 flex items-center justify-center hover:bg-primary/20 transition-colors">
-                <UserPlus className="w-6 h-6 text-primary" />
-              </div>
-              <span className="text-xs font-medium">Add Friend</span>
-            </button>
-
             {/* Add Story Button */}
             <button
               onClick={() => setShowUpload(true)}
