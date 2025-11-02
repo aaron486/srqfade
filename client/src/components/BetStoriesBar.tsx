@@ -436,6 +436,21 @@ const BetStoriesBar = () => {
           </div>
         </DialogContent>
       </Dialog>
+      {/* Manual Entry Dialog */}
+      <Dialog open={showManualEntry} onOpenChange={setShowManualEntry}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Manual Bet Entry</DialogTitle>
+          </DialogHeader>
+          <BetForm
+            onCancel={() => setShowManualEntry(false)}
+            onSuccess={async () => {
+              setShowManualEntry(false);
+              await loadStories();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

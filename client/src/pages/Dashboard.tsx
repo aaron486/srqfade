@@ -117,7 +117,7 @@ const Dashboard = () => {
       <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
         <div className="flex items-center justify-between min-h-16 py-2 px-4">
           {userProfile && (() => {
-            const score = userProfile?.fade_score || 5.0;
+            const score = Math.min(userProfile?.fade_score || 5.0, 10.0);
             const { tier, color, percentile } = getFadeTier(score);
             return (
               <button
