@@ -350,7 +350,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Fetch user profile with FADE Score
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('user_id, username, display_name, avatar_url, wins, losses, total_bets, fade_score')
+        .select('user_id, username, display_name, avatar_url, wins, losses, total_bets, fade_score, most_successful_sport')
         .eq('user_id', bet.user_id)
         .single();
 
@@ -358,8 +358,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Error fetching profile:', profileError);
       }
 
-      // Calculate user's rank based on fade_score
+      // Calculate user's rank and total users based on fade_score
       let userRank = null;
+      let totalUsers = null;
       if (profile?.fade_score !== undefined) {
         const { count } = await supabase
           .from('profiles')
@@ -367,13 +368,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .gt('fade_score', profile.fade_score);
         
         userRank = (count ?? 0) + 1;
+
+        // Get total users count
+        const { count: totalCount } = await supabase
+          .from('profiles')
+          .select('*', { count: 'exact', head: true });
+        
+        totalUsers = totalCount ?? null;
       }
 
       res.json({
         bet,
         user: profile ? {
           ...profile,
-          user_rank: userRank
+          user_rank: userRank,
+          total_users: totalUsers
         } : {
           user_id: bet.user_id,
           username: null,
@@ -383,7 +392,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           losses: 0,
           total_bets: 0,
           fade_score: 50,
-          user_rank: null
+          most_successful_sport: null,
+          user_rank: null,
+          total_users: null
         }
       });
 

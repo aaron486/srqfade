@@ -30,7 +30,9 @@ interface PublicBetData {
     losses?: number;
     total_bets?: number;
     fade_score?: number;
+    most_successful_sport?: string | null;
     user_rank?: number | null;
+    total_users?: number | null;
   };
 }
 
@@ -141,6 +143,9 @@ export default function PublicBet() {
             username={displayName}
             avatarUrl={user.avatar_url || undefined}
             fadeScore={user.fade_score}
+            mostSuccessfulSport={user.most_successful_sport || undefined}
+            overallRank={user.user_rank || undefined}
+            totalUsers={user.total_users || undefined}
             userRank={user.user_rank || undefined}
             last10Record={last10Record}
           />

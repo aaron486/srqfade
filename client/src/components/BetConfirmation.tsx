@@ -10,6 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { ShareableBetCard } from '@/components/ShareableBetCard';
 import { Share2, CheckCircle } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 
 
 interface BetConfirmationProps {
@@ -56,6 +57,39 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
     stake_units: betDetails.stake_units || '',
     notes: betDetails.notes || '',
     image_url: betDetails.image_url || ''
+  });
+
+  // Fetch user profile data for ShareableBetCard
+  const { data: profileData } = useQuery({
+    queryKey: ['profile', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return null;
+      
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('fade_score, most_successful_sport, wins, losses')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!profile) return null;
+
+      // Calculate user rank and total users
+      const { count: higherRanked } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true })
+        .gt('fade_score', profile.fade_score || 50);
+
+      const { count: totalUsers } = await supabase
+        .from('profiles')
+        .select('*', { count: 'exact', head: true });
+
+      return {
+        ...profile,
+        user_rank: (higherRanked ?? 0) + 1,
+        total_users: totalUsers ?? 0,
+      };
+    },
+    enabled: !!user?.id,
   });
 
   // Update form data when betDetails prop changes (e.g., from OCR)
@@ -283,7 +317,10 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
                 status: 'pending'
               }}
               username={user?.user_metadata?.username || user?.email}
-              fadeScore={5.0}
+              fadeScore={profileData?.fade_score || 5.0}
+              mostSuccessfulSport={profileData?.most_successful_sport}
+              overallRank={profileData?.user_rank}
+              totalUsers={profileData?.total_users}
             />
           </DialogContent>
         </Dialog>
