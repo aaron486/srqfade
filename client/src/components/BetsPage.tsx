@@ -1287,37 +1287,9 @@ export const BetsPage = () => {
                             <Accordion type="single" collapsible defaultValue="moneyline" className="w-full">
                               <AccordionItem value="moneyline" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
-                                  <div className="w-full pr-2 space-y-2">
-                                    {/* Game Header */}
-                                    <div className="flex items-center justify-between w-full">
-                                      <div className="flex items-center gap-2">
-                                        <Badge variant="outline" className="text-xs">
-                                          {game.sport_title}
-                                        </Badge>
-                                        {gameLive && (
-                                          <Badge variant="destructive" className="text-xs animate-pulse flex items-center gap-1">
-                                            <Circle className="w-2 h-2 fill-white" /> LIVE
-                                          </Badge>
-                                        )}
-                                      </div>
-                                      <span className={`text-xs font-medium ${gameLive ? 'text-red-500' : 'text-muted-foreground'}`}>
-                                        {formatGameTime(game.commence_time)}
-                                      </span>
-                                    </div>
-                                    <div className="text-sm font-semibold text-foreground">
-                                      {game.away_team} @ {game.home_team}
-                                    </div>
-                                    {gameLive && game.scores && (
-                                      <div className="flex items-center gap-3 text-base font-black">
-                                        <span className="text-foreground">{game.away_team.split(' ').pop()}</span>
-                                        <span className="text-red-500">{game.scores.away_score}</span>
-                                        <span className="text-muted-foreground">-</span>
-                                        <span className="text-red-500">{game.scores.home_score}</span>
-                                        <span className="text-foreground">{game.home_team.split(' ').pop()}</span>
-                                      </div>
-                                    )}
+                                  <div className="w-full pr-2">
                                     {/* Bet Summary */}
-                                    <div className="flex items-center justify-between w-full pt-1 border-t border-border/30">
+                                    <div className="flex items-center justify-between w-full">
                                       <div className="flex items-center gap-2 flex-1 min-w-0">
                                         <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
                                         <span className="font-bold text-sm truncate">
