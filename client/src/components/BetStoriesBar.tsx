@@ -361,9 +361,28 @@ const BetStoriesBar = () => {
         <DialogContent className="w-screen h-screen max-w-none max-h-none p-0 m-0">
           <div className="h-full flex flex-col">
             <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
-              <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
-                Share Your Pick
-              </DialogTitle>
+              <div className="flex items-center justify-between gap-4">
+                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                  Share Your Pick
+                </DialogTitle>
+                {selectedBetToShare && (
+                  <button
+                    onClick={() => {
+                      // Navigate to page 3 (Share page) for the selected bet
+                      // This will be handled by the ShareableBetCard component
+                      toast({
+                        title: "Share",
+                        description: "Click on a bet card and navigate to the Share tab to share your pick"
+                      });
+                    }}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 text-white font-bold hover:from-red-600 hover:via-purple-600 hover:to-blue-600 transition-all shadow-lg"
+                    data-testid="button-share-pick-dialog"
+                  >
+                    <Share2 className="w-5 h-5" />
+                    <span>Share</span>
+                  </button>
+                )}
+              </div>
             </DialogHeader>
             {userBets.length === 0 ? (
               <div className="flex-1 flex items-center justify-center">
