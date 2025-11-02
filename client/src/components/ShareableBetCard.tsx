@@ -938,21 +938,31 @@ export const ShareableBetCard = ({
                           <div className="absolute top-0 bottom-0 left-0 right-0 flex flex-col items-center justify-center">
                             {isWin && (
                               <div 
-                                className="w-full bg-green-500 shadow-lg shadow-green-500/50 rounded-t-lg transition-all duration-300"
+                                className="w-full bg-green-500 shadow-lg shadow-green-500/50 rounded-t-lg transition-all duration-300 relative flex items-center justify-center"
                                 style={{ 
                                   height: barHeight,
                                   marginBottom: '50%'
                                 }}
-                              />
+                              >
+                                {/* Odds label inside bar */}
+                                <span className="text-[8px] font-bold text-white absolute transform -rotate-90 whitespace-nowrap">
+                                  {bet.odds > 0 ? `+${bet.odds}` : bet.odds}
+                                </span>
+                              </div>
                             )}
                             {isLoss && (
                               <div 
-                                className="w-full bg-red-500 shadow-lg shadow-red-500/50 rounded-b-lg transition-all duration-300"
+                                className="w-full bg-red-500 shadow-lg shadow-red-500/50 rounded-b-lg transition-all duration-300 relative flex items-center justify-center"
                                 style={{ 
                                   height: barHeight,
                                   marginTop: '50%'
                                 }}
-                              />
+                              >
+                                {/* Odds label inside bar */}
+                                <span className="text-[8px] font-bold text-white absolute transform -rotate-90 whitespace-nowrap">
+                                  {bet.odds > 0 ? `+${bet.odds}` : bet.odds}
+                                </span>
+                              </div>
                             )}
                             {isPending && (
                               <div 
