@@ -467,6 +467,41 @@ export const ShareableBetCard = ({
     ? (actualLast10.wins / (actualLast10.wins + actualLast10.losses)) * 100 
     : 0;
 
+  // Generate Last 10 Bets visualization data (W/L pattern)
+  const generateLast10Pattern = () => {
+    const totalBets = actualLast10.wins + actualLast10.losses;
+    if (totalBets === 0) {
+      return Array(10).fill('pending');
+    }
+    
+    const pattern: ('win' | 'loss' | 'pending')[] = [];
+    const betsToShow = Math.min(totalBets, 10);
+    
+    // Fill with actual results
+    for (let i = 0; i < betsToShow; i++) {
+      if (i < actualLast10.wins) {
+        pattern.push('win');
+      } else {
+        pattern.push('loss');
+      }
+    }
+    
+    // Shuffle for more realistic distribution
+    for (let i = pattern.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pattern[i], pattern[j]] = [pattern[j], pattern[i]];
+    }
+    
+    // Pad with pending if less than 10
+    while (pattern.length < 10) {
+      pattern.unshift('pending');
+    }
+    
+    return pattern;
+  };
+
+  const last10Pattern = generateLast10Pattern();
+
   // Use provided win percentage data or fallback to mock data
   const actualWinPercentageData = winPercentageData && winPercentageData.length > 0
     ? winPercentageData
@@ -820,8 +855,8 @@ export const ShareableBetCard = ({
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-4 space-y-4 bg-gradient-to-br from-card via-card to-card/95">
-              {/* Win Percentage Timeline Chart - Enhanced */}
-              <div className="space-y-2 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-3 border border-primary/20">
+              {/* Last 10 Bets W/L Chart */}
+              <div className="space-y-3 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-3 border border-primary/20">
                 {/* Decorative glow effects */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10" />
                 <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/20 rounded-full blur-2xl -z-10" />
@@ -829,71 +864,46 @@ export const ShareableBetCard = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <h3 className="text-sm font-black text-foreground bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                      Win % Over Time
+                      Last 10 Bets
                     </h3>
-                    <p className="text-xs text-muted-foreground font-medium">Performance Trend</p>
+                    <p className="text-xs text-muted-foreground font-medium">{actualLast10.wins}W - {actualLast10.losses}L Record</p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-2xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
-                      {actualWinPercentageData.length > 0 ? `${actualWinPercentageData[actualWinPercentageData.length - 1].winRate.toFixed(0)}%` : '0%'}
+                    <p className={`text-2xl font-black ${winPercentage >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
+                      {winPercentage.toFixed(0)}%
                     </p>
-                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Current</p>
+                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Win Rate</p>
                   </div>
                 </div>
-                <div className="h-44 w-full bg-card/50 backdrop-blur-sm rounded-xl p-2 border border-border/30 shadow-lg">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={actualWinPercentageData}>
-                      <defs>
-                        {/* Fire-to-Ice gradient for area fill */}
-                        <linearGradient id="fireToIceGradient" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#ef4444" stopOpacity={0.4}/>
-                          <stop offset="50%" stopColor="#eab308" stopOpacity={0.3}/>
-                          <stop offset="100%" stopColor="#3b82f6" stopOpacity={0.2}/>
-                        </linearGradient>
-                        {/* Stroke gradient from freezing blue to fire red based on performance */}
-                        <linearGradient id="strokeGradient" x1="0" y1="0" x2="1" y2="0">
-                          <stop offset="0%" stopColor="#3b82f6"/>
-                          <stop offset="50%" stopColor="#8b5cf6"/>
-                          <stop offset="100%" stopColor="#ef4444"/>
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.2} />
-                      <XAxis 
-                        dataKey="month" 
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
-                        stroke="hsl(var(--border))"
-                        axisLine={{ strokeWidth: 2 }}
-                      />
-                      <YAxis 
-                        tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontWeight: 600 }}
-                        stroke="hsl(var(--border))"
-                        domain={[0, 100]}
-                        tickFormatter={(value) => `${value}%`}
-                        axisLine={{ strokeWidth: 2 }}
-                      />
-                      <Tooltip 
-                        contentStyle={{
-                          backgroundColor: 'hsl(var(--popover))',
-                          border: '2px solid hsl(var(--primary))',
-                          borderRadius: '12px',
-                          fontSize: '13px',
-                          fontWeight: 600,
-                          padding: '12px',
-                          boxShadow: '0 8px 24px rgba(0,0,0,0.3)'
+                
+                {/* W/L Bar Chart */}
+                <div className="flex items-end justify-between gap-1.5 h-32 bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30">
+                  {last10Pattern.map((result, idx) => (
+                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
+                      <div 
+                        className={`w-full rounded-t-lg transition-all duration-300 ${
+                          result === 'win' 
+                            ? 'bg-green-500 shadow-lg shadow-green-500/50' 
+                            : result === 'loss'
+                            ? 'bg-red-500 shadow-lg shadow-red-500/50'
+                            : 'bg-muted/30'
+                        }`}
+                        style={{ 
+                          height: result === 'pending' ? '20%' : '100%',
+                          opacity: result === 'pending' ? 0.3 : 1
                         }}
-                        formatter={(value: number) => [`${value.toFixed(1)}%`, 'Win Rate']}
-                        labelStyle={{ fontWeight: 700, color: 'hsl(var(--primary))' }}
                       />
-                      <Area 
-                        type="monotone" 
-                        dataKey="winRate" 
-                        stroke="url(#strokeGradient)" 
-                        strokeWidth={3}
-                        fill="url(#fireToIceGradient)"
-                        animationDuration={1500}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                      <span className={`text-[10px] font-bold ${
+                        result === 'win' 
+                          ? 'text-green-500' 
+                          : result === 'loss'
+                          ? 'text-red-500'
+                          : 'text-muted-foreground'
+                      }`}>
+                        {result === 'win' ? 'W' : result === 'loss' ? 'L' : '-'}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
