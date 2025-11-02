@@ -463,15 +463,67 @@ export const BetsPage = () => {
     }
   };
 
-  const handleQuickBet = (game: Game, selection: string, odds: number, market: string) => {
-    setSelectedBet({
-      sport: game.sport_title,
-      event_name: `${game.away_team} @ ${game.home_team}`,
-      market,
-      selection,
-      odds: odds.toString(),
-      stake_units: '1.0',
-    });
+  const handleQuickBet = async (game: Game, selection: string, odds: number, market: string) => {
+    if (!user) {
+      toast({
+        title: 'Sign in required',
+        description: 'You need to be signed in to place bets',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      console.log('[BetsPage] Creating quick bet...', {
+        sport: game.sport_title,
+        event: `${game.away_team} @ ${game.home_team}`,
+        selection,
+        odds,
+        market
+      });
+
+      // Create bet directly in Supabase
+      const { data: newBet, error } = await supabase
+        .from('bets')
+        .insert([
+          {
+            user_id: user.id,
+            sport: game.sport_title,
+            event_name: `${game.away_team} @ ${game.home_team}`,
+            market,
+            selection,
+            odds: odds,
+            stake_units: 1.0,
+            notes: `Quick bet from Games`,
+            bet_type: 'real',
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) {
+        console.error('[BetsPage] Supabase error:', error);
+        throw error;
+      }
+
+      console.log('[BetsPage] Quick bet created successfully:', newBet);
+
+      toast({
+        title: 'Bet Placed!',
+        description: `Successfully placed bet on ${selection}`,
+      });
+
+      // Reload bets to show the new one
+      loadUserBets();
+      loadAllBets();
+    } catch (error) {
+      console.error('[BetsPage] Error creating quick bet:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to place bet. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleBetSuccess = () => {
@@ -759,16 +811,16 @@ export const BetsPage = () => {
             </Card>
           )}
 
-          <Tabs defaultValue="all-bets" className="w-full">
+          <Tabs defaultValue="games" className="w-full">
             <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="games">
+                Games
+              </TabsTrigger>
               <TabsTrigger value="all-bets">
                 All Bets ({allBets.length})
               </TabsTrigger>
               <TabsTrigger value="my-bets">
                 My Bets ({userBets.length})
-              </TabsTrigger>
-              <TabsTrigger value="games">
-                Games
               </TabsTrigger>
               <TabsTrigger value="friends">
                 Friends ({friendPicks.length})
