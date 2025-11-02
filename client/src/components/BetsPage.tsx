@@ -1043,142 +1043,152 @@ export const BetsPage = () => {
                           {game.away_team} @ {game.home_team}
                         </CardTitle>
                       </CardHeader>
-                      <CardContent className="p-4 space-y-3">
+                      <CardContent className="p-4 space-y-4">
                         {/* Moneyline */}
-                        {h2hMarket && (
-                          <div>
-                            <div className="text-xs font-medium text-muted-foreground mb-2">
+                        {h2hMarket && awayML && homeML && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-medium text-muted-foreground mb-1">
                               Moneyline
                             </div>
+                            {/* Narrative Statement */}
+                            <p className="text-sm font-medium leading-relaxed">
+                              {awayML.price > homeML.price ? (
+                                <>The <span className="font-bold">{game.away_team}</span> <span className="text-muted-foreground">({formatOdds(awayML.price)})</span> will upset the <span className="font-bold">{game.home_team}</span> <span className="text-muted-foreground">({formatOdds(homeML.price)})</span></>
+                              ) : (
+                                <>The <span className="font-bold">{game.home_team}</span> <span className="text-muted-foreground">({formatOdds(homeML.price)})</span> will upset the <span className="font-bold">{game.away_team}</span> <span className="text-muted-foreground">({formatOdds(awayML.price)})</span></>
+                              )}
+                            </p>
+                            {/* TAIL or FADE */}
                             <div className="grid grid-cols-2 gap-2">
-                              {awayML && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="w-full justify-between hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(game, awayML.name, awayML.price, 'Moneyline')}
-                                >
-                                  <span className="truncate text-xs">{game.away_team}</span>
-                                  <span className="font-bold ml-2">
-                                    {formatOdds(awayML.price)}
-                                  </span>
-                                </Button>
-                              )}
-                              {homeML && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="w-full justify-between hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(game, homeML.name, homeML.price, 'Moneyline')}
-                                >
-                                  <span className="truncate text-xs">{game.home_team}</span>
-                                  <span className="font-bold ml-2">
-                                    {formatOdds(homeML.price)}
-                                  </span>
-                                </Button>
-                              )}
+                              <Button
+                                size="sm"
+                                className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
+                                onClick={() => handleQuickBet(
+                                  game, 
+                                  awayML.price > homeML.price ? game.away_team : game.home_team, 
+                                  awayML.price > homeML.price ? awayML.price : homeML.price, 
+                                  'Moneyline'
+                                )}
+                                data-testid={`button-tail-moneyline-${game.id}`}
+                              >
+                                TAIL
+                              </Button>
+                              <Button
+                                size="sm"
+                                className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
+                                onClick={() => handleQuickBet(
+                                  game, 
+                                  awayML.price > homeML.price ? game.home_team : game.away_team, 
+                                  awayML.price > homeML.price ? homeML.price : awayML.price, 
+                                  'Moneyline'
+                                )}
+                                data-testid={`button-fade-moneyline-${game.id}`}
+                              >
+                                FADE
+                              </Button>
                             </div>
                           </div>
                         )}
 
                         {/* Spreads */}
                         {spreadsMarket && (awaySpread || homeSpread) && (
-                          <div>
-                            <div className="text-xs font-medium text-muted-foreground mb-2">
+                          <div className="space-y-2">
+                            <div className="text-xs font-medium text-muted-foreground mb-1">
                               Spread
                             </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              {awaySpread && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(
-                                    game, 
-                                    `${game.away_team} ${awaySpread.point && awaySpread.point > 0 ? '+' : ''}${awaySpread.point}`, 
-                                    awaySpread.price, 
-                                    'Spread'
-                                  )}
-                                >
-                                  <span className="text-xs truncate w-full mb-1">{game.away_team}</span>
-                                  <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">
-                                      {awaySpread.point && awaySpread.point > 0 ? '+' : ''}{awaySpread.point}
-                                    </span>
-                                    <span className="text-xs">({formatOdds(awaySpread.price)})</span>
+                            {/* Narrative Statement - Show underdog spread */}
+                            {(() => {
+                              // Determine which team is the underdog (positive spread)
+                              const isAwayUnderdog = awaySpread && awaySpread.point != null && awaySpread.point > 0;
+                              const isHomeUnderdog = homeSpread && homeSpread.point != null && homeSpread.point > 0;
+                              
+                              const underdogTeam = isAwayUnderdog ? game.away_team : game.home_team;
+                              const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
+                              const favoriteSpread = isAwayUnderdog ? homeSpread : awaySpread;
+                              const favoriteTeam = isAwayUnderdog ? game.home_team : game.away_team;
+                              
+                              return (
+                                <>
+                                  <p className="text-sm font-medium leading-relaxed">
+                                    The <span className="font-bold">{underdogTeam}</span> <span className="text-muted-foreground">({formatOdds(underdogSpread?.price || 0)})</span> will cover <span className="font-bold">{underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}{underdogSpread?.point}</span>
+                                  </p>
+                                  {/* TAIL or FADE */}
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <Button
+                                      size="sm"
+                                      className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
+                                      onClick={() => handleQuickBet(
+                                        game, 
+                                        `${underdogTeam} ${underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}${underdogSpread?.point}`, 
+                                        underdogSpread?.price || 0, 
+                                        'Spread'
+                                      )}
+                                      data-testid={`button-tail-spread-${game.id}`}
+                                    >
+                                      TAIL
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
+                                      onClick={() => handleQuickBet(
+                                        game, 
+                                        `${favoriteTeam} ${favoriteSpread?.point && favoriteSpread.point > 0 ? '+' : ''}${favoriteSpread?.point}`, 
+                                        favoriteSpread?.price || 0, 
+                                        'Spread'
+                                      )}
+                                      data-testid={`button-fade-spread-${game.id}`}
+                                    >
+                                      FADE
+                                    </Button>
                                   </div>
-                                </Button>
-                              )}
-                              {homeSpread && (
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(
-                                    game, 
-                                    `${game.home_team} ${homeSpread.point && homeSpread.point > 0 ? '+' : ''}${homeSpread.point}`, 
-                                    homeSpread.price, 
-                                    'Spread'
-                                  )}
-                                >
-                                  <span className="text-xs truncate w-full mb-1">{game.home_team}</span>
-                                  <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">
-                                      {homeSpread.point && homeSpread.point > 0 ? '+' : ''}{homeSpread.point}
-                                    </span>
-                                    <span className="text-xs">({formatOdds(homeSpread.price)})</span>
-                                  </div>
-                                </Button>
-                              )}
-                            </div>
+                                </>
+                              );
+                            })()}
                           </div>
                         )}
 
                         {/* Totals */}
                         {totalsMarket && (over || under) && (
-                          <div>
-                            <div className="text-xs font-medium text-muted-foreground mb-2">
-                              Total
+                          <div className="space-y-2">
+                            <div className="text-xs font-medium text-muted-foreground mb-1">
+                              Over/Under
                             </div>
+                            {/* Narrative Statement */}
+                            {over && (
+                              <p className="text-sm font-medium leading-relaxed">
+                                The game will have <span className="font-bold">over {over.point} points</span> <span className="text-muted-foreground">({formatOdds(over.price)})</span>
+                              </p>
+                            )}
+                            {/* TAIL or FADE */}
                             <div className="grid grid-cols-2 gap-2">
                               {over && (
                                 <Button
-                                  variant="outline"
                                   size="sm"
-                                  className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
+                                  className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score More than ${over.point} points`, 
                                     over.price, 
                                     'Total'
                                   )}
-                                  data-testid={`button-tail-${game.id}`}
+                                  data-testid={`button-tail-total-${game.id}`}
                                 >
-                                  <span className="text-xs mb-1 font-semibold">TAIL</span>
-                                  <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">O {over.point}</span>
-                                    <span className="text-xs">({formatOdds(over.price)})</span>
-                                  </div>
+                                  TAIL
                                 </Button>
                               )}
                               {under && (
                                 <Button
-                                  variant="outline"
                                   size="sm"
-                                  className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
+                                  className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score Less than ${under.point} points`, 
                                     under.price, 
                                     'Total'
                                   )}
-                                  data-testid={`button-fade-${game.id}`}
+                                  data-testid={`button-fade-total-${game.id}`}
                                 >
-                                  <span className="text-xs mb-1 font-semibold">FADE</span>
-                                  <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">U {under.point}</span>
-                                    <span className="text-xs">({formatOdds(under.price)})</span>
-                                  </div>
+                                  FADE
                                 </Button>
                               )}
                             </div>
