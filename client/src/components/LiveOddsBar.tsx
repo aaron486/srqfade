@@ -186,32 +186,6 @@ const LiveOddsBar = ({ onBetClick }: LiveOddsBarProps) => {
 
   return (
     <div className="border-b bg-card/50 backdrop-blur-sm">
-      <div className="p-4 pb-2">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-primary animate-pulse" />
-            <h3 className="font-semibold text-sm">Live Betting Lines</h3>
-            {error && (
-              <Badge variant="destructive" className="text-xs">
-                {error}
-              </Badge>
-            )}
-          </div>
-          <Select value={selectedSport} onValueChange={setSelectedSport}>
-            <SelectTrigger className="w-48 h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SPORTS.map(sport => (
-                <SelectItem key={sport.value} value={sport.value}>
-                  {sport.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
       <ScrollArea className="w-full whitespace-nowrap">
         <div className="flex gap-3 p-4 pt-0">
           {events.length === 0 ? (
