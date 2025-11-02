@@ -227,31 +227,31 @@ const BetStoriesBar = () => {
   return (
     <>
       {/* Header */}
-      <div className="mb-2 px-2">
-        <h2 className="text-sm font-bold">Stories</h2>
+      <div className="mb-4 px-2">
+        <h2 className="text-lg font-bold">Stories</h2>
       </div>
 
-      <div className="mb-3">
+      <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-3 px-2 pb-2">
+          <div className="flex gap-4 p-2">
             {/* Add Story Button */}
             <button
               onClick={() => setShowUpload(true)}
-              className="flex flex-col items-center gap-1 flex-shrink-0"
+              className="flex flex-col items-center gap-2 flex-shrink-0"
               data-testid="button-add-story"
             >
               <div className="relative">
-                <Avatar className="w-12 h-12 border-2 border-dashed border-primary/50">
+                <Avatar className="w-16 h-16 border-2 border-dashed border-primary/50">
                   <AvatarImage src={user.user_metadata?.avatar_url} />
                   <AvatarFallback>
                     {user.user_metadata?.display_name?.[0] || user.email?.[0] || 'U'}
                   </AvatarFallback>
                 </Avatar>
-                <div className="absolute bottom-0 right-0 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
-                  <Plus className="w-2.5 h-2.5 text-primary-foreground" />
+                <div className="absolute bottom-0 right-0 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
+                  <Plus className="w-3 h-3 text-primary-foreground" />
                 </div>
               </div>
-              <span className="text-[10px] font-medium">Add Story</span>
+              <span className="text-xs font-medium">Add Story</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
@@ -259,20 +259,20 @@ const BetStoriesBar = () => {
               <button
                 key={userStory.userId}
                 onClick={() => handleUserStoriesClick(userStory, index)}
-                className="flex flex-col items-center gap-1 flex-shrink-0"
+                className="flex flex-col items-center gap-2 flex-shrink-0"
               >
                 <div className="relative">
-                  <Avatar className="w-12 h-12 ring-2 ring-primary ring-offset-1 ring-offset-background">
+                  <Avatar className="w-16 h-16 ring-2 ring-primary ring-offset-2 ring-offset-background">
                     <AvatarImage src={userStory.avatarUrl} />
                     <AvatarFallback>{userStory.userName[0]}</AvatarFallback>
                   </Avatar>
                   {userStory.stories.length > 1 && (
-                    <div className="absolute -bottom-0.5 -right-0.5 bg-primary text-primary-foreground text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                    <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                       {userStory.stories.length}
                     </div>
                   )}
                 </div>
-                <span className="text-[10px] font-medium max-w-[60px] truncate">
+                <span className="text-xs font-medium max-w-[70px] truncate">
                   {userStory.userName}
                 </span>
               </button>
