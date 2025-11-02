@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, Upload, Receipt, Share2 } from 'lucide-react';
+import { Plus, Upload, Receipt, Share2, Edit } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { Button } from '@/components/ui/button';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
 import BetConfirmation from './BetConfirmation';
+import BetForm from './BetForm';
 import { ShareableBetCard } from './ShareableBetCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -47,6 +49,7 @@ const BetStoriesBar = () => {
   const [showUpload, setShowUpload] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [showSharePick, setShowSharePick] = useState(false);
+  const [showManualEntry, setShowManualEntry] = useState(false);
   const [userBets, setUserBets] = useState<any[]>([]);
   const [selectedBetToShare, setSelectedBetToShare] = useState<any>(null);
   const [extractedBet, setExtractedBet] = useState<any>(null);
@@ -250,8 +253,18 @@ const BetStoriesBar = () => {
   return (
     <>
       {/* Header */}
-      <div className="mb-4 px-2">
+      <div className="mb-4 px-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">Stories</h2>
+        <Button
+          onClick={() => setShowManualEntry(true)}
+          variant="outline"
+          size="sm"
+          className="flex items-center gap-2"
+          data-testid="button-manual-entry"
+        >
+          <Edit className="w-4 h-4" />
+          <span>Manual Entry</span>
+        </Button>
       </div>
       <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
