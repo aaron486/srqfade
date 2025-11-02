@@ -228,13 +228,22 @@ export const ShareableBetCard = ({
   };
 
   const handleShare = async () => {
-    const text = getBetText();
+    const betUrl = getBetUrl();
+    if (!betUrl) {
+      toast({
+        title: "Unable to Share",
+        description: "Bet must be saved first",
+        variant: "destructive",
+      });
+      return;
+    }
     
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'My FADE Bet',
-          text: text,
+          title: `${username}'s Bet on FADE`,
+          text: `🎯 ${bet.sport} • ${bet.selection}\n${marketLabels[bet.market] || bet.market}: ${formatOdds(bet.odds)}`,
+          url: betUrl,
         });
         toast({
           title: "Shared!",
