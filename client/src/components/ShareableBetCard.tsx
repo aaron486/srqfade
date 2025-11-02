@@ -639,13 +639,15 @@ export const ShareableBetCard = ({
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
                             {mostSuccessfulSport ? `${mostSuccessfulSport} Expert` : favoriteTeam || `${bet.sport} Expert`}
                           </p>
-                          <p className="text-xs text-white/70 mt-0.5">
+                          <div className="mt-2">
                             {overallRank && totalUsers ? (
-                              <span className="font-bold">Top {Math.ceil((overallRank / totalUsers) * 100)}% of all FADE users</span>
+                              <span className="inline-block px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-xs font-bold text-white border border-white/20">
+                                Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors
+                              </span>
                             ) : (
-                              <>{scoreColors.description}</>
+                              <p className="text-xs text-white/70">{scoreColors.description}</p>
                             )}
-                          </p>
+                          </div>
                           <p className="text-xs text-white/50 mt-1">
                             {mostSuccessfulSport ? `Best at ${mostSuccessfulSport}` : tier.description}
                           </p>
