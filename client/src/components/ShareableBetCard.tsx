@@ -956,31 +956,31 @@ export const ShareableBetCard = ({
                 
                 <div className="flex items-center justify-between gap-4">
                   {/* Left: ROI Circular Progress */}
-                  <div className="relative">
-                    <svg className="w-24 h-24 transform -rotate-90">
+                  <div className="relative flex-shrink-0">
+                    <svg className="w-28 h-28 transform -rotate-90">
                       <circle
-                        cx="48"
-                        cy="48"
-                        r="40"
+                        cx="56"
+                        cy="56"
+                        r="46"
                         stroke="currentColor"
-                        strokeWidth="8"
+                        strokeWidth="7"
                         fill="none"
                         className="text-muted/20"
                       />
                       <circle
-                        cx="48"
-                        cy="48"
-                        r="40"
+                        cx="56"
+                        cy="56"
+                        r="46"
                         stroke="currentColor"
-                        strokeWidth="8"
+                        strokeWidth="7"
                         fill="none"
-                        strokeDasharray={`${Math.min(100, Math.abs((totalROI || 12.5) * 2)) * 2.51} 251.2`}
+                        strokeDasharray={`${Math.min(100, Math.abs((totalROI || 12.5) * 2)) * 2.89} 289`}
                         className={(totalROI || 12.5) >= 0 ? 'text-green-500' : 'text-red-500'}
                         strokeLinecap="round"
                       />
                     </svg>
                     <div className="absolute inset-0 flex flex-col items-center justify-center">
-                      <p className={`text-2xl font-black ${(totalROI || 12.5) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      <p className={`text-xl font-black ${(totalROI || 12.5) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
                         {(totalROI || 12.5) >= 0 ? '+' : ''}{(totalROI || 12.5).toFixed(1)}%
                       </p>
                       <p className="text-[8px] text-muted-foreground font-semibold uppercase tracking-wide">
