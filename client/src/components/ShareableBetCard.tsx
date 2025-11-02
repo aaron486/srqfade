@@ -44,6 +44,7 @@ interface ShareableBetCardProps {
   last10Record?: { wins: number; losses: number };
   winPercentageData?: WinPercentageData[];
   favoriteTeam?: string;
+  mostSuccessfulSport?: string;
   overallRank?: number;
   totalUsers?: number;
   onTail?: () => void;
@@ -62,6 +63,7 @@ export const ShareableBetCard = ({
   last10Record,
   winPercentageData,
   favoriteTeam,
+  mostSuccessfulSport,
   overallRank,
   totalUsers,
   onTail, 
@@ -635,7 +637,7 @@ export const ShareableBetCard = ({
                         {/* User Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
-                            {favoriteTeam || `${bet.sport} EXPERT`}
+                            {mostSuccessfulSport ? `${mostSuccessfulSport} EXPERT` : favoriteTeam || `${bet.sport} EXPERT`}
                           </p>
                           <p className="text-xs text-white/70 mt-0.5">
                             {overallRank && totalUsers ? (
@@ -645,7 +647,7 @@ export const ShareableBetCard = ({
                             )}
                           </p>
                           <p className="text-xs text-white/50 mt-1">
-                            {tier.description}
+                            {mostSuccessfulSport ? `Best at ${mostSuccessfulSport}` : tier.description}
                           </p>
                         </div>
                       </div>
