@@ -47,6 +47,7 @@ interface ShareableBetCardProps {
   mostSuccessfulSport?: string;
   overallRank?: number;
   totalUsers?: number;
+  averageBetSize?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -66,6 +67,7 @@ export const ShareableBetCard = ({
   mostSuccessfulSport,
   overallRank,
   totalUsers,
+  averageBetSize,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -919,9 +921,15 @@ export const ShareableBetCard = ({
                             {getFadeRanking(fadeScore || 5.0).tier}
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Last 10: {actualLast10.wins}W-{actualLast10.losses}L
-                        </p>
+                        <div className="flex items-center gap-3 mt-0.5">
+                          <p className="text-xs text-muted-foreground">
+                            Last 10: {actualLast10.wins}W-{actualLast10.losses}L
+                          </p>
+                          <span className="text-xs text-muted-foreground">•</span>
+                          <p className="text-xs text-muted-foreground">
+                            Avg: ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
+                          </p>
+                        </div>
                       </div>
                       <div className="relative w-16 h-16">
                         <svg className="w-16 h-16 transform -rotate-90">

@@ -361,6 +361,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Calculate user's rank and total users based on fade_score
       let userRank = null;
       let totalUsers = null;
+      let averageBetSize = null;
+      
       if (profile?.fade_score !== undefined) {
         const { count } = await supabase
           .from('profiles')
@@ -377,12 +379,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalUsers = totalCount ?? null;
       }
 
+      // Calculate average bet size from user's bets
+      if (profile) {
+        const { data: userBets } = await supabase
+          .from('bets')
+          .select('stake_units')
+          .eq('user_id', bet.user_id);
+        
+        if (userBets && userBets.length > 0) {
+          const totalStake = userBets.reduce((sum, b) => sum + (b.stake_units || 0), 0);
+          averageBetSize = totalStake / userBets.length;
+        }
+      }
+
       res.json({
         bet,
         user: profile ? {
           ...profile,
           user_rank: userRank,
-          total_users: totalUsers
+          total_users: totalUsers,
+          average_bet_size: averageBetSize
         } : {
           user_id: bet.user_id,
           username: null,
@@ -394,7 +410,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           fade_score: 5.0,
           most_successful_sport: null,
           user_rank: null,
-          total_users: null
+          total_users: null,
+          average_bet_size: null
         }
       });
 
