@@ -3,13 +3,13 @@ import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, TrendingUp, Trendin
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import BetConfirmation from './BetConfirmation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
 
 interface BetStory {
   id: string;
+  betId: string;
   userId: string;
   userName: string;
   avatarUrl?: string;
@@ -48,8 +48,6 @@ const BetStoryViewer = ({
   const { user } = useAuth();
   const { toast } = useToast();
   const [progress, setProgress] = useState(0);
-  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-  const [actionType, setActionType] = useState<'tail' | 'fade' | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const STORY_DURATION = 5000; // 5 seconds
 
@@ -112,7 +110,7 @@ const BetStoryViewer = ({
     return `${hours}h ago`;
   };
 
-  const handleTail = () => {
+  const handleTail = async () => {
     if (!user) {
       toast({
         title: 'Sign in required',
@@ -122,11 +120,48 @@ const BetStoryViewer = ({
       return;
     }
     setIsPaused(true);
-    setActionType('tail');
-    setShowConfirmDialog(true);
+    
+    try {
+      // Create tail bet directly
+      const { data: newBet, error } = await supabase
+        .from('bets')
+        .insert([
+          {
+            user_id: user.id,
+            sport: story.betDetails.sport,
+            event_name: story.betDetails.eventName,
+            market: 'ML',
+            selection: story.betDetails.selection,
+            odds: story.betDetails.odds,
+            stake_units: story.betDetails.stake,
+            notes: `Tailing ${story.userName}'s pick`,
+            bet_type: 'tail',
+            parent_bet_id: story.betId,
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: 'Tailed!',
+        description: `Successfully tailed ${story.userName}'s pick`,
+      });
+      
+      onClose();
+    } catch (error) {
+      console.error('Error creating tail bet:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to tail this bet. Please try again.',
+        variant: 'destructive',
+      });
+      setIsPaused(false);
+    }
   };
 
-  const handleFade = () => {
+  const handleFade = async () => {
     if (!user) {
       toast({
         title: 'Sign in required',
@@ -136,35 +171,49 @@ const BetStoryViewer = ({
       return;
     }
     setIsPaused(true);
-    setActionType('fade');
-    setShowConfirmDialog(true);
-  };
-
-  const getBetDetailsForAction = () => {
-    if (actionType === 'tail') {
-      return {
-        sport: story.betDetails.sport,
-        event_name: story.betDetails.eventName,
-        market: 'ML',
-        selection: story.betDetails.selection,
-        odds: story.betDetails.odds.toString(),
-        stake_units: story.betDetails.stake.toString(),
-        notes: `Tailing ${story.userName}'s pick`,
-      };
-    } else {
+    
+    try {
+      // Calculate inverted odds for fade
       const invertedOdds = story.betDetails.odds > 0 
         ? -story.betDetails.odds 
         : Math.abs(story.betDetails.odds);
       
-      return {
-        sport: story.betDetails.sport,
-        event_name: story.betDetails.eventName,
-        market: 'ML',
-        selection: `Against: ${story.betDetails.selection}`,
-        odds: invertedOdds.toString(),
-        stake_units: story.betDetails.stake.toString(),
-        notes: `Fading ${story.userName}'s pick`,
-      };
+      // Create fade bet directly
+      const { data: newBet, error } = await supabase
+        .from('bets')
+        .insert([
+          {
+            user_id: user.id,
+            sport: story.betDetails.sport,
+            event_name: story.betDetails.eventName,
+            market: 'ML',
+            selection: `Against: ${story.betDetails.selection}`,
+            odds: invertedOdds,
+            stake_units: story.betDetails.stake,
+            notes: `Fading ${story.userName}'s pick`,
+            bet_type: 'fade',
+            parent_bet_id: story.betId,
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: 'Faded!',
+        description: `Successfully faded ${story.userName}'s pick`,
+      });
+      
+      onClose();
+    } catch (error) {
+      console.error('Error creating fade bet:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fade this bet. Please try again.',
+        variant: 'destructive',
+      });
+      setIsPaused(false);
     }
   };
 
@@ -325,34 +374,6 @@ const BetStoryViewer = ({
         )}
       </div>
 
-      {/* Confirmation Dialog */}
-      <Dialog open={showConfirmDialog} onOpenChange={(open) => {
-        setShowConfirmDialog(open);
-        if (!open) {
-          setActionType(null);
-          setIsPaused(false);
-        }
-      }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <BetConfirmation
-            betDetails={getBetDetailsForAction()}
-            onCancel={() => {
-              setShowConfirmDialog(false);
-              setActionType(null);
-              setIsPaused(false);
-            }}
-            onSuccess={() => {
-              setShowConfirmDialog(false);
-              setActionType(null);
-              toast({
-                title: actionType === 'tail' ? 'Tailed!' : 'Faded!',
-                description: `Successfully ${actionType === 'tail' ? 'tailed' : 'faded'} ${story.userName}'s pick`,
-              });
-              onClose();
-            }}
-          />
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

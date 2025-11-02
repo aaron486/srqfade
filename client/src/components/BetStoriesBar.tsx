@@ -15,6 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 
 interface BetStory {
   id: string;
+  betId: string;
   userId: string;
   userName: string;
   avatarUrl?: string;
@@ -97,6 +98,7 @@ const BetStoriesBar = () => {
           const profile = profileMap.get(story.user_id);
           return {
             id: story.id,
+            betId: story.bet_id,
             userId: story.user_id,
             userName: profile?.display_name || profile?.username || 'User',
             avatarUrl: profile?.avatar_url,

@@ -119,18 +119,109 @@ export const FriendsPicks = () => {
     }
   };
 
-  const handleTailBet = (bet: FriendBet) => {
-    toast({
-      title: 'Tailing Bet',
-      description: `You're tailing ${bet.user.username}'s bet!`
-    });
+  const handleTailBet = async (bet: FriendBet) => {
+    if (!user) {
+      toast({
+        title: 'Sign in required',
+        description: 'You need to be signed in to tail bets',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      // Create tail bet directly
+      const { data: newBet, error } = await supabase
+        .from('bets')
+        .insert([
+          {
+            user_id: user.id,
+            sport: bet.sport,
+            event_name: bet.event_name,
+            market: bet.market,
+            selection: bet.selection,
+            odds: bet.odds,
+            stake_units: bet.stake_units,
+            notes: `Tailing ${bet.user.username}'s pick`,
+            bet_type: 'tail',
+            parent_bet_id: bet.id,
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: 'Tailed!',
+        description: `Successfully tailed ${bet.user.username}'s pick`,
+      });
+
+      // Refresh the feed to show updated data
+      await fetchFriendsBets();
+    } catch (error) {
+      console.error('Error creating tail bet:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to tail this bet. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
-  const handleFadeBet = (bet: FriendBet) => {
-    toast({
-      title: 'Fading Bet',
-      description: `You're fading ${bet.user.username}'s bet!`
-    });
+  const handleFadeBet = async (bet: FriendBet) => {
+    if (!user) {
+      toast({
+        title: 'Sign in required',
+        description: 'You need to be signed in to fade bets',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    try {
+      // Calculate inverted odds for fade
+      const invertedOdds = bet.odds > 0 
+        ? -bet.odds 
+        : Math.abs(bet.odds);
+
+      // Create fade bet directly
+      const { data: newBet, error } = await supabase
+        .from('bets')
+        .insert([
+          {
+            user_id: user.id,
+            sport: bet.sport,
+            event_name: bet.event_name,
+            market: bet.market,
+            selection: `Against: ${bet.selection}`,
+            odds: invertedOdds,
+            stake_units: bet.stake_units,
+            notes: `Fading ${bet.user.username}'s pick`,
+            bet_type: 'fade',
+            parent_bet_id: bet.id,
+          },
+        ])
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: 'Faded!',
+        description: `Successfully faded ${bet.user.username}'s pick`,
+      });
+
+      // Refresh the feed to show updated data
+      await fetchFriendsBets();
+    } catch (error) {
+      console.error('Error creating fade bet:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fade this bet. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   if (loading) {
