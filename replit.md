@@ -94,10 +94,28 @@ The FADE Score is a 1.0-10.0 ranking system that measures betting performance th
 - **Database Migration**: `FADE_SCORE_V2_MIGRATION.sql` adds required tracking fields for all metrics
 - **Real-time Updates**: Score recalculates on bet resolution via Supabase triggers
 
+### Two Types of Betting Actions
+
+**A. Real Bets (Verified Wagers)**
+- Screenshot or manual uploads only — confirmed wagers that users have actually placed
+- Treated as the most credible signals of betting ability
+- Each win or loss has a **heavier impact** on the FADE Score
+- Form the foundation of a user's verified track record
+- Represent real betting performance, not hypothetical picks
+- **Database Field**: `bet_type: 'real'`
+
+**B. Tail/Fade Actions (Social Predictions)**
+- Represent a user's social engagement and predictive instinct
+- When users tail (agree) or fade (oppose) a friend's pick, they're making a call without necessarily placing money
+- Tracked within FADE as part of a user's prediction history
+- Over time, consistent accuracy in these decisions builds a user's credibility and standing
+- **Lighter weight** in FADE Score calculation compared to real bets
+- **Database Field**: `bet_type: 'tail' | 'fade'`
+
 ### Required Database Fields
 To support full FADE Score calculation, the following fields are tracked:
 - **Profiles**: `total_units_wagered`, `total_units_won`, `pushes`, `last_score_update`
-- **Bets**: `placed_odds`, `closing_odds`, `clv_value`, `expected_value`, `bet_timing`, `line_movement`
+- **Bets**: `bet_type` (real/tail/fade), `placed_odds`, `closing_odds`, `clv_value`, `expected_value`, `bet_timing`, `line_movement`, `parent_bet_id` (for tail/fade tracking)
 - **Bet Interactions**: New table tracking tails, fades, shares, and their outcomes for social influence pillar
 
 ## External Dependencies
