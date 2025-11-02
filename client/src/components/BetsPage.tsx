@@ -307,6 +307,10 @@ export const BetsPage = () => {
     stake_units: string;
     notes?: string;
   } | null>(null);
+  const [betAction, setBetAction] = useState<{
+    type: 'real' | 'tail' | 'fade';
+    parentBetId?: string;
+  }>({ type: 'real' });
 
   useEffect(() => {
     loadGames();
@@ -485,13 +489,14 @@ export const BetsPage = () => {
   const handleBetExtracted = (betDetails: any) => {
     console.log('[BetsPage] Received bet details from OCR:', betDetails);
     setSelectedBet(betDetails);
+    setBetAction({ type: 'real' }); // OCR bets are always real bets
     setShowImageUpload(false); // Close upload dialog so bet confirmation can show
   };
 
   const handleTailBet = () => {
     if (!sharingBet) return;
     
-    // TAIL = Copy the same bet
+    // TAIL = Copy the same bet (social prediction)
     setSelectedBet({
       sport: sharingBet.sport,
       event_name: sharingBet.event_name,
@@ -500,6 +505,12 @@ export const BetsPage = () => {
       odds: sharingBet.odds.toString(),
       stake_units: sharingBet.stake_units.toString(),
       notes: `Tailing this pick`
+    });
+    
+    // Track as tail action with parent bet ID
+    setBetAction({
+      type: 'tail',
+      parentBetId: sharingBet.id
     });
     
     setSharingBet(null);
@@ -512,7 +523,7 @@ export const BetsPage = () => {
   const handleFadeBet = () => {
     if (!sharingBet) return;
     
-    // FADE = Take the opposite side (conceptually - user will modify)
+    // FADE = Take the opposite side (social prediction)
     setSelectedBet({
       sport: sharingBet.sport,
       event_name: sharingBet.event_name,
@@ -521,6 +532,12 @@ export const BetsPage = () => {
       odds: sharingBet.odds.toString(),
       stake_units: sharingBet.stake_units.toString(),
       notes: `Fading this pick`
+    });
+    
+    // Track as fade action with parent bet ID
+    setBetAction({
+      type: 'fade',
+      parentBetId: sharingBet.id
     });
     
     setSharingBet(null);
@@ -607,6 +624,12 @@ export const BetsPage = () => {
       selection,
       odds,
       stake_units: pick.stake_units.toString(),
+    });
+    
+    // Track as tail/fade action with parent bet ID
+    setBetAction({
+      type: action,
+      parentBetId: pick.id
     });
   };
 
@@ -1273,8 +1296,16 @@ export const BetsPage = () => {
       {selectedBet && (
         <BetConfirmation
           betDetails={selectedBet}
-          onCancel={() => setSelectedBet(null)}
-          onSuccess={handleBetSuccess}
+          betType={betAction.type}
+          parentBetId={betAction.parentBetId}
+          onCancel={() => {
+            setSelectedBet(null);
+            setBetAction({ type: 'real' }); // Reset to real bet
+          }}
+          onSuccess={() => {
+            handleBetSuccess();
+            setBetAction({ type: 'real' }); // Reset to real bet
+          }}
         />
       )}
 

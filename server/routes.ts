@@ -384,14 +384,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Calculate betting statistics from user's bets
+      // ONLY include Real Bets (bet_type='real') for $ profit/loss calculations
       if (profile) {
         const { data: userBets } = await supabase
           .from('bets')
           .select('stake_units, odds, status')
-          .eq('user_id', bet.user_id);
+          .eq('user_id', bet.user_id)
+          .eq('bet_type', 'real'); // Filter to only real bets for $ calculations
         
         if (userBets && userBets.length > 0) {
-          // Calculate total wagered
+          // Calculate total wagered (real bets only)
           totalWagered = userBets.reduce((sum, b) => sum + (b.stake_units || 0), 0);
           
           // Calculate average bet size
@@ -412,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             totalWon = totalWagered;
           }
 
-          // Calculate ROI
+          // Calculate ROI (real bets only)
           if (totalWagered > 0) {
             totalROI = ((totalWon - totalWagered) / totalWagered) * 100;
           }

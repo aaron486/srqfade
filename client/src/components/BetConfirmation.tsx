@@ -24,6 +24,8 @@ interface BetConfirmationProps {
     notes?: string;
     image_url?: string;
   };
+  betType?: 'real' | 'tail' | 'fade';
+  parentBetId?: string;
   onCancel: () => void;
   onSuccess: () => void;
 }
@@ -41,7 +43,7 @@ const MARKET_OPTIONS = [
   { value: 'Parlay', label: 'Parlay' },
 ];
 
-const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationProps) => {
+const BetConfirmation = ({ betDetails, betType = 'real', parentBetId, onCancel, onSuccess }: BetConfirmationProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -83,11 +85,12 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
         .from('profiles')
         .select('*', { count: 'exact', head: true });
 
-      // Calculate average bet size and average win amount
+      // Calculate average bet size and average win amount (ONLY from real bets)
       const { data: userBets } = await supabase
         .from('bets')
         .select('stake_units, odds, status')
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .eq('bet_type', 'real'); // Only real bets count toward $ calculations
 
       let averageBetSize = null;
       let averageWinAmount = null;
@@ -96,7 +99,7 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
         const totalStake = userBets.reduce((sum, bet) => sum + (bet.stake_units || 0), 0);
         averageBetSize = totalStake / userBets.length;
 
-        // Calculate average win amount from winning bets
+        // Calculate average win amount from winning bets (real bets only)
         const wonBets = userBets.filter(b => b.status === 'win');
         if (wonBets.length > 0) {
           const totalWinnings = wonBets.reduce((sum, b) => {
@@ -173,6 +176,8 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
             stake_units: stakeUnits,
             notes: formData.notes || null,
             image_url: formData.image_url || null,
+            bet_type: betType,
+            parent_bet_id: parentBetId || null,
           },
         ])
         .select()

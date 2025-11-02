@@ -229,11 +229,14 @@ const BetStoriesBar = () => {
     await loadStories();
   };
 
-  // Calculate total profit/loss
+  // Calculate total profit/loss (ONLY from real bets)
   const calculateTotalProfitLoss = () => {
     if (!userBets || !Array.isArray(userBets)) return 0;
     
-    return userBets.reduce((total: number, bet: any) => {
+    // Filter to only real bets for $ calculations
+    const realBets = userBets.filter((bet: any) => bet.bet_type === 'real');
+    
+    return realBets.reduce((total: number, bet: any) => {
       if (bet.status === 'win') {
         const odds = bet.odds;
         const stake = bet.stake_units;

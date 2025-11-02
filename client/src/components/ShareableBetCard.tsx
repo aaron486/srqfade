@@ -33,6 +33,7 @@ interface ShareableBetCardProps {
     notes?: string;
     card_image_url?: string | null;
     status?: 'pending' | 'win' | 'loss' | 'push';
+    bet_type?: 'real' | 'tail' | 'fade';
   };
   username?: string;
   avatarUrl?: string;
@@ -103,13 +104,15 @@ export const ShareableBetCard = ({
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generationStatus, setGenerationStatus] = useState<string>('');
 
-  // Auto-generate card image for new bets without an image
+  // Auto-generate card image for new real bets without an image
+  // ONLY Real Bets can have shareable card images generated
+  const isRealBet = !bet.bet_type || bet.bet_type === 'real';
   useAutoGenerateCardImage({
     betId: bet.id,
     userId: user?.id,
     cardElement: cardRef.current,
     hasExistingImage: !!bet.card_image_url,
-    enabled: !!bet.id && !!user?.id,
+    enabled: !!bet.id && !!user?.id && isRealBet, // Only for real bets
   });
 
   const formatOdds = (odds: number) => {
@@ -1356,48 +1359,49 @@ export const ShareableBetCard = ({
             </Card>
           </div>
 
-          {/* Page 3: Share Options */}
-          <div className="w-full flex-shrink-0 px-4">
-            <Card className="p-6 space-y-6">
-              <div className="text-center space-y-2">
-                <Share2 className="w-12 h-12 mx-auto text-primary" />
-                <h3 className="text-xl font-bold">Share Your Pick</h3>
-                <p className="text-sm text-muted-foreground">
-                  Let your friends know about this bet
-                </p>
-              </div>
+          {/* Page 3: Share Options - ONLY for Real Bets */}
+          {isRealBet && (
+            <div className="w-full flex-shrink-0 px-4">
+              <Card className="p-6 space-y-6">
+                <div className="text-center space-y-2">
+                  <Share2 className="w-12 h-12 mx-auto text-primary" />
+                  <h3 className="text-xl font-bold">Share Your Pick</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Let your friends know about this bet
+                  </p>
+                </div>
 
-              <div className="space-y-3">
-                <Button 
-                  onClick={handleShare}
-                  size="lg"
-                  className="w-full gap-2 bg-gradient-to-r from-primary to-primary/80"
-                  data-testid="button-share"
-                >
-                  <Share2 className="h-5 w-5" />
-                  Share Now
-                </Button>
+                <div className="space-y-3">
+                  <Button 
+                    onClick={handleShare}
+                    size="lg"
+                    className="w-full gap-2 bg-gradient-to-r from-primary to-primary/80"
+                    data-testid="button-share"
+                  >
+                    <Share2 className="h-5 w-5" />
+                    Share Now
+                  </Button>
 
-                <Button 
-                  onClick={handleGenerateCardImage}
-                  disabled={isGeneratingImage || !bet.id}
-                  variant="outline"
-                  size="lg"
-                  className="w-full gap-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
-                  data-testid="button-generate-card"
-                >
-                  {isGeneratingImage ? (
-                    <>
-                      <Loader2 className="h-5 w-5 animate-spin" />
-                      {generationStatus || 'Generating...'}
-                    </>
-                  ) : (
-                    <>
-                      <ImageIcon className="h-5 w-5" />
-                      Generate Preview Image
-                    </>
-                  )}
-                </Button>
+                  <Button 
+                    onClick={handleGenerateCardImage}
+                    disabled={isGeneratingImage || !bet.id}
+                    variant="outline"
+                    size="lg"
+                    className="w-full gap-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+                    data-testid="button-generate-card"
+                  >
+                    {isGeneratingImage ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        {generationStatus || 'Generating...'}
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon className="h-5 w-5" />
+                        Generate Preview Image
+                      </>
+                    )}
+                  </Button>
                 
                 <Button 
                   onClick={handleCopy}
@@ -1476,6 +1480,7 @@ export const ShareableBetCard = ({
               )}
             </Card>
           </div>
+          )}
         </div>
       </div>
 

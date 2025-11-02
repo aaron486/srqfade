@@ -63,12 +63,22 @@ CREATE TABLE IF NOT EXISTS bets (
   team_id UUID,
   units REAL,
   wager_amount REAL,
+  bet_type TEXT DEFAULT 'real' NOT NULL,
+  parent_bet_id UUID REFERENCES bets(id) ON DELETE SET NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+-- Add indexes for bet_type and parent_bet_id
+CREATE INDEX IF NOT EXISTS idx_bets_bet_type ON bets(bet_type);
+CREATE INDEX IF NOT EXISTS idx_bets_parent_bet_id ON bets(parent_bet_id);
+
+-- Add comments for clarity
+COMMENT ON COLUMN bets.bet_type IS 'Type of betting action: real (actual wager), tail (agree with pick), fade (oppose pick)';
+COMMENT ON COLUMN bets.parent_bet_id IS 'For tail/fade actions, references the original bet being tailed or faded';
 ```
 
-**Run this, then verify:** Go to Table Editor and confirm `bets` table exists.
+**Run this, then verify:** Go to Table Editor and confirm `bets` table exists with `bet_type` and `parent_bet_id` columns.
 
 ---
 
@@ -241,7 +251,9 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 ---
 
-## Step 11: Add Bet Type and Parent Bet Tracking (NEW)
+## Step 11: Add Bet Type and Parent Bet Tracking (For Existing Databases)
+
+**NOTE:** If you created your database using Step 2 above, these fields are already present. This step is only needed for existing databases that were created before the two-tier betting system was added.
 
 This migration adds support for differentiating **Real Bets** from **Tail/Fade Actions**.
 
