@@ -1132,11 +1132,11 @@ export const BetsPage = () => {
                         {/* Moneyline */}
                         {h2hMarket && awayML && homeML && (
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-muted-foreground mb-1">
+                            <div className="text-sm font-semibold text-muted-foreground mb-1">
                               Moneyline
                             </div>
                             {/* Narrative Statement */}
-                            <p className="text-sm font-medium leading-relaxed">
+                            <p className="text-base font-medium leading-relaxed">
                               {awayML.price > homeML.price ? (
                                 <>The <span className="font-bold">{game.away_team}</span> <span className="text-muted-foreground">({formatOdds(awayML.price)})</span> will upset the <span className="font-bold">{game.home_team}</span> <span className="text-muted-foreground">({formatOdds(homeML.price)})</span></>
                               ) : (
@@ -1178,7 +1178,7 @@ export const BetsPage = () => {
                         {/* Spreads */}
                         {spreadsMarket && (awaySpread || homeSpread) && (
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-muted-foreground mb-1">
+                            <div className="text-sm font-semibold text-muted-foreground mb-1">
                               Spread
                             </div>
                             {/* Narrative Statement - Show underdog spread */}
@@ -1194,7 +1194,7 @@ export const BetsPage = () => {
                               
                               return (
                                 <>
-                                  <p className="text-sm font-medium leading-relaxed">
+                                  <p className="text-base font-medium leading-relaxed">
                                     The <span className="font-bold">{underdogTeam}</span> <span className="text-muted-foreground">({formatOdds(underdogSpread?.price || 0)})</span> will cover <span className="font-bold">{underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}{underdogSpread?.point}</span>
                                   </p>
                                   {/* TAIL or FADE */}
@@ -1235,12 +1235,12 @@ export const BetsPage = () => {
                         {/* Totals */}
                         {totalsMarket && (over || under) && (
                           <div className="space-y-2">
-                            <div className="text-xs font-medium text-muted-foreground mb-1">
+                            <div className="text-sm font-semibold text-muted-foreground mb-1">
                               Over/Under
                             </div>
                             {/* Narrative Statement */}
                             {over && (
-                              <p className="text-sm font-medium leading-relaxed">
+                              <p className="text-base font-medium leading-relaxed">
                                 The game will have <span className="font-bold">over {over.point} points</span> <span className="text-muted-foreground">({formatOdds(over.price)})</span>
                               </p>
                             )}
