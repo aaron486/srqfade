@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, Upload, Receipt, Share2, Edit } from 'lucide-react';
+import { Plus, Upload, Receipt, Share2, Edit, Filter } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
@@ -40,6 +42,10 @@ interface UserStories {
   hasViewed?: boolean;
 }
 
+const SPORTS_OPTIONS = [
+  'All Sports', 'NFL', 'NBA', 'MLB', 'NHL', 'Soccer', 'Tennis', 'Golf', 'Boxing', 'MMA', 'College Football', 'College Basketball', 'Other'
+];
+
 const BetStoriesBar = () => {
   const { user, userProfile } = useAuth();
   const [stories, setStories] = useState<BetStory[]>([]);
@@ -53,6 +59,8 @@ const BetStoriesBar = () => {
   const [userBets, setUserBets] = useState<any[]>([]);
   const [selectedBetToShare, setSelectedBetToShare] = useState<any>(null);
   const [extractedBet, setExtractedBet] = useState<any>(null);
+  const [sportFilter, setSportFilter] = useState<string>('All Sports');
+  const [liveFilter, setLiveFilter] = useState<boolean>(false);
   const { toast } = useToast();
 
   const loadStories = async () => {
@@ -248,10 +256,73 @@ const BetStoriesBar = () => {
     await loadStories();
   };
 
+  // Filter user stories based on sport and live status
+  const filteredUserStories = userStories.filter(userStory => {
+    // Filter by sport
+    if (sportFilter !== 'All Sports') {
+      const hasMatchingSport = userStory.stories.some(story => 
+        story.betDetails.sport === sportFilter
+      );
+      if (!hasMatchingSport) return false;
+    }
+
+    // Filter by live status (stories from last 4 hours)
+    if (liveFilter) {
+      const fourHoursAgo = new Date(Date.now() - 4 * 60 * 60 * 1000);
+      const hasLiveStories = userStory.stories.some(story => 
+        new Date(story.timestamp) > fourHoursAgo
+      );
+      if (!hasLiveStories) return false;
+    }
+
+    return true;
+  });
+
   if (!user) return null;
 
   return (
     <>
+      {/* Filters */}
+      <div className="mb-3 px-2 flex items-center gap-2">
+        <Select value={sportFilter} onValueChange={setSportFilter}>
+          <SelectTrigger className="w-[140px] h-8" data-testid="select-sport-filter">
+            <SelectValue placeholder="All Sports" />
+          </SelectTrigger>
+          <SelectContent>
+            {SPORTS_OPTIONS.map((sport) => (
+              <SelectItem key={sport} value={sport}>
+                {sport}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        
+        <Button
+          variant={liveFilter ? "default" : "outline"}
+          size="sm"
+          onClick={() => setLiveFilter(!liveFilter)}
+          className="flex items-center gap-2 h-8"
+          data-testid="button-live-filter"
+        >
+          {liveFilter && <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />}
+          <span>Live</span>
+        </Button>
+
+        {(sportFilter !== 'All Sports' || liveFilter) && (
+          <Badge 
+            variant="secondary" 
+            className="ml-auto cursor-pointer"
+            onClick={() => {
+              setSportFilter('All Sports');
+              setLiveFilter(false);
+            }}
+            data-testid="badge-clear-filters"
+          >
+            Clear
+          </Badge>
+        )}
+      </div>
+
       {/* Header */}
       <div className="mb-4 px-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">Stories</h2>
@@ -306,7 +377,7 @@ const BetStoriesBar = () => {
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
-            {userStories.map((userStory, index) => (
+            {filteredUserStories.map((userStory, index) => (
               <button
                 key={userStory.userId}
                 onClick={() => handleUserStoriesClick(userStory, index)}
