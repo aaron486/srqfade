@@ -779,6 +779,49 @@ export const BetsPage = () => {
     return <Circle {...iconProps} />;
   };
 
+  // Get team logo URL from ESPN CDN
+  const getTeamLogo = (teamName: string, sportTitle: string) => {
+    const sport = sportTitle.toLowerCase();
+    
+    // Team name to abbreviation mapping
+    const teamAbbreviations: Record<string, string> = {
+      // NFL
+      'Arizona Cardinals': 'ari', 'Atlanta Falcons': 'atl', 'Baltimore Ravens': 'bal',
+      'Buffalo Bills': 'buf', 'Carolina Panthers': 'car', 'Chicago Bears': 'chi',
+      'Cincinnati Bengals': 'cin', 'Cleveland Browns': 'cle', 'Dallas Cowboys': 'dal',
+      'Denver Broncos': 'den', 'Detroit Lions': 'det', 'Green Bay Packers': 'gb',
+      'Houston Texans': 'hou', 'Indianapolis Colts': 'ind', 'Jacksonville Jaguars': 'jax',
+      'Kansas City Chiefs': 'kc', 'Las Vegas Raiders': 'lv', 'Los Angeles Chargers': 'lac',
+      'Los Angeles Rams': 'lar', 'Miami Dolphins': 'mia', 'Minnesota Vikings': 'min',
+      'New England Patriots': 'ne', 'New Orleans Saints': 'no', 'New York Giants': 'nyg',
+      'New York Jets': 'nyj', 'Philadelphia Eagles': 'phi', 'Pittsburgh Steelers': 'pit',
+      'San Francisco 49ers': 'sf', 'Seattle Seahawks': 'sea', 'Tampa Bay Buccaneers': 'tb',
+      'Tennessee Titans': 'ten', 'Washington Commanders': 'wsh',
+      // NBA
+      'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn',
+      'Charlotte Hornets': 'cha', 'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle',
+      'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den', 'Detroit Pistons': 'det',
+      'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind',
+      'Los Angeles Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem',
+      'Miami Heat': 'mia', 'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min',
+      'New Orleans Pelicans': 'no', 'New York Knicks': 'ny', 'Oklahoma City Thunder': 'okc',
+      'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx',
+      'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa',
+      'Toronto Raptors': 'tor', 'Utah Jazz': 'utah', 'Washington Wizards': 'wsh',
+    };
+
+    const abbreviation = teamAbbreviations[teamName] || teamName.toLowerCase().replace(/\s+/g, '');
+    
+    // Determine sport league
+    let league = 'nfl';
+    if (sport.includes('basketball') || sport.includes('nba')) league = 'nba';
+    else if (sport.includes('baseball') || sport.includes('mlb')) league = 'mlb';
+    else if (sport.includes('hockey') || sport.includes('nhl')) league = 'nhl';
+    else if (sport.includes('soccer') || sport.includes('mls')) league = 'soccer';
+    
+    return `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
+  };
+
   // Calculate Last 10 record from resolved real bets only
   const calculateLast10Record = () => {
     const resolvedBets = userBets
@@ -1311,8 +1354,16 @@ export const BetsPage = () => {
                                 {/* Selection Card */}
                                 <div className="bg-black/40 rounded-xl p-4 mb-4 border border-border/20">
                                   <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-2xl">
-                                      {getSportIcon(game.sport_title)}
+                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden">
+                                      <img 
+                                        src={getTeamLogo(favoriteTeam, game.sport_title)} 
+                                        alt={favoriteTeam}
+                                        className="w-10 h-10 object-contain"
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                          e.currentTarget.parentElement!.innerHTML = `<div class="w-6 h-6">${getSportIcon(game.sport_title)}</div>`;
+                                        }}
+                                      />
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg">{favoriteTeam}</h4>
@@ -1438,8 +1489,16 @@ export const BetsPage = () => {
                                 {/* Selection Card */}
                                 <div className="bg-black/40 rounded-xl p-4 mb-4 border border-border/20">
                                   <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-2xl">
-                                      {getSportIcon(game.sport_title)}
+                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden">
+                                      <img 
+                                        src={getTeamLogo(underdogTeam, game.sport_title)} 
+                                        alt={underdogTeam}
+                                        className="w-10 h-10 object-contain"
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                          e.currentTarget.parentElement!.innerHTML = `<div class="w-6 h-6">${getSportIcon(game.sport_title)}</div>`;
+                                        }}
+                                      />
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg">{underdogTeam}</h4>
