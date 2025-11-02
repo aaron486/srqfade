@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame, DollarSign } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -900,6 +900,31 @@ export const ShareableBetCard = ({
               {/* Divider */}
               <div className="border-t border-border/40" />
 
+              {/* Average Bet Size Stat Box */}
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 border border-accent/30 p-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-0.5">
+                      <DollarSign className="w-4 h-4 text-accent" />
+                      <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">Avg Bet Size</p>
+                    </div>
+                    <p className="text-3xl font-black text-accent">
+                      ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Per wager
+                    </p>
+                  </div>
+                  <div className="relative w-16 h-16 flex items-center justify-center">
+                    <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl" />
+                    <DollarSign className="w-10 h-10 text-accent relative z-10" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="border-t border-border/40" />
+
               {/* FADE Score Gauge */}
               <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
                 <CollapsibleTrigger asChild>
@@ -921,15 +946,9 @@ export const ShareableBetCard = ({
                             {getFadeRanking(fadeScore || 5.0).tier}
                           </Badge>
                         </div>
-                        <div className="flex items-center gap-3 mt-0.5">
-                          <p className="text-xs text-muted-foreground">
-                            Last 10: {actualLast10.wins}W-{actualLast10.losses}L
-                          </p>
-                          <span className="text-xs text-muted-foreground">•</span>
-                          <p className="text-xs text-muted-foreground">
-                            Avg: ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
-                          </p>
-                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          Last 10: {actualLast10.wins}W-{actualLast10.losses}L
+                        </p>
                       </div>
                       <div className="relative w-16 h-16">
                         <svg className="w-16 h-16 transform -rotate-90">
