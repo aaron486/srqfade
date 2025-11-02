@@ -98,7 +98,7 @@ const Profile = () => {
     x_url: '',
     discord_url: ''
   });
-  const [fadeScore, setFadeScore] = useState<number>(50);
+  const [fadeScore, setFadeScore] = useState<number>(5.0);
 
   const US_STATES = [
     'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -175,7 +175,7 @@ const Profile = () => {
           x_url: data.x_url || '',
           discord_url: data.discord_url || ''
         });
-        setFadeScore((data as any).fade_score || 50);
+        setFadeScore((data as any).fade_score || 5.0);
       }
     } catch (error: any) {
       toast({

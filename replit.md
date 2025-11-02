@@ -44,7 +44,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
 - **Sharing**: `ShareableBetCard` with enhanced features:
   - **User Identity**: Avatar and username display with profile picture support (from AuthContext)
-  - **User Stats Badge**: FADE Score ranking (0-100) showing tier and score (e.g., "Sharp • 72")
+  - **User Stats Badge**: FADE Score ranking (1.0-10.0) showing tier and score (e.g., "Sharp • 8.7")
   - **Dynamic Sport Icons**: Emoji automatically matches bet sport (🏈 NFL, 🏀 NBA, ⚾ MLB, 🏒 NHL, ⚽ Soccer, etc.)
   - **Real Last 10 Record**: Calculated from user's 10 most recent resolved bets with circular progress indicator
   - **Win Percentage Graph**: Area chart showing actual win % over time (grouped by month) instead of mock EV data
@@ -71,17 +71,34 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Mobile-First Development**: Optimized for mobile UX, touch interactions, and PWA installation on iOS.
 - **OCR Implementation**: Uses OpenAI Vision API (GPT-4o) via Replit AI Integrations to extract bet details from screenshots. Falls back to manual entry if OCR fails.
 
-## FADE Score System
-The FADE Score is a 0-100 ranking system that measures betting performance:
-- **Components**: ROI (35%), CLV (25%), Sizing Discipline (15%), Consistency (10%), Win Probability Calibration (10%), Parlay Penalty (5%)
-- **Tiers**:
-  - 80-100: "Heater" - Beating the books consistently
-  - 65-79: "Sharp" - Sharp bettor
-  - 50-64: "Solid" - Solid performance
-  - 35-49: "Volatile" - High variance
-  - 0-34: "Fade Fuel" - Opposite picks outperforming
-- **Display**: Shows on shareable bet cards and user profiles as social proof
-- **Default**: New users start at 50 (typical bettor baseline)
+## FADE Score System v2.0
+The FADE Score is a 1.0-10.0 ranking system that measures betting performance through four comprehensive pillars:
+
+### Four Pillars
+1. **Performance (40%)** - Win rate, ROI, and bet difficulty
+2. **Market Efficiency (25%)** - CLV (Closing Line Value), EV (Expected Value), line timing
+3. **Momentum & Recency (20%)** - Streaks, recent form, recency decay
+4. **Social & Predictive Influence (15%)** - Tail/fade accuracy, engagement score
+
+### Tier System (1.0-10.0 Scale)
+- **Elite (9.6-10.0)**: Top 1% - Exceptional accuracy and influence
+- **Sharp (8.6-9.5)**: Consistently beating the market
+- **Hot (7.0-8.5)**: Positive ROI and strong performance
+- **Active (4.0-6.9)**: Average performance, mixed results
+- **Cold (1.0-3.9)**: Below average, losing streaks
+
+### Implementation Details
+- **Display**: Shows on shareable bet cards and user profiles with tier badge and decimal score (e.g., "Sharp • 8.7")
+- **Default**: New users start at 5.0 (middle of Active tier)
+- **Calculation Engine**: `client/src/lib/fadeScoreEngine.ts` contains full 4-pillar implementation
+- **Database Migration**: `FADE_SCORE_V2_MIGRATION.sql` adds required tracking fields for all metrics
+- **Real-time Updates**: Score recalculates on bet resolution via Supabase triggers
+
+### Required Database Fields
+To support full FADE Score calculation, the following fields are tracked:
+- **Profiles**: `total_units_wagered`, `total_units_won`, `pushes`, `last_score_update`
+- **Bets**: `placed_odds`, `closing_odds`, `clv_value`, `expected_value`, `bet_timing`, `line_movement`
+- **Bet Interactions**: New table tracking tails, fades, shares, and their outcomes for social influence pillar
 
 ## External Dependencies
 - **Backend**: Supabase (PostgreSQL, Real-time, Authentication, Storage).

@@ -181,9 +181,23 @@ function calculateCLVScore(bets: BetData[]): number {
   for (const bet of bets) {
     if (bet.closing_odds && bet.closing_odds !== bet.odds) {
       // Positive CLV = bet at better odds than close
-      const clv = isPositiveOdds(bet.odds)
-        ? ((bet.odds - bet.closing_odds!) / Math.abs(bet.closing_odds!))
-        : ((bet.closing_odds! - bet.odds) / Math.abs(bet.odds));
+      // For positive odds (+150): better = higher number
+      // For negative odds (-110): better = smaller absolute value (closer to 0)
+      let clv: number;
+      
+      if (isPositiveOdds(bet.odds) && isPositiveOdds(bet.closing_odds!)) {
+        // Both positive: higher placed odds = better
+        clv = (bet.odds - bet.closing_odds!) / Math.abs(bet.closing_odds!);
+      } else if (!isPositiveOdds(bet.odds) && !isPositiveOdds(bet.closing_odds!)) {
+        // Both negative: smaller absolute placed odds = better (e.g., -105 better than -110)
+        clv = (Math.abs(bet.closing_odds!) - Math.abs(bet.odds)) / Math.abs(bet.closing_odds!);
+      } else {
+        // Mixed signs: convert to implied probability for comparison
+        const placedProb = oddsToImpliedProbability(bet.odds);
+        const closingProb = oddsToImpliedProbability(bet.closing_odds!);
+        // Lower implied prob at placed = better odds
+        clv = (closingProb - placedProb) / closingProb;
+      }
       
       totalCLV += clv;
       count++;

@@ -12,9 +12,10 @@ ALTER COLUMN fade_score SET DEFAULT 5.0;
 
 -- Update existing scores from 0-100 scale to 1.0-10.0 scale
 -- Formula: newScore = (oldScore / 10) but clamped to 1.0-10.0
+-- This rescales ALL existing scores, not just those > 10
 UPDATE profiles
 SET fade_score = GREATEST(1.0, LEAST(10.0, fade_score / 10.0))
-WHERE fade_score > 10.0;
+WHERE fade_score IS NOT NULL;
 
 -- Add new tracking columns for FADE Score pillars
 ALTER TABLE profiles
