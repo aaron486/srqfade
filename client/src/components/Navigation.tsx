@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@/hooks/useRouter";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,6 +14,10 @@ export const Navigation = () => {
   
   const displayName = userProfile?.display_name || userProfile?.username || user?.email?.split('@')[0] || 'User';
   const avatarUrl = userProfile?.avatar_url;
+  
+  const formatFadeScore = (score: number) => {
+    return score.toFixed(1);
+  };
 
 
   return (
@@ -20,8 +25,17 @@ export const Navigation = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-3">
             <h1 className="text-2xl font-logo fade-text-gradient tracking-wider">FADE</h1>
+            {user && userProfile && (
+              <Badge 
+                variant="outline" 
+                className="bg-gradient-to-r from-red-500/10 to-blue-500/10 border-primary/30 font-bold text-sm"
+                data-testid="badge-nav-fade-score"
+              >
+                {formatFadeScore(userProfile?.fade_score || 5.0)}
+              </Badge>
+            )}
           </div>
 
           {/* Desktop Navigation */}

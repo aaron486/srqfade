@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, TrendingUp, TrendingDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
-import { Badge } from '@/components/ui/badge';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
@@ -10,8 +9,6 @@ import BetConfirmation from './BetConfirmation';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { formatFadeScore } from '@/lib/fadeScore';
-import { useQuery } from '@tanstack/react-query';
 
 interface BetStory {
   id: string;
@@ -50,12 +47,6 @@ const BetStoriesBar = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [extractedBet, setExtractedBet] = useState<any>(null);
   const { toast } = useToast();
-
-  // Fetch user's betting stats for profit/loss calculation
-  const { data: userBets } = useQuery({
-    queryKey: ['/api/bets/user', user?.id],
-    enabled: !!user?.id,
-  });
 
   const loadStories = async () => {
     if (!user) return;
@@ -230,29 +221,6 @@ const BetStoriesBar = () => {
     setExtractedBet(null);
     await loadStories();
   };
-
-  // Calculate total profit/loss (ONLY from real bets)
-  const calculateTotalProfitLoss = () => {
-    if (!userBets || !Array.isArray(userBets)) return 0;
-    
-    // Filter to only real bets for $ calculations
-    const realBets = userBets.filter((bet: any) => bet.bet_type === 'real');
-    
-    return realBets.reduce((total: number, bet: any) => {
-      if (bet.status === 'win') {
-        const odds = bet.odds;
-        const stake = bet.stake_units;
-        const profit = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
-        return total + profit;
-      } else if (bet.status === 'loss') {
-        return total - bet.stake_units;
-      }
-      return total; // Push or pending
-    }, 0);
-  };
-
-  const totalProfitLoss = calculateTotalProfitLoss();
-  const isProfit = totalProfitLoss >= 0;
 
   if (!user) return null;
 
