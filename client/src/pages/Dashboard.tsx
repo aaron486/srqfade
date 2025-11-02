@@ -7,7 +7,8 @@ import { ProfileView } from '@/components/ProfileView';
 import { AnalyticsPage } from '@/components/AnalyticsPage';
 import { BottomNav } from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
-import { Flame, Snowflake } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Flame, Snowflake, TrendingUp, Target, Zap, Users, Info } from 'lucide-react';
 import BetStoriesBar from '@/components/BetStoriesBar';
 import LiveOddsBar from '@/components/LiveOddsBar';
 import BetConfirmation from '@/components/BetConfirmation';
@@ -19,6 +20,7 @@ import fadeLogo from "@assets/Fade Black_1761882235365.png";
 const Dashboard = () => {
   const { user, loading, userProfile } = useAuth();
   const [activeView, setActiveView] = useState('bets');
+  const [showFadeScoreInfo, setShowFadeScoreInfo] = useState(false);
   
   const getFadeTier = (score: number): { tier: string; color: string; percentile: string } => {
     if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400', percentile: 'Top 1%' };
@@ -124,8 +126,9 @@ const Dashboard = () => {
             const score = userProfile?.fade_score || 5.0;
             const { tier, color, percentile } = getFadeTier(score);
             return (
-              <div 
-                className="relative flex flex-col gap-1 px-3 py-2 rounded-lg bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20 backdrop-blur-sm"
+              <button
+                onClick={() => setShowFadeScoreInfo(true)}
+                className="relative flex flex-col gap-1 px-3 py-2 rounded-lg bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20 backdrop-blur-sm hover:from-red-500/20 hover:via-purple-500/20 hover:to-blue-500/20 transition-all active:scale-95"
                 data-testid="badge-dashboard-fade-score"
               >
                 <div className="flex items-center justify-between gap-2">
@@ -145,7 +148,7 @@ const Dashboard = () => {
                 <div className="text-[10px] text-primary font-bold">
                   {percentile} amongst all bettors
                 </div>
-              </div>
+              </button>
             );
           })()}
         </div>
@@ -177,6 +180,111 @@ const Dashboard = () => {
 
       {/* Install Prompt for PWA */}
       <InstallPrompt />
+
+      {/* FADE Score Info Dialog */}
+      <Dialog open={showFadeScoreInfo} onOpenChange={setShowFadeScoreInfo}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Flame className="w-5 h-5 text-red-500" />
+                <span className="bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">FADE Score System</span>
+                <Snowflake className="w-5 h-5 text-blue-400" />
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-6 py-4">
+            {/* Overview */}
+            <div>
+              <h3 className="text-sm font-bold mb-2 flex items-center gap-2">
+                <Info className="w-4 h-4 text-primary" />
+                What is FADE Score?
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Your FADE Score (1.0-10.0) is a comprehensive ranking that measures your betting performance, 
+                market efficiency, momentum, and social influence. It's your reputation as a bettor.
+              </p>
+            </div>
+
+            {/* Four Pillars */}
+            <div>
+              <h3 className="text-sm font-bold mb-3">The Four Pillars</h3>
+              <div className="space-y-3">
+                <div className="flex gap-3 p-3 rounded-lg bg-muted/50">
+                  <TrendingUp className="w-5 h-5 text-green-500 flex-shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold">Performance (40%)</h4>
+                    <p className="text-xs text-muted-foreground">Win rate, ROI, and bet difficulty</p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-3 p-3 rounded-lg bg-muted/50">
+                  <Target className="w-5 h-5 text-blue-500 flex-shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold">Market Efficiency (25%)</h4>
+                    <p className="text-xs text-muted-foreground">CLV (Closing Line Value), Expected Value, line timing</p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-3 p-3 rounded-lg bg-muted/50">
+                  <Zap className="w-5 h-5 text-orange-500 flex-shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold">Momentum & Recency (20%)</h4>
+                    <p className="text-xs text-muted-foreground">Current streaks, recent form, recency decay</p>
+                  </div>
+                </div>
+                
+                <div className="flex gap-3 p-3 rounded-lg bg-muted/50">
+                  <Users className="w-5 h-5 text-purple-500 flex-shrink-0" />
+                  <div>
+                    <h4 className="text-sm font-semibold">Social & Predictive Influence (15%)</h4>
+                    <p className="text-xs text-muted-foreground">Tail/fade accuracy, engagement score</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Tier System */}
+            <div>
+              <h3 className="text-sm font-bold mb-3">Tier Rankings</h3>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gradient-to-r from-yellow-500/10 to-yellow-500/5">
+                  <span className="text-sm font-bold text-yellow-400">Elite</span>
+                  <span className="text-xs text-muted-foreground">9.6-10.0 • Top 1%</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gradient-to-r from-blue-500/10 to-blue-500/5">
+                  <span className="text-sm font-bold text-blue-400">Sharp</span>
+                  <span className="text-xs text-muted-foreground">8.6-9.5 • Top 10%</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gradient-to-r from-orange-500/10 to-orange-500/5">
+                  <span className="text-sm font-bold text-orange-400">Hot</span>
+                  <span className="text-xs text-muted-foreground">7.0-8.5 • Top 30%</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gradient-to-r from-slate-500/10 to-slate-500/5">
+                  <span className="text-sm font-bold text-slate-400">Active</span>
+                  <span className="text-xs text-muted-foreground">4.0-6.9 • Top 70%</span>
+                </div>
+                <div className="flex items-center justify-between p-2 rounded-lg bg-gradient-to-r from-cyan-500/10 to-cyan-500/5">
+                  <span className="text-sm font-bold text-cyan-400">Cold</span>
+                  <span className="text-xs text-muted-foreground">1.0-3.9 • Bottom 30%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* How to Improve */}
+            <div className="p-4 rounded-lg bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20">
+              <h3 className="text-sm font-bold mb-2">How to Improve Your Score</h3>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>✓ Win more bets (especially verified real bets)</li>
+                <li>✓ Beat closing lines (get better odds than final market price)</li>
+                <li>✓ Build winning streaks and maintain consistency</li>
+                <li>✓ Share accurate picks that others can tail successfully</li>
+              </ul>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
