@@ -71,6 +71,7 @@ interface UserBet {
   odds: number;
   stake_units: number;
   status: string;
+  bet_type?: string;
   notes?: string;
   placed_at: string;
   resolved_at?: string;
@@ -744,10 +745,10 @@ export const BetsPage = () => {
     return odds > 0 ? `+${odds}` : `${odds}`;
   };
 
-  // Calculate Last 10 record from resolved bets
+  // Calculate Last 10 record from resolved real bets only
   const calculateLast10Record = () => {
     const resolvedBets = userBets
-      .filter(bet => bet.status === 'win' || bet.status === 'loss')
+      .filter(bet => bet.bet_type === 'real' && (bet.status === 'win' || bet.status === 'loss'))
       .slice(0, 10);
     
     const wins = resolvedBets.filter(bet => bet.status === 'win').length;
@@ -756,10 +757,10 @@ export const BetsPage = () => {
     return { wins, losses };
   };
 
-  // Calculate win percentage over time (monthly)
+  // Calculate win percentage over time (monthly) - real bets only
   const calculateWinPercentageOverTime = () => {
     const resolvedBets = userBets
-      .filter(bet => bet.status === 'win' || bet.status === 'loss')
+      .filter(bet => bet.bet_type === 'real' && (bet.status === 'win' || bet.status === 'loss'))
       .sort((a, b) => new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime());
 
     if (resolvedBets.length === 0) {
@@ -931,44 +932,132 @@ export const BetsPage = () => {
                 </Card>
               ) : (
                 <>
-                  {/* Stats Summary */}
-                  <Card>
-                    <CardContent className="p-4">
-                      <div className="grid grid-cols-4 gap-4">
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-yellow-600">
-                            {userBets.filter(b => b.status === 'pending').length}
+                  {/* Dashboard Stats */}
+                  <div className="space-y-3">
+                    {/* FADE Score Hero Card */}
+                    <Card className="bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-none">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-muted-foreground mb-1">FADE Score</p>
+                            <div className="flex items-baseline gap-3">
+                              <span className="text-4xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                                {(userProfile?.fade_score || 5.0).toFixed(1)}
+                              </span>
+                              <Badge 
+                                variant="outline" 
+                                className={`text-sm font-bold ${
+                                  (userProfile?.fade_score || 5.0) >= 9.6 ? 'border-yellow-500 text-yellow-500' :
+                                  (userProfile?.fade_score || 5.0) >= 8.6 ? 'border-blue-500 text-blue-500' :
+                                  (userProfile?.fade_score || 5.0) >= 7.0 ? 'border-red-500 text-red-500' :
+                                  (userProfile?.fade_score || 5.0) >= 4.0 ? 'border-muted-foreground text-muted-foreground' :
+                                  'border-muted text-muted-foreground'
+                                }`}
+                              >
+                                {(userProfile?.fade_score || 5.0) >= 9.6 ? 'Elite' :
+                                 (userProfile?.fade_score || 5.0) >= 8.6 ? 'Sharp' :
+                                 (userProfile?.fade_score || 5.0) >= 7.0 ? 'Hot' :
+                                 (userProfile?.fade_score || 5.0) >= 4.0 ? 'Active' : 'Cold'}
+                              </Badge>
+                            </div>
                           </div>
-                          <div className="text-xs text-muted-foreground">Pending</div>
-                        </div>
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-green-600">
-                            {userBets.filter(b => b.status === 'win').length}
+                          <div className="text-right">
+                            <p className="text-xs text-muted-foreground mb-1">Last 10</p>
+                            <p className="text-lg font-bold">
+                              {(() => {
+                                const record = calculateLast10Record();
+                                return `${record.wins}-${record.losses}`;
+                              })()}
+                            </p>
                           </div>
-                          <div className="text-xs text-muted-foreground">Won</div>
                         </div>
-                        <div className="text-center">
-                          <div className="text-2xl font-bold text-red-600">
-                            {userBets.filter(b => b.status === 'loss').length}
+                      </CardContent>
+                    </Card>
+
+                    {/* Live Bets & True Record */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {/* Live/Pending Bets */}
+                      <Card>
+                        <CardContent className="p-4">
+                          <p className="text-xs text-muted-foreground mb-2">Live Bets</p>
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-3xl font-bold text-yellow-500">
+                              {userBets.filter(b => b.status === 'pending' && b.bet_type === 'real').length}
+                            </span>
+                            <span className="text-sm text-muted-foreground">pending</span>
                           </div>
-                          <div className="text-xs text-muted-foreground">Lost</div>
-                        </div>
-                        <div className="text-center">
-                          <div className="text-2xl font-bold">
-                            {userBets.reduce((sum, b) => {
+                          {userBets.filter(b => b.status === 'pending' && b.bet_type === 'real').length > 0 && (
+                            <div className="mt-2 w-full h-1 bg-gradient-to-r from-yellow-500 to-yellow-600 rounded-full animate-pulse" />
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      {/* True Betting Record */}
+                      <Card>
+                        <CardContent className="p-4">
+                          <p className="text-xs text-muted-foreground mb-2">True Record</p>
+                          <div className="flex items-baseline gap-1.5">
+                            <span className="text-lg font-bold text-green-500">
+                              {userBets.filter(b => b.status === 'win' && b.bet_type === 'real').length}
+                            </span>
+                            <span className="text-muted-foreground">-</span>
+                            <span className="text-lg font-bold text-red-500">
+                              {userBets.filter(b => b.status === 'loss' && b.bet_type === 'real').length}
+                            </span>
+                            <span className="text-muted-foreground">-</span>
+                            <span className="text-lg font-bold text-muted-foreground">
+                              {userBets.filter(b => b.status === 'push' && b.bet_type === 'real').length}
+                            </span>
+                          </div>
+                          {(() => {
+                            const realWins = userBets.filter(b => b.status === 'win' && b.bet_type === 'real').length;
+                            const realLosses = userBets.filter(b => b.status === 'loss' && b.bet_type === 'real').length;
+                            const totalResolved = realWins + realLosses;
+                            const winRate = totalResolved > 0 ? (realWins / totalResolved * 100).toFixed(1) : '0.0';
+                            return (
+                              <p className="text-xs text-muted-foreground mt-1">
+                                {winRate}% win rate
+                              </p>
+                            );
+                          })()}
+                        </CardContent>
+                      </Card>
+                    </div>
+
+                    {/* Net Units */}
+                    <Card>
+                      <CardContent className="p-4">
+                        <p className="text-xs text-muted-foreground mb-2">Net Units (Real Bets Only)</p>
+                        {(() => {
+                          const netUnits = userBets
+                            .filter(b => b.bet_type === 'real')
+                            .reduce((sum, b) => {
                               if (b.status === 'win') {
-                                return sum + (b.stake_units * (Math.abs(b.odds) / 100));
+                                // American odds: positive odds = stake * (odds/100), negative odds = stake * (100/|odds|)
+                                const profit = b.odds > 0 
+                                  ? b.stake_units * (b.odds / 100)
+                                  : b.stake_units * (100 / Math.abs(b.odds));
+                                return sum + profit;
                               } else if (b.status === 'loss') {
                                 return sum - b.stake_units;
                               }
                               return sum;
-                            }, 0).toFixed(1)}u
-                          </div>
-                          <div className="text-xs text-muted-foreground">Net Units</div>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                            }, 0);
+                          
+                          return (
+                            <div className="flex items-baseline gap-2">
+                              <span className={`text-3xl font-bold ${netUnits >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                {netUnits >= 0 ? '+' : ''}{netUnits.toFixed(1)}u
+                              </span>
+                              <span className="text-sm text-muted-foreground">
+                                from {userBets.filter(b => b.bet_type === 'real').length} real bets
+                              </span>
+                            </div>
+                          );
+                        })()}
+                      </CardContent>
+                    </Card>
+                  </div>
 
                   {/* Bets List - Using ShareableBetCard format */}
                   {userBets.map((bet) => (
