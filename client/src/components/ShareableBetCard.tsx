@@ -42,6 +42,7 @@ interface ShareableBetCardProps {
   totalFriends?: number;
   evValue?: number;
   last10Record?: { wins: number; losses: number };
+  last10Bets?: Array<{ status: 'win' | 'loss' | 'push'; odds: number }>;
   winPercentageData?: WinPercentageData[];
   favoriteTeam?: string;
   mostSuccessfulSport?: string;
@@ -63,6 +64,7 @@ export const ShareableBetCard = ({
   totalFriends, 
   evValue, 
   last10Record,
+  last10Bets,
   winPercentageData,
   favoriteTeam,
   mostSuccessfulSport,
@@ -469,40 +471,80 @@ export const ShareableBetCard = ({
     ? (actualLast10.wins / (actualLast10.wins + actualLast10.losses)) * 100 
     : 0;
 
-  // Generate Last 10 Bets visualization data (W/L pattern)
-  const generateLast10Pattern = () => {
+  // Generate Last 10 Bets visualization data with odds-based heights
+  const generateLast10VisualizationData = () => {
+    // Use provided last10Bets if available, otherwise generate mock data
+    if (last10Bets && last10Bets.length > 0) {
+      const data = last10Bets.slice(-10); // Take last 10
+      // Pad with pending if less than 10
+      while (data.length < 10) {
+        data.unshift({ status: 'push', odds: 0 } as any);
+      }
+      return data.map(bet => ({
+        status: bet.status === 'push' ? 'pending' : bet.status,
+        odds: bet.odds,
+        height: calculateBarHeight(bet.odds, bet.status)
+      }));
+    }
+    
+    // Fallback: generate mock pattern if no data provided
     const totalBets = actualLast10.wins + actualLast10.losses;
     if (totalBets === 0) {
-      return Array(10).fill('pending');
+      return Array(10).fill({ status: 'pending', odds: 0, height: 20 });
     }
     
-    const pattern: ('win' | 'loss' | 'pending')[] = [];
+    const pattern: Array<{ status: 'win' | 'loss' | 'pending'; odds: number; height: number }> = [];
     const betsToShow = Math.min(totalBets, 10);
     
-    // Fill with actual results
+    // Generate mock odds and results
     for (let i = 0; i < betsToShow; i++) {
-      if (i < actualLast10.wins) {
-        pattern.push('win');
-      } else {
-        pattern.push('loss');
-      }
+      const isWin = i < actualLast10.wins;
+      const status = isWin ? 'win' : 'loss';
+      // Mock odds: mix of favorites and underdogs
+      const mockOdds = Math.random() > 0.5 ? 
+        Math.floor(Math.random() * 300) + 100 : // Underdog +100 to +400
+        -Math.floor(Math.random() * 200) - 100;  // Favorite -100 to -300
+      
+      pattern.push({
+        status,
+        odds: mockOdds,
+        height: calculateBarHeight(mockOdds, status)
+      });
     }
     
-    // Shuffle for more realistic distribution
+    // Shuffle for realistic distribution
     for (let i = pattern.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pattern[i], pattern[j]] = [pattern[j], pattern[i]];
     }
     
-    // Pad with pending if less than 10
+    // Pad with pending
     while (pattern.length < 10) {
-      pattern.unshift('pending');
+      pattern.unshift({ status: 'pending', odds: 0, height: 20 });
     }
     
     return pattern;
   };
 
-  const last10Pattern = generateLast10Pattern();
+  // Calculate bar height based on odds and result
+  const calculateBarHeight = (odds: number, status: 'win' | 'loss' | 'push' | 'pending'): number => {
+    if (status === 'pending' || status === 'push') return 20;
+    
+    // For positive odds (underdogs): higher percentage = taller bar
+    if (odds > 0) {
+      // Scale: +100 = 40%, +200 = 60%, +300 = 80%, +500+ = 100%
+      const percentage = Math.min(100, 30 + (odds / 10));
+      return percentage;
+    } else {
+      // For negative odds (favorites): lower percentage = shorter bar
+      // Scale: -100 = 30%, -200 = 25%, -300 = 20%, -500+ = 15%
+      const absOdds = Math.abs(odds);
+      const percentage = Math.max(15, 35 - (absOdds / 20));
+      return percentage;
+    }
+  };
+
+  const last10VisualizationData = generateLast10VisualizationData();
 
   // Use provided win percentage data or fallback to mock data
   const actualWinPercentageData = winPercentageData && winPercentageData.length > 0
@@ -878,34 +920,65 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
                 
-                {/* W/L Bar Chart */}
-                <div className="flex items-end justify-between gap-1.5 h-32 bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30">
-                  {last10Pattern.map((result, idx) => (
-                    <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
-                      <div 
-                        className={`w-full rounded-t-lg transition-all duration-300 ${
-                          result === 'win' 
-                            ? 'bg-green-500 shadow-lg shadow-green-500/50' 
-                            : result === 'loss'
-                            ? 'bg-red-500 shadow-lg shadow-red-500/50'
-                            : 'bg-muted/30'
-                        }`}
-                        style={{ 
-                          height: result === 'pending' ? '20%' : '100%',
-                          opacity: result === 'pending' ? 0.3 : 1
-                        }}
-                      />
-                      <span className={`text-[10px] font-bold ${
-                        result === 'win' 
-                          ? 'text-green-500' 
-                          : result === 'loss'
-                          ? 'text-red-500'
-                          : 'text-muted-foreground'
-                      }`}>
-                        {result === 'win' ? 'W' : result === 'loss' ? 'L' : '-'}
-                      </span>
-                    </div>
-                  ))}
+                {/* W/L Bidirectional Chart - Shows risk/reward based on odds */}
+                <div className="relative h-32 bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30">
+                  {/* Center baseline */}
+                  <div className="absolute left-3 right-3 top-1/2 h-[2px] bg-border/50" />
+                  
+                  <div className="flex items-center justify-between gap-1.5 h-full relative">
+                    {last10VisualizationData.map((bet, idx) => {
+                      const isWin = bet.status === 'win';
+                      const isLoss = bet.status === 'loss';
+                      const isPending = bet.status === 'pending';
+                      const barHeight = `${bet.height}%`;
+                      
+                      return (
+                        <div key={idx} className="flex-1 flex flex-col items-center justify-center h-full relative">
+                          {/* Win bars go up, loss bars go down */}
+                          <div className="absolute top-0 bottom-0 left-0 right-0 flex flex-col items-center justify-center">
+                            {isWin && (
+                              <div 
+                                className="w-full bg-green-500 shadow-lg shadow-green-500/50 rounded-t-lg transition-all duration-300"
+                                style={{ 
+                                  height: barHeight,
+                                  marginBottom: '50%'
+                                }}
+                              />
+                            )}
+                            {isLoss && (
+                              <div 
+                                className="w-full bg-red-500 shadow-lg shadow-red-500/50 rounded-b-lg transition-all duration-300"
+                                style={{ 
+                                  height: barHeight,
+                                  marginTop: '50%'
+                                }}
+                              />
+                            )}
+                            {isPending && (
+                              <div 
+                                className="w-full bg-muted/30 rounded transition-all duration-300"
+                                style={{ 
+                                  height: barHeight,
+                                  opacity: 0.3
+                                }}
+                              />
+                            )}
+                          </div>
+                          
+                          {/* Label at bottom */}
+                          <span className={`text-[10px] font-bold absolute -bottom-1 ${
+                            isWin 
+                              ? 'text-green-500' 
+                              : isLoss
+                              ? 'text-red-500'
+                              : 'text-muted-foreground'
+                          }`}>
+                            {isWin ? 'W' : isLoss ? 'L' : '-'}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
