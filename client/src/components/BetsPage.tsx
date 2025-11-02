@@ -32,6 +32,10 @@ interface Game {
   commence_time: string;
   home_team: string;
   away_team: string;
+  scores?: {
+    home_score: number;
+    away_score: number;
+  };
   bookmakers?: Array<{
     key: string;
     title: string;
@@ -334,7 +338,48 @@ export const BetsPage = () => {
       }
       
       if (data?.events && data.events.length > 0) {
-        setGames(data.events);
+        // Transform scores from API format [{name, score}] to our format {home_score, away_score}
+        const transformedGames = data.events.map((game: any) => {
+          if (game.scores && Array.isArray(game.scores) && game.scores.length === 2) {
+            // API returns scores as array with 2 entries - match by position or name
+            let homeScore, awayScore;
+            
+            // Try exact match first
+            const homeScoreData = game.scores.find((s: any) => s.name === game.home_team);
+            const awayScoreData = game.scores.find((s: any) => s.name === game.away_team);
+            
+            if (homeScoreData && awayScoreData) {
+              homeScore = Number(homeScoreData.score);
+              awayScore = Number(awayScoreData.score);
+            } else {
+              // Fallback: assume first entry is away, second is home (common API pattern)
+              // This works for most sports APIs when scores array has exactly 2 entries
+              awayScore = Number(game.scores[0]?.score);
+              homeScore = Number(game.scores[1]?.score);
+              
+              console.log('[BetsPage] Score fallback for:', game.home_team, 'vs', game.away_team, '- scores:', game.scores);
+            }
+            
+            // Validate that scores are valid numbers (not NaN)
+            if (!Number.isNaN(homeScore) && !Number.isNaN(awayScore)) {
+              const { scores: _, ...gameWithoutScores } = game;
+              return {
+                ...gameWithoutScores,
+                scores: {
+                  home_score: homeScore,
+                  away_score: awayScore
+                }
+              };
+            } else {
+              console.warn('[BetsPage] Invalid scores for game:', game.home_team, 'vs', game.away_team);
+            }
+          }
+          // No scores or invalid format - explicitly remove scores property to maintain type safety
+          const { scores: _, ...gameWithoutScores } = game;
+          return gameWithoutScores;
+        });
+        
+        setGames(transformedGames);
       } else {
         setGames([]);
       }
@@ -1078,6 +1123,15 @@ export const BetsPage = () => {
                         <CardTitle className="text-base mt-2">
                           {game.away_team} @ {game.home_team}
                         </CardTitle>
+                        {gameLive && game.scores && (
+                          <div className="mt-2 flex items-center justify-center gap-3 text-xl font-black">
+                            <span className="text-foreground">{game.away_team.split(' ').pop()}</span>
+                            <span className="text-red-500">{game.scores.away_score}</span>
+                            <span className="text-muted-foreground">-</span>
+                            <span className="text-red-500">{game.scores.home_score}</span>
+                            <span className="text-foreground">{game.home_team.split(' ').pop()}</span>
+                          </div>
+                        )}
                       </CardHeader>
                       <CardContent className="p-4 space-y-4">
                         {/* Moneyline */}
