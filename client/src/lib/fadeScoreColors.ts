@@ -11,7 +11,7 @@ export interface FadeScoreColor {
   gradient: string;
   border: string;
   description: string;
-  icon: 'snowflake' | 'thermometer' | 'trending-up' | 'flame' | 'zap';
+  icon: 'snowflake' | 'flame';
 }
 
 /**
@@ -38,7 +38,7 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
     };
   }
   
-  // Neutral zone: 4.0 - 6.9 (Active tier)
+  // Neutral zone: 4.0 - 6.9 (Active tier) - ICE ICON
   if (clampedScore < 7.0) {
     return {
       background: 'rgba(156, 163, 175, 0.15)', // gray-400 with slightly higher opacity
@@ -47,11 +47,11 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
       gradient: 'from-gray-500 via-gray-400 to-gray-300',
       border: 'border-gray-500/30',
       description: 'Neutral Temperature',
-      icon: 'thermometer'
+      icon: 'snowflake'
     };
   }
   
-  // Warming up: 7.0 - 8.5 (Hot tier)
+  // Warming up: 7.0 - 8.5 (Hot tier) - FIRE ICON
   if (clampedScore < 8.6) {
     const intensity = (clampedScore - 7.0) / 1.5; // 0.0 at 7.0, 1.0 at 8.5
     return {
@@ -61,11 +61,11 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
       gradient: 'from-yellow-500 via-yellow-400 to-amber-400',
       border: 'border-yellow-500/40',
       description: intensity > 0.5 ? 'Heating Up' : 'Warming',
-      icon: 'trending-up'
+      icon: 'flame'
     };
   }
   
-  // Sharp zone: 8.6 - 9.5 (Sharp tier)
+  // Sharp zone: 8.6 - 9.5 (Sharp tier) - FIRE ICON
   if (clampedScore < 9.6) {
     const intensity = (clampedScore - 8.6) / 0.9; // 0.0 at 8.6, 1.0 at 9.5
     return {
@@ -88,20 +88,19 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
     gradient: 'from-red-600 via-orange-500 to-yellow-400',
     border: 'border-red-500/60',
     description: intensity > 0.5 ? 'INFERNO' : 'On Fire',
-    icon: 'zap'
+    icon: 'flame'
   };
 }
 
 /**
  * Get temperature icon name based on score
  * Returns Lucide icon name for use with react components
+ * Simple fire vs ice system
  */
-export function getTemperatureIconName(score: number): 'snowflake' | 'thermometer' | 'trending-up' | 'flame' | 'zap' {
-  if (score < 4.0) return 'snowflake';
-  if (score < 7.0) return 'thermometer';
-  if (score < 8.6) return 'trending-up';
-  if (score < 9.6) return 'flame';
-  return 'zap';
+export function getTemperatureIconName(score: number): 'snowflake' | 'flame' {
+  // Low scores (< 7.0) = Ice/Snowflake
+  // High scores (>= 7.0) = Fire/Flame
+  return score < 7.0 ? 'snowflake' : 'flame';
 }
 
 /**

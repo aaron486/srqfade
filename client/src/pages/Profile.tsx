@@ -26,9 +26,7 @@ import {
   MessageCircle,
   ExternalLink,
   Snowflake,
-  Thermometer,
-  Flame,
-  Zap
+  Flame
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -750,12 +748,8 @@ const Profile = () => {
                         const tier = getFadeRanking(fadeScore);
                         const animationClass = getFadeScoreAnimationClass(fadeScore);
                         
-                        // Icon component mapping
-                        const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake
-                          : scoreColors.icon === 'thermometer' ? Thermometer
-                          : scoreColors.icon === 'trending-up' ? TrendingUp
-                          : scoreColors.icon === 'flame' ? Flame
-                          : Zap;
+                        // Icon component mapping - Fire vs Ice
+                        const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake : Flame;
                         
                         return (
                           <div 

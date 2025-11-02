@@ -4,7 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Thermometer, Flame, Zap } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -600,12 +600,8 @@ export const ShareableBetCard = ({
                   const tier = getFadeRanking(fadeScore);
                   const animationClass = getFadeScoreAnimationClass(fadeScore);
                   
-                  // Icon component mapping
-                  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake
-                    : scoreColors.icon === 'thermometer' ? Thermometer
-                    : scoreColors.icon === 'trending-up' ? TrendingUp
-                    : scoreColors.icon === 'flame' ? Flame
-                    : Zap;
+                  // Icon component mapping - Fire vs Ice
+                  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake : Flame;
                   
                   return (
                     <div 
