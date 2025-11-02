@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import fadeLogoUrl from '@assets/Fade Black_1761882235365.png';
+import tailButtonUrl from '@assets/tail-button.png';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -1417,7 +1418,7 @@ export const BetsPage = () => {
                                   onClick={() => handleQuickBet(game, favoriteTeam, favoriteOdds, 'Moneyline')}
                                   data-testid={`button-tail-moneyline-${game.id}`}
                                 >
-                                  TAIL
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-8" />
                                 </Button>
                               </div>
                               
@@ -1566,7 +1567,7 @@ export const BetsPage = () => {
                                   onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, 'Spread')}
                                   data-testid={`button-tail-spread-${game.id}`}
                                 >
-                                  TAIL
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-8" />
                                 </Button>
                               </div>
                               
@@ -1710,7 +1711,7 @@ export const BetsPage = () => {
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${primaryBetType === 'OVER' ? 'More' : 'Less'} than ${primaryPoint} points`, primaryOdds, 'Total')}
                                     data-testid={`button-tail-total-${game.id}`}
                                   >
-                                    TAIL
+                                    <img src={tailButtonUrl} alt="TAIL" className="h-8" />
                                   </Button>
                                 )}
                               </div>
