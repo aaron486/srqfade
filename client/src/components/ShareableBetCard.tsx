@@ -574,9 +574,12 @@ export const ShareableBetCard = ({
     : [{ month: 'No Data', winRate: 0 }];
 
   // Mock leaderboard data - in production, this would come from friend rankings
+  // Ensure fadeScore is in valid range (1.0-10.0)
+  const validatedFadeScore = Math.min(10.0, Math.max(1.0, fadeScore || 5.0));
+  
   const leaderboardData = [
     { rank: 1, username: 'CryptoKing', fadeScore: 8.7, isCurrentUser: false },
-    { rank: 2, username: username || 'You', fadeScore: fadeScore || 5.0, isCurrentUser: true },
+    { rank: 2, username: username || 'You', fadeScore: validatedFadeScore, isCurrentUser: true },
     { rank: 3, username: 'SharpShooter', fadeScore: 6.8, isCurrentUser: false },
     { rank: 4, username: 'BetMaster', fadeScore: 6.2, isCurrentUser: false },
     { rank: 5, username: 'TheFader', fadeScore: 5.8, isCurrentUser: false },
@@ -1208,50 +1211,82 @@ export const ShareableBetCard = ({
               <div className="border-t border-border/40" />
 
               {/* Friends Leaderboard */}
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <Trophy className="w-4 h-4 text-yellow-500" />
-                  <h3 className="text-sm font-bold text-foreground">Friends Leaderboard</h3>
-                </div>
-                <div className="space-y-2">
-                  {leaderboardData.map((player, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors ${
-                        player.isCurrentUser
-                          ? 'bg-primary/10 border-primary/30 ring-2 ring-primary/20'
-                          : 'bg-muted/30 border-border/30'
-                      }`}
-                      data-testid={`leaderboard-rank-${player.rank}`}
-                    >
-                      <div className={`flex items-center justify-center w-7 h-7 rounded-full font-bold text-xs ${
-                        player.rank === 1 ? 'bg-yellow-500 text-yellow-950' :
-                        player.rank === 2 ? 'bg-gray-400 text-gray-950' :
-                        player.rank === 3 ? 'bg-orange-600 text-orange-950' :
-                        'bg-muted text-muted-foreground'
-                      }`}>
-                        {player.rank === 1 ? <Trophy className="w-3.5 h-3.5" /> :
-                         player.rank === 2 ? <Medal className="w-3.5 h-3.5" /> :
-                         player.rank === 3 ? <Award className="w-3.5 h-3.5" /> :
-                         `#${player.rank}`}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-xs font-semibold truncate ${
-                          player.isCurrentUser ? 'text-primary' : 'text-foreground'
-                        }`}>
-                          {player.username}
-                          {player.isCurrentUser && ' (You)'}
-                        </p>
-                        <p className="text-[10px] text-muted-foreground leading-tight">
-                          {getFadeRanking(player.fadeScore).tier}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-base font-bold text-foreground">{formatFadeScore(player.fadeScore)}</p>
-                        <p className="text-[10px] text-muted-foreground leading-tight">Score</p>
-                      </div>
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/10 via-background to-green-500/5 border border-green-500/20 p-4">
+                {/* Decorative elements */}
+                <div className="absolute top-0 right-0 w-24 h-24 bg-yellow-500/10 rounded-full blur-3xl" />
+                <div className="absolute bottom-0 left-0 w-20 h-20 bg-green-500/10 rounded-full blur-2xl" />
+                
+                <div className="relative space-y-3">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="p-2 rounded-lg bg-yellow-500/20 backdrop-blur-sm">
+                      <Trophy className="w-4 h-4 text-yellow-500" />
                     </div>
-                  ))}
+                    <h3 className="text-sm font-black bg-gradient-to-r from-yellow-500 to-green-500 bg-clip-text text-transparent">
+                      Friends Leaderboard
+                    </h3>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    {leaderboardData.map((player, idx) => (
+                      <div
+                        key={idx}
+                        className={`relative overflow-hidden flex items-center gap-3 p-3 rounded-xl transition-all backdrop-blur-sm ${
+                          player.isCurrentUser
+                            ? 'bg-gradient-to-r from-green-500/20 to-green-500/10 border-2 border-green-500/40 shadow-lg shadow-green-500/20'
+                            : 'bg-card/40 border border-border/40 hover-elevate'
+                        }`}
+                        data-testid={`leaderboard-rank-${player.rank}`}
+                      >
+                        {/* Rank Badge */}
+                        <div className={`flex items-center justify-center w-10 h-10 rounded-full font-bold text-sm shadow-lg ${
+                          player.rank === 1 ? 'bg-gradient-to-br from-yellow-400 to-yellow-600 text-yellow-950 shadow-yellow-500/50' :
+                          player.rank === 2 ? 'bg-gradient-to-br from-gray-300 to-gray-500 text-gray-950 shadow-gray-400/50' :
+                          player.rank === 3 ? 'bg-gradient-to-br from-orange-400 to-orange-600 text-orange-950 shadow-orange-500/50' :
+                          'bg-gradient-to-br from-muted to-muted-foreground/20 text-foreground'
+                        }`}>
+                          {player.rank === 1 ? <Trophy className="w-4 h-4" /> :
+                           player.rank === 2 ? <Medal className="w-4 h-4" /> :
+                           player.rank === 3 ? <Award className="w-4 h-4" /> :
+                           `#${player.rank}`}
+                        </div>
+                        
+                        {/* Player Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className={`text-sm font-bold truncate ${
+                            player.isCurrentUser ? 'text-green-500' : 'text-foreground'
+                          }`}>
+                            {player.username}
+                            {player.isCurrentUser && ' 👑'}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <Badge 
+                              variant="outline" 
+                              className={`${getFadeRanking(player.fadeScore).color} text-[9px] px-1.5 py-0 h-auto`}
+                            >
+                              {getFadeRanking(player.fadeScore).tier}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        {/* Score Display */}
+                        <div className="text-right">
+                          <p className={`text-xl font-black ${
+                            player.isCurrentUser ? 'text-green-500' : 'text-foreground'
+                          }`}>
+                            {formatFadeScore(player.fadeScore)}
+                          </p>
+                          <p className="text-[9px] text-muted-foreground font-semibold uppercase tracking-wide">
+                            Score
+                          </p>
+                        </div>
+                        
+                        {/* Highlight glow for current user */}
+                        {player.isCurrentUser && (
+                          <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-transparent pointer-events-none" />
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </Card>
