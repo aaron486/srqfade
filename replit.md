@@ -42,6 +42,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
 - **Bet Upload**: Screenshot upload with OCR auto-fill via `BetImageUpload` component (powered by OpenAI Vision API).
 - **Bet Stories**: Instagram-style `BetStoryViewer` for displaying bet cards.
 - **Interaction**: "Tail" and "Fade" buttons to copy or counter friends' picks.
+- **Quick Betting in Games Tab**: Instant bet creation via TAIL/FADE buttons on live games without confirmation dialog. Creates real bets directly in Supabase with bet_type='real' and stake_units=1.0.
 - **Sharing**: `ShareableBetCard` with enhanced features:
   - **User Identity**: Avatar and username display with profile picture support (from AuthContext)
   - **User Stats Badge**: FADE Score ranking (1.0-10.0) showing tier and score (e.g., "Sharp • 8.7")
@@ -62,7 +63,7 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
     - Returns 404 with noindex meta for non-existent bets
     - PNG generation utility in `client/src/lib/cardImageGenerator.ts` handles capture, upload, and database updates
 - **Feed**: `FeedContent` displays friends' bets in a story format.
-- **Bet Management**: `BetsPage` for upload, creation, and tracking.
+- **Bet Management**: `BetsPage` for upload, creation, and tracking. Games tab is now the first/default tab, ordered as: Games, All Bets, My Bets, Friends.
 - **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and FADE Score. The FADE Score is a recency-weighted blend of edge, execution, discipline, and consistency, calculated from betting performance.
 - **Navigation**: Three-tab `BottomNav` (Feed, Bets, Profile).
 
