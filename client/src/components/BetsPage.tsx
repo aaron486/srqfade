@@ -821,16 +821,16 @@ export const BetsPage = () => {
             </Card>
           )}
 
-          <Tabs defaultValue="games" className="w-full">
+          <Tabs defaultValue="my-bets" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="games">
-                Games
-              </TabsTrigger>
               <TabsTrigger value="my-bets">
                 My Bets ({userBets.length})
               </TabsTrigger>
               <TabsTrigger value="friends">
                 Friends ({friendPicks.length})
+              </TabsTrigger>
+              <TabsTrigger value="games">
+                Games
               </TabsTrigger>
             </TabsList>
 
