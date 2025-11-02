@@ -1076,23 +1076,47 @@ export const ShareableBetCard = ({
                           Last 10: {actualLast10.wins}W-{actualLast10.losses}L
                         </p>
                       </div>
-                      <div className="h-16 w-32">
+                      <div className="h-20 w-40">
                         <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={fadeScoreHistoryData}>
+                          <LineChart data={fadeScoreHistoryData} margin={{ top: 5, right: 5, bottom: 5, left: 0 }}>
                             <defs>
                               <linearGradient id="fadeScoreGradient" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#22c55e" stopOpacity={0.3}/>
                                 <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05}/>
                               </linearGradient>
                             </defs>
+                            <YAxis 
+                              domain={[0, 10]} 
+                              hide={false}
+                              tick={{ fill: '#9ca3af', fontSize: 9 }}
+                              tickLine={false}
+                              axisLine={false}
+                              width={20}
+                              ticks={[0, 5, 10]}
+                            />
+                            <Tooltip 
+                              contentStyle={{ 
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)', 
+                                border: '1px solid #22c55e',
+                                borderRadius: '6px',
+                                fontSize: '10px'
+                              }}
+                              labelStyle={{ color: '#22c55e', fontWeight: 'bold' }}
+                              itemStyle={{ color: '#fff' }}
+                            />
                             <Line 
                               type="monotone" 
                               dataKey="score" 
                               stroke="#22c55e" 
-                              strokeWidth={2.5}
-                              dot={{ fill: '#22c55e', r: 3 }}
-                              activeDot={{ r: 4 }}
-                              fill="url(#fadeScoreGradient)"
+                              strokeWidth={3}
+                              dot={{ fill: '#22c55e', r: 4, strokeWidth: 2, stroke: '#fff' }}
+                              activeDot={{ r: 5, stroke: '#22c55e', strokeWidth: 2 }}
+                            />
+                            <Area 
+                              type="monotone" 
+                              dataKey="score" 
+                              fill="url(#fadeScoreGradient)" 
+                              stroke="none"
                             />
                           </LineChart>
                         </ResponsiveContainer>
