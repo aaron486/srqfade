@@ -665,34 +665,11 @@ export const ShareableBetCard = ({
                       </h3>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Last 10</p>
-                      <div className="relative w-16 h-16">
-                        {/* Circular progress indicator */}
-                        <svg className="w-16 h-16 transform -rotate-90">
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            className="text-gray-700"
-                          />
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            strokeDasharray={`${(winPercentage / 100) * 176} 176`}
-                            className="text-green-500"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <span className="text-sm font-bold text-white">{winPercentage.toFixed(0)}%</span>
-                        </div>
+                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Odds</p>
+                      <div className="flex items-center justify-end">
+                        <p className="text-3xl font-black text-primary">
+                          {formatOdds(bet.odds)}
+                        </p>
                       </div>
                     </div>
                   </div>
