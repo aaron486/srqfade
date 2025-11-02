@@ -6,6 +6,7 @@ import { BetsPage } from '@/components/BetsPage';
 import { ProfileView } from '@/components/ProfileView';
 import { AnalyticsPage } from '@/components/AnalyticsPage';
 import { BottomNav } from '@/components/BottomNav';
+import { Badge } from '@/components/ui/badge';
 import BetStoriesBar from '@/components/BetStoriesBar';
 import LiveOddsBar from '@/components/LiveOddsBar';
 import BetConfirmation from '@/components/BetConfirmation';
@@ -15,8 +16,12 @@ import { InstallPrompt } from '@/components/InstallPrompt';
 import fadeLogo from "@assets/Fade Black_1761882235365.png";
 
 const Dashboard = () => {
-  const { user, loading } = useAuth();
+  const { user, loading, userProfile } = useAuth();
   const [activeView, setActiveView] = useState('bets');
+  
+  const formatFadeScore = (score: number) => {
+    return score.toFixed(1);
+  };
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -103,13 +108,22 @@ const Dashboard = () => {
       
       {/* App Header with Logo */}
       <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
-        <div className="flex items-center justify-center h-14 px-4">
+        <div className="flex items-center justify-center gap-3 h-14 px-4">
           <img 
             src={fadeLogo} 
             alt="FADE" 
             className="h-8"
             data-testid="img-logo-dashboard"
           />
+          {userProfile && (
+            <Badge 
+              variant="outline" 
+              className="bg-gradient-to-r from-red-500/10 to-blue-500/10 border-primary/30 font-bold text-sm"
+              data-testid="badge-dashboard-fade-score"
+            >
+              {formatFadeScore(userProfile?.fade_score || 5.0)}
+            </Badge>
+          )}
         </div>
       </div>
       
