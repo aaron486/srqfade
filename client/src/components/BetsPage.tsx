@@ -1340,6 +1340,7 @@ export const BetsPage = () => {
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg">{favoriteTeam}</h4>
+                                      <p className="text-xs text-blue-400 mb-1">Favored to win straight up at {formatOdds(favoriteOdds)}</p>
                                       <p className="text-sm text-muted-foreground">MONEYLINE</p>
                                     </div>
                                   </div>
@@ -1468,6 +1469,7 @@ export const BetsPage = () => {
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg">{underdogTeam}</h4>
+                                      <p className="text-xs text-blue-400 mb-1">Getting {Math.abs(underdogSpread?.point || 0)} points to stay competitive</p>
                                       <p className="text-sm text-muted-foreground">SPREAD {spreadText}</p>
                                     </div>
                                   </div>
@@ -1588,6 +1590,7 @@ export const BetsPage = () => {
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg">{primaryBetType} {primaryPoint}</h4>
+                                      <p className="text-xs text-blue-400 mb-1">Combined score expected to go {primaryBetType === 'OVER' ? 'over' : 'under'} the line</p>
                                       <p className="text-sm text-muted-foreground">TOTAL POINTS</p>
                                     </div>
                                   </div>
