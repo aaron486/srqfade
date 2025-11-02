@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { TrendingUp, TrendingDown, Users } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ShareableBetCard } from '@/components/ShareableBetCard';
 
-interface FriendPick {
+interface FriendBet {
   id: string;
   sport: string;
   event_name: string;
@@ -16,56 +14,41 @@ interface FriendPick {
   market: string;
   odds: number;
   stake_units: number;
-  confidence: string;
-  reasoning?: string;
+  notes?: string;
+  status?: 'pending' | 'win' | 'loss' | 'push';
+  card_image_url?: string | null;
   created_at: string;
   user: {
     user_id: string;
     username: string;
-    display_name: string;
     avatar_url: string | null;
+    fade_score?: number;
+    total_bets?: number;
+    wins?: number;
+    losses?: number;
   };
 }
 
 export const FriendsPicks = () => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const [picks, setPicks] = useState<FriendPick[]>([]);
+  const [bets, setBets] = useState<FriendBet[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    fetchFriendsPicks();
+    fetchFriendsBets();
   }, [user]);
 
-  const fetchFriendsPicks = async () => {
+  const fetchFriendsBets = async () => {
     if (!user) return;
 
     try {
       setLoading(true);
 
-      // Get user's friendships
-      const { data: friendships, error: friendshipError } = await supabase
-        .from('friendships')
-        .select('user1_id, user2_id')
-        .or(`user1_id.eq.${user.id},user2_id.eq.${user.id}`);
-
-      if (friendshipError) throw friendshipError;
-
-      // Extract friend IDs
-      const friendIds = friendships?.map(f => 
-        f.user1_id === user.id ? f.user2_id : f.user1_id
-      ) || [];
-
-      if (friendIds.length === 0) {
-        setPicks([]);
-        setLoading(false);
-        return;
-      }
-
-      // Fetch picks from friends
-      const { data: picksData, error: picksError } = await supabase
-        .from('picks')
+      // Fetch all public bets with user profiles
+      const { data: betsData, error: betsError } = await supabase
+        .from('bets')
         .select(`
           id,
           sport,
@@ -74,48 +57,61 @@ export const FriendsPicks = () => {
           market,
           odds,
           stake_units,
-          confidence,
-          reasoning,
+          notes,
+          status,
+          card_image_url,
           created_at,
           user_id
         `)
-        .in('user_id', friendIds)
-        .eq('is_public', true)
-        .eq('status', 'pending')
         .order('created_at', { ascending: false })
         .limit(10);
 
-      if (picksError) throw picksError;
+      if (betsError) throw betsError;
 
-      // Fetch user profiles for the picks
-      const userIds = [...new Set(picksData?.map(p => p.user_id) || [])];
+      // Fetch user profiles for the bets
+      const userIds = Array.from(new Set(betsData?.map(b => b.user_id) || []));
       const { data: profiles, error: profilesError } = await supabase
         .from('profiles')
-        .select('user_id, username, display_name, avatar_url')
+        .select('user_id, username, avatar_url, fade_score, total_bets, wins, losses')
         .in('user_id', userIds);
 
       if (profilesError) throw profilesError;
 
-      // Combine picks with user data
-      const enrichedPicks = picksData?.map(pick => {
-        const profile = profiles?.find(p => p.user_id === pick.user_id);
-        return {
-          ...pick,
-          user: profile || {
-            user_id: pick.user_id,
-            username: 'Unknown',
-            display_name: 'Unknown User',
-            avatar_url: null
-          }
-        };
-      }) || [];
+      // Combine bets with user data
+      const enrichedBets: FriendBet[] = (betsData || [])
+        .filter(bet => bet.user_id !== user.id) // Exclude current user's bets
+        .map(bet => {
+          const profile = profiles?.find(p => p.user_id === bet.user_id);
+          return {
+            id: bet.id,
+            sport: bet.sport,
+            event_name: bet.event_name,
+            selection: bet.selection,
+            market: bet.market,
+            odds: bet.odds,
+            stake_units: bet.stake_units,
+            notes: bet.notes,
+            status: bet.status,
+            card_image_url: bet.card_image_url,
+            created_at: bet.created_at,
+            user: {
+              user_id: bet.user_id,
+              username: profile?.username || 'user',
+              avatar_url: profile?.avatar_url,
+              fade_score: profile?.fade_score,
+              total_bets: profile?.total_bets,
+              wins: profile?.wins,
+              losses: profile?.losses
+            }
+          };
+        });
 
-      setPicks(enrichedPicks);
+      setBets(enrichedBets);
     } catch (error) {
-      console.error('Error fetching friends picks:', error);
+      console.error('Error fetching friends bets:', error);
       toast({
         title: 'Error',
-        description: 'Failed to load friends picks',
+        description: 'Failed to load friends bets',
         variant: 'destructive'
       });
     } finally {
@@ -123,34 +119,27 @@ export const FriendsPicks = () => {
     }
   };
 
-  const formatOdds = (odds: number) => {
-    return odds > 0 ? `+${odds}` : odds.toString();
-  };
-
-  const handleTailPick = (pick: FriendPick) => {
+  const handleTailBet = (bet: FriendBet) => {
     toast({
-      title: 'Tailing Pick',
-      description: `You're tailing ${pick.user.display_name}'s pick!`
+      title: 'Tailing Bet',
+      description: `You're tailing ${bet.user.username}'s bet!`
     });
   };
 
-  const handleFadePick = (pick: FriendPick) => {
+  const handleFadeBet = (bet: FriendBet) => {
     toast({
-      title: 'Fading Pick',
-      description: `You're fading ${pick.user.display_name}'s pick!`
+      title: 'Fading Bet',
+      description: `You're fading ${bet.user.username}'s bet!`
     });
   };
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-6">
         {[1, 2, 3].map(i => (
           <Card key={i} className="animate-pulse">
-            <CardHeader className="pb-3">
-              <div className="h-4 bg-muted rounded w-3/4"></div>
-            </CardHeader>
-            <CardContent>
-              <div className="h-20 bg-muted rounded"></div>
+            <CardContent className="p-6">
+              <div className="h-96 bg-muted rounded"></div>
             </CardContent>
           </Card>
         ))}
@@ -158,13 +147,13 @@ export const FriendsPicks = () => {
     );
   }
 
-  if (picks.length === 0) {
+  if (bets.length === 0) {
     return (
       <Card className="border-dashed">
         <CardContent className="py-8 text-center">
           <Users className="h-12 w-12 mx-auto mb-3 text-muted-foreground opacity-50" />
           <p className="text-sm text-muted-foreground">
-            No picks from friends yet. Add friends to see their picks here!
+            No bets from friends yet. Check back soon!
           </p>
         </CardContent>
       </Card>
@@ -172,87 +161,37 @@ export const FriendsPicks = () => {
   }
 
   return (
-    <div className="space-y-3">
-      {picks.map((pick) => (
-        <Card key={pick.id} className="hover:shadow-md transition-shadow">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={pick.user.avatar_url || undefined} />
-                  <AvatarFallback>
-                    {pick.user.display_name?.[0] || pick.user.username?.[0] || '?'}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <p className="text-sm font-semibold">
-                    {pick.user.display_name || pick.user.username}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {new Date(pick.created_at).toLocaleDateString()}
-                  </p>
-                </div>
-              </div>
-              <Badge variant="outline" className="text-xs">
-                {pick.sport}
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <p className="text-sm font-medium">{pick.event_name}</p>
-              <div className="flex items-center gap-2 mt-1">
-                <p className="text-sm text-muted-foreground">{pick.market}</p>
-                <span className="text-xs text-muted-foreground">•</span>
-                <p className="text-sm font-semibold">{pick.selection}</p>
-              </div>
-              <div className="flex items-center gap-3 mt-2">
-                <Badge className="text-xs">{formatOdds(pick.odds)}</Badge>
-                <Badge variant="secondary" className="text-xs">
-                  {pick.stake_units}U
-                </Badge>
-                <Badge 
-                  variant="outline" 
-                  className={`text-xs ${
-                    pick.confidence === 'high' ? 'border-green-500 text-green-600' :
-                    pick.confidence === 'medium' ? 'border-yellow-500 text-yellow-600' :
-                    'border-blue-500 text-blue-600'
-                  }`}
-                >
-                  {pick.confidence.toUpperCase()}
-                </Badge>
-              </div>
-            </div>
+    <div className="space-y-6">
+      {bets.map((bet) => {
+        // Calculate last 10 record from user data
+        const last10Record = bet.user.wins !== undefined && bet.user.losses !== undefined
+          ? { wins: bet.user.wins, losses: bet.user.losses }
+          : { wins: 0, losses: 0 };
 
-            {pick.reasoning && (
-              <p className="text-xs text-muted-foreground italic">
-                "{pick.reasoning}"
-              </p>
-            )}
-
-            <div className="flex gap-2 pt-2">
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex-1 gap-1"
-                onClick={() => handleTailPick(pick)}
-              >
-                <TrendingUp className="h-3 w-3" />
-                Tail
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="flex-1 gap-1"
-                onClick={() => handleFadePick(pick)}
-              >
-                <TrendingDown className="h-3 w-3" />
-                Fade
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      ))}
+        return (
+          <ShareableBetCard
+            key={bet.id}
+            bet={{
+              id: bet.id,
+              sport: bet.sport,
+              event_name: bet.event_name,
+              market: bet.market,
+              selection: bet.selection,
+              odds: bet.odds,
+              stake_units: bet.stake_units,
+              notes: bet.notes,
+              card_image_url: bet.card_image_url,
+              status: bet.status
+            }}
+            username={bet.user.username}
+            avatarUrl={bet.user.avatar_url || undefined}
+            fadeScore={bet.user.fade_score || 5.0}
+            last10Record={last10Record}
+            onTail={() => handleTailBet(bet)}
+            onFade={() => handleFadeBet(bet)}
+          />
+        );
+      })}
     </div>
   );
 };
