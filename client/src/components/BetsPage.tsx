@@ -1366,6 +1366,18 @@ export const BetsPage = () => {
                                 <div className="mb-4">
                                   <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
                                   <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                  {gameLive && game.scores ? (
+                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-lg font-black text-foreground">
+                                        {game.scores.away_score} - {game.scores.home_score}
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <div className="mt-2 text-xs text-muted-foreground">
+                                      <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 {/* Stake & Return */}
@@ -1515,6 +1527,18 @@ export const BetsPage = () => {
                                 <div className="mb-4">
                                   <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
                                   <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                  {gameLive && game.scores ? (
+                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-lg font-black text-foreground">
+                                        {game.scores.away_score} - {game.scores.home_score}
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <div className="mt-2 text-xs text-muted-foreground">
+                                      <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 {/* Stake & Return */}
@@ -1656,6 +1680,18 @@ export const BetsPage = () => {
                                 <div className="mb-4">
                                   <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
                                   <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                  {gameLive && game.scores ? (
+                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-lg font-black text-foreground">
+                                        {game.scores.away_score} - {game.scores.home_score}
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <div className="mt-2 text-xs text-muted-foreground">
+                                      <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
+                                    </div>
+                                  )}
                                 </div>
                                 
                                 {/* Stake & Return */}
