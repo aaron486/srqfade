@@ -992,6 +992,24 @@ export const ShareableBetCard = ({
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
+
+                {/* Big Share Button - ONLY for Real Bets */}
+                {isRealBet && bet.id && (
+                  <div className="pt-2">
+                    <Button
+                      onClick={() => setCurrentPage(2)}
+                      size="lg"
+                      className="w-full h-20 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-2xl tracking-wider rounded-2xl shadow-2xl shadow-purple-500/50 drop-shadow-[0_0_25px_rgba(168,85,247,0.8)] transition-all hover:scale-105 active:scale-95"
+                      data-testid="button-share-card"
+                    >
+                      <Share2 className="w-8 h-8 mr-3" />
+                      SHARE THIS PICK
+                    </Button>
+                    <p className="text-xs text-center text-muted-foreground mt-3">
+                      Swipe or tap to share with friends
+                    </p>
+                  </div>
+                )}
               </div>
             </Card>
           </div>
