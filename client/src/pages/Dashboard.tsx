@@ -129,7 +129,7 @@ const Dashboard = () => {
                 data-testid="badge-dashboard-fade-score"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-muted-foreground font-semibold tracking-wide">FADE SCORE</span>
+                  <img src={fadeLogo} alt="FADE" className="h-3" />
                   <div className="flex items-center gap-1">
                     <Flame className="w-3 h-3 text-red-500" />
                     <Snowflake className="w-3 h-3 text-blue-400" />
