@@ -24,7 +24,11 @@ import {
   Instagram,
   Twitter,
   MessageCircle,
-  ExternalLink
+  ExternalLink,
+  Snowflake,
+  Thermometer,
+  Flame,
+  Zap
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
@@ -32,6 +36,7 @@ import { useToast } from '@/hooks/use-toast';
 import Navigation from '@/components/Navigation';
 import { TeamSelector } from '@/components/TeamSelector';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
+import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
 import {
   Select,
   SelectContent,
@@ -732,7 +737,7 @@ const Profile = () => {
                       </div>
                     </div>
 
-                    {/* Fade Score Section */}
+                    {/* Fade Score Section - Fire to Ice Theme */}
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                         FADE Score v2.0
@@ -740,21 +745,53 @@ const Profile = () => {
                       <p className="text-sm text-muted-foreground">
                         Your ranking (1.0-10.0) based on performance, market efficiency, momentum, and social influence
                       </p>
-                      <div className="p-4 bg-muted/30 rounded-lg border border-border">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="text-sm text-muted-foreground">Current Score</p>
-                            <p className="text-3xl font-bold text-foreground">{formatFadeScore(fadeScore)}</p>
+                      {(() => {
+                        const scoreColors = getFadeScoreColors(fadeScore);
+                        const tier = getFadeRanking(fadeScore);
+                        const animationClass = getFadeScoreAnimationClass(fadeScore);
+                        
+                        // Icon component mapping
+                        const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake
+                          : scoreColors.icon === 'thermometer' ? Thermometer
+                          : scoreColors.icon === 'trending-up' ? TrendingUp
+                          : scoreColors.icon === 'flame' ? Flame
+                          : Zap;
+                        
+                        return (
+                          <div 
+                            className={`relative overflow-hidden p-6 rounded-lg border ${scoreColors.border} ${animationClass}`}
+                            style={{ 
+                              background: scoreColors.background,
+                              boxShadow: scoreColors.glow
+                            }}
+                          >
+                            {/* Gradient overlay */}
+                            <div className={`absolute inset-0 bg-gradient-to-r ${scoreColors.gradient} opacity-10`} />
+                            
+                            <div className="relative flex items-center justify-between">
+                              <div>
+                                <p className="text-sm text-muted-foreground mb-2">Current Score</p>
+                                <div className={`text-5xl font-black ${scoreColors.text} flex items-center gap-3`}>
+                                  <IconComponent className="w-12 h-12" />
+                                  <span>{formatFadeScore(fadeScore)}</span>
+                                </div>
+                                <p className="text-xs text-muted-foreground mt-3">
+                                  {scoreColors.description}
+                                </p>
+                              </div>
+                              <div className="text-right">
+                                <Badge variant="outline" className={`text-base px-4 py-2 ${scoreColors.text} border-current mb-2`}>
+                                  <TrendingUp className="w-4 h-4 mr-2" />
+                                  {tier.tier}
+                                </Badge>
+                                <p className="text-xs text-muted-foreground">
+                                  {tier.description}
+                                </p>
+                              </div>
+                            </div>
                           </div>
-                          <Badge variant="outline" className={`text-base px-4 py-2 ${getFadeRanking(fadeScore).color}`}>
-                            <TrendingUp className="w-4 h-4 mr-2" />
-                            {getFadeRanking(fadeScore).tier}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-3">
-                          {getFadeRanking(fadeScore).description}
-                        </p>
-                      </div>
+                        );
+                      })()}
                     </div>
 
                     <div className="flex gap-3 pt-4">

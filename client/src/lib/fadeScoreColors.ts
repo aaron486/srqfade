@@ -11,6 +11,7 @@ export interface FadeScoreColor {
   gradient: string;
   border: string;
   description: string;
+  icon: 'snowflake' | 'thermometer' | 'trending-up' | 'flame' | 'zap';
 }
 
 /**
@@ -32,19 +33,21 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
       glow: `0 0 ${20 + intensity * 20}px rgba(59, 130, 246, ${0.4 + intensity * 0.4})`,
       gradient: 'from-blue-600 via-blue-500 to-cyan-400',
       border: 'border-blue-500/40',
-      description: intensity > 0.66 ? '🧊 Freezing Cold' : intensity > 0.33 ? '❄️ Ice Cold' : '🥶 Cold'
+      description: intensity > 0.66 ? 'Freezing Cold' : intensity > 0.33 ? 'Ice Cold' : 'Cold',
+      icon: 'snowflake'
     };
   }
   
   // Neutral zone: 4.0 - 6.9 (Active tier)
   if (clampedScore < 7.0) {
     return {
-      background: 'rgba(156, 163, 175, 0.1)', // gray-400
-      text: 'text-gray-300',
+      background: 'rgba(156, 163, 175, 0.15)', // gray-400 with slightly higher opacity
+      text: 'text-foreground', // Use foreground for better contrast
       glow: '0 0 15px rgba(156, 163, 175, 0.3)',
       gradient: 'from-gray-500 via-gray-400 to-gray-300',
       border: 'border-gray-500/30',
-      description: '😐 Neutral'
+      description: 'Neutral Temperature',
+      icon: 'thermometer'
     };
   }
   
@@ -57,7 +60,8 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
       glow: `0 0 ${15 + intensity * 15}px rgba(34, 197, 94, ${0.3 + intensity * 0.3})`,
       gradient: 'from-green-500 via-emerald-400 to-yellow-400',
       border: 'border-green-500/40',
-      description: intensity > 0.5 ? '🔥 Heating Up' : '🌡️ Warming'
+      description: intensity > 0.5 ? 'Heating Up' : 'Warming',
+      icon: 'trending-up'
     };
   }
   
@@ -70,7 +74,8 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
       glow: `0 0 ${25 + intensity * 15}px rgba(251, 146, 60, ${0.5 + intensity * 0.3})`,
       gradient: 'from-yellow-500 via-orange-400 to-red-400',
       border: 'border-orange-500/50',
-      description: intensity > 0.5 ? '🔥🔥 Hot!' : '🔥 Hot'
+      description: intensity > 0.5 ? 'Hot' : 'Getting Hot',
+      icon: 'flame'
     };
   }
   
@@ -82,23 +87,21 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
     glow: `0 0 ${35 + intensity * 25}px rgba(239, 68, 68, ${0.6 + intensity * 0.4})`,
     gradient: 'from-red-600 via-orange-500 to-yellow-400',
     border: 'border-red-500/60',
-    description: intensity > 0.5 ? '🔥🔥🔥 INFERNO!!!' : '🔥🔥 On Fire!'
+    description: intensity > 0.5 ? 'INFERNO' : 'On Fire',
+    icon: 'zap'
   };
 }
 
 /**
- * Get temperature emoji based on score
+ * Get temperature icon name based on score
+ * Returns Lucide icon name for use with react components
  */
-export function getTemperatureEmoji(score: number): string {
-  if (score < 2.0) return '🧊';
-  if (score < 3.0) return '❄️';
-  if (score < 4.0) return '🥶';
-  if (score < 5.5) return '😐';
-  if (score < 7.0) return '🌡️';
-  if (score < 8.0) return '🔥';
-  if (score < 9.0) return '🔥🔥';
-  if (score < 9.6) return '🔥🔥';
-  return '🔥🔥🔥';
+export function getTemperatureIconName(score: number): 'snowflake' | 'thermometer' | 'trending-up' | 'flame' | 'zap' {
+  if (score < 4.0) return 'snowflake';
+  if (score < 7.0) return 'thermometer';
+  if (score < 8.6) return 'trending-up';
+  if (score < 9.6) return 'flame';
+  return 'zap';
 }
 
 /**

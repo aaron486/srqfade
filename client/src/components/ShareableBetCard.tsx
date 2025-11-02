@@ -4,13 +4,13 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Thermometer, Flame, Zap } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
-import { getFadeScoreColors, getTemperatureEmoji, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
+import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
@@ -598,8 +598,14 @@ export const ShareableBetCard = ({
                 {fadeScore !== undefined && (() => {
                   const scoreColors = getFadeScoreColors(fadeScore);
                   const tier = getFadeRanking(fadeScore);
-                  const tempEmoji = getTemperatureEmoji(fadeScore);
                   const animationClass = getFadeScoreAnimationClass(fadeScore);
+                  
+                  // Icon component mapping
+                  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake
+                    : scoreColors.icon === 'thermometer' ? Thermometer
+                    : scoreColors.icon === 'trending-up' ? TrendingUp
+                    : scoreColors.icon === 'flame' ? Flame
+                    : Zap;
                   
                   return (
                     <div 
@@ -617,8 +623,8 @@ export const ShareableBetCard = ({
                         <div className="flex-shrink-0">
                           <div className="text-center">
                             <p className="text-xs text-white/60 uppercase tracking-wider mb-1">FADE Score</p>
-                            <div className={`text-4xl font-black ${scoreColors.text} flex items-center gap-1`}>
-                              {tempEmoji}
+                            <div className={`text-4xl font-black ${scoreColors.text} flex items-center gap-2`}>
+                              <IconComponent className="w-8 h-8" />
                               <span>{formatFadeScore(fadeScore)}</span>
                             </div>
                             <Badge variant="outline" className={`mt-1.5 ${scoreColors.text} border-current`}>
