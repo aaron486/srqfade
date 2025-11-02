@@ -122,24 +122,24 @@ const Dashboard = () => {
             return (
               <button
                 onClick={() => setShowFadeScoreInfo(true)}
-                className="relative flex flex-col gap-1 px-3 py-2 rounded-lg bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20 backdrop-blur-sm hover:from-red-500/20 hover:via-purple-500/20 hover:to-blue-500/20 transition-all active:scale-95"
+                className="relative flex flex-col gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-2 border-white/20 backdrop-blur-sm hover:from-red-500/20 hover:via-purple-500/20 hover:to-blue-500/20 transition-all active:scale-95"
                 data-testid="badge-dashboard-fade-score"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <img src={fadeLogo} alt="FADE" className="h-3" />
-                  <div className="flex items-center gap-1">
-                    <Flame className="w-3 h-3 text-red-500" />
-                    <Snowflake className="w-3 h-3 text-blue-400" />
+                <div className="flex items-center justify-between gap-3">
+                  <img src={fadeLogo} alt="FADE" className="h-4" />
+                  <div className="flex items-center gap-1.5">
+                    <Flame className="w-4 h-4 text-red-500" />
+                    <Snowflake className="w-4 h-4 text-blue-400" />
                   </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className={`text-xs font-bold ${color}`}>{tier}</span>
-                  <span className="text-white/50 text-xs">•</span>
-                  <span className="text-lg font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                <div className="flex items-center gap-2">
+                  <span className={`text-sm font-bold ${color}`}>{tier}</span>
+                  <span className="text-white/50 text-sm">•</span>
+                  <span className="text-2xl font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
                     {score.toFixed(1)}
                   </span>
                 </div>
-                <div className="text-[10px] text-primary font-bold">
+                <div className="text-xs text-primary font-bold">
                   {percentile} amongst all bettors
                 </div>
               </button>
