@@ -733,7 +733,7 @@ export const ShareableBetCard = ({
           {/* Page 1: Premium Bet Card */}
           <div 
             ref={cardRef}
-            className={`w-full flex-shrink-0 p-8 rounded-3xl ${
+            className={`w-full flex-shrink-0 p-8 rounded-3xl max-h-[600px] overflow-y-auto ${
               bet.status === 'win' 
                 ? 'animate-bg-pulse-green' 
                 : bet.status === 'loss' 
