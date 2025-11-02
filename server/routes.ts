@@ -391,7 +391,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           wins: 0,
           losses: 0,
           total_bets: 0,
-          fade_score: 50,
+          fade_score: 5.0,
           most_successful_sport: null,
           user_rank: null,
           total_users: null

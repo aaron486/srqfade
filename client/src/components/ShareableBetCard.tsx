@@ -660,7 +660,7 @@ export const ShareableBetCard = ({
                           <p className="text-xs text-white/70 mt-2">
                             You are in the top {overallRank && totalUsers 
                               ? Math.ceil((overallRank / totalUsers) * 100)
-                              : Math.ceil((10 - (fadeScore || 5.0)) * 10)
+                              : Math.ceil(Math.max(0, Math.min(100, (10 - Math.min(10, Math.max(1, fadeScore || 5.0))) * 10)))
                             }% of all bettors
                           </p>
                           {mostSuccessfulSport && (
