@@ -940,42 +940,10 @@ export const BetsPage = () => {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      {/* Header */}
-      <div className="flex-shrink-0 border-b border-border px-4 py-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Place Bets</h2>
-          <div className="flex gap-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={loadGames}
-              disabled={loading}
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => setShowImageUpload(true)}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Upload Slip
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowBetForm(!showBetForm)}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Manual Entry
-            </Button>
-          </div>
-        </div>
-      </div>
-
       {/* Content */}
-      <ScrollArea className="flex-1">
-        <div className="p-4 space-y-4">
+      <div className="relative overflow-hidden flex-1">
+        <ScrollArea className="h-full">
+          <div className="p-4 space-y-4">
           {/* Manual Bet Form */}
           {showBetForm && (
             <Card>
@@ -1848,8 +1816,9 @@ export const BetsPage = () => {
               )}
             </TabsContent>
           </Tabs>
-        </div>
-      </ScrollArea>
+          </div>
+        </ScrollArea>
+      </div>
 
       {/* Bet Confirmation Dialog */}
       {selectedBet && (
