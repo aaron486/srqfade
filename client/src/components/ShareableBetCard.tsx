@@ -817,28 +817,28 @@ export const ShareableBetCard = ({
 
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
-            <Card className="p-6 space-y-6 bg-gradient-to-br from-card via-card to-card/95">
+            <Card className="p-4 space-y-4 bg-gradient-to-br from-card via-card to-card/95">
               {/* Win Percentage Timeline Chart - Enhanced */}
-              <div className="space-y-4 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-5 border border-primary/20">
+              <div className="space-y-2 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-3 border border-primary/20">
                 {/* Decorative glow effects */}
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10" />
                 <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/20 rounded-full blur-2xl -z-10" />
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-black text-foreground bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                    <h3 className="text-sm font-black text-foreground bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                       Win % Over Time
                     </h3>
                     <p className="text-xs text-muted-foreground font-medium">Performance Trend</p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-3xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
+                    <p className={`text-2xl font-black ${actualWinPercentageData.length > 0 && actualWinPercentageData[actualWinPercentageData.length - 1].winRate >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
                       {actualWinPercentageData.length > 0 ? `${actualWinPercentageData[actualWinPercentageData.length - 1].winRate.toFixed(0)}%` : '0%'}
                     </p>
                     <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Current</p>
                   </div>
                 </div>
-                <div className="h-56 w-full bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30 shadow-lg">
+                <div className="h-44 w-full bg-card/50 backdrop-blur-sm rounded-xl p-2 border border-border/30 shadow-lg">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={actualWinPercentageData}>
                       <defs>
@@ -902,59 +902,59 @@ export const ShareableBetCard = ({
               <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
                 <CollapsibleTrigger asChild>
                   <button 
-                    className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-accent/10 border border-primary/30 p-4 hover-elevate transition-all"
+                    className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-accent/10 border border-primary/30 p-3 hover-elevate transition-all"
                     data-testid="button-fade-score-info"
                   >
                     <div className="flex items-center justify-between">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-0.5">
                           <p className="text-xs text-muted-foreground uppercase tracking-wide">FADE Score</p>
                           <Info className="w-3 h-3 text-muted-foreground" />
                         </div>
-                        <div className="flex items-center gap-3">
-                          <p className="text-4xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                        <div className="flex items-center gap-2">
+                          <p className="text-3xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
                             {formatFadeScore(fadeScore || 5.0)}
                           </p>
                           <Badge variant="outline" className={`${getFadeRanking(fadeScore || 5.0).color} bg-background/50`}>
                             {getFadeRanking(fadeScore || 5.0).tier}
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Last 10: {actualLast10.wins}W-{actualLast10.losses}L
                         </p>
                       </div>
-                      <div className="relative w-20 h-20">
-                        <svg className="w-20 h-20 transform -rotate-90">
+                      <div className="relative w-16 h-16">
+                        <svg className="w-16 h-16 transform -rotate-90">
                           <circle
-                            cx="40"
-                            cy="40"
-                            r="34"
+                            cx="32"
+                            cy="32"
+                            r="28"
                             stroke="currentColor"
-                            strokeWidth="6"
+                            strokeWidth="5"
                             fill="none"
                             className="text-muted/30"
                           />
                           <circle
-                            cx="40"
-                            cy="40"
-                            r="34"
+                            cx="32"
+                            cy="32"
+                            r="28"
                             stroke="currentColor"
-                            strokeWidth="6"
+                            strokeWidth="5"
                             fill="none"
-                            strokeDasharray={`${((fadeScore || 5.0) / 10.0) * 213.6} 213.6`}
+                            strokeDasharray={`${((fadeScore || 5.0) / 10.0) * 175.93} 175.93`}
                             className="text-primary"
                             strokeLinecap="round"
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <TrendingUp className="w-8 h-8 text-primary" />
+                          <TrendingUp className="w-6 h-6 text-primary" />
                         </div>
                       </div>
                     </div>
                   </button>
                 </CollapsibleTrigger>
-                <CollapsibleContent className="mt-3">
-                  <div className="rounded-xl bg-muted/50 border border-border/30 p-4 space-y-4">
+                <CollapsibleContent className="mt-2">
+                  <div className="rounded-xl bg-muted/50 border border-border/30 p-3 space-y-3">
                     <div>
                       <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score v2.0?</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -964,7 +964,7 @@ export const ShareableBetCard = ({
 
                     <div>
                       <h4 className="text-sm font-bold text-foreground mb-2">Four Pillars</h4>
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <div className="flex justify-between items-center">
                           <span className="text-xs text-muted-foreground">Performance (Win Rate, ROI)</span>
                           <span className="text-xs font-semibold text-foreground">40%</span>
@@ -986,7 +986,7 @@ export const ShareableBetCard = ({
 
                     <div>
                       <h4 className="text-sm font-bold text-foreground mb-2">Tier Rankings</h4>
-                      <div className="space-y-1.5">
+                      <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <div className="w-3 h-3 rounded-full bg-yellow-400" />
                           <span className="text-xs font-semibold text-foreground">Elite (9.6-10.0)</span>
@@ -1015,7 +1015,7 @@ export const ShareableBetCard = ({
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-border/30">
+                    <div className="pt-2 border-t border-border/30">
                       <p className="text-xs text-center text-muted-foreground italic">
                         New users start at 5.0 (Active tier)
                       </p>
@@ -1028,47 +1028,47 @@ export const ShareableBetCard = ({
               <div className="border-t border-border/40" />
 
               {/* Friends Leaderboard */}
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-yellow-500" />
                   <h3 className="text-sm font-bold text-foreground">Friends Leaderboard</h3>
                 </div>
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {leaderboardData.map((player, idx) => (
                     <div
                       key={idx}
-                      className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
+                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-colors ${
                         player.isCurrentUser
                           ? 'bg-primary/10 border-primary/30 ring-2 ring-primary/20'
                           : 'bg-muted/30 border-border/30'
                       }`}
                       data-testid={`leaderboard-rank-${player.rank}`}
                     >
-                      <div className={`flex items-center justify-center w-8 h-8 rounded-full font-bold text-sm ${
+                      <div className={`flex items-center justify-center w-7 h-7 rounded-full font-bold text-xs ${
                         player.rank === 1 ? 'bg-yellow-500 text-yellow-950' :
                         player.rank === 2 ? 'bg-gray-400 text-gray-950' :
                         player.rank === 3 ? 'bg-orange-600 text-orange-950' :
                         'bg-muted text-muted-foreground'
                       }`}>
-                        {player.rank === 1 ? <Trophy className="w-4 h-4" /> :
-                         player.rank === 2 ? <Medal className="w-4 h-4" /> :
-                         player.rank === 3 ? <Award className="w-4 h-4" /> :
+                        {player.rank === 1 ? <Trophy className="w-3.5 h-3.5" /> :
+                         player.rank === 2 ? <Medal className="w-3.5 h-3.5" /> :
+                         player.rank === 3 ? <Award className="w-3.5 h-3.5" /> :
                          `#${player.rank}`}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-semibold truncate ${
+                        <p className={`text-xs font-semibold truncate ${
                           player.isCurrentUser ? 'text-primary' : 'text-foreground'
                         }`}>
                           {player.username}
                           {player.isCurrentUser && ' (You)'}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[10px] text-muted-foreground leading-tight">
                           {getFadeRanking(player.fadeScore).tier}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-foreground">{formatFadeScore(player.fadeScore)}</p>
-                        <p className="text-xs text-muted-foreground">Score</p>
+                        <p className="text-base font-bold text-foreground">{formatFadeScore(player.fadeScore)}</p>
+                        <p className="text-[10px] text-muted-foreground leading-tight">Score</p>
                       </div>
                     </div>
                   ))}
