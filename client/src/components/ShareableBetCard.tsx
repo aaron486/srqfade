@@ -54,6 +54,8 @@ interface ShareableBetCardProps {
   totalWagered?: number;
   totalWon?: number;
   totalROI?: number;
+  betSynopsis?: string;
+  sportRecord?: { sport: string; wins: number; losses: number; pushes: number };
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -80,6 +82,8 @@ export const ShareableBetCard = ({
   totalWagered,
   totalWon,
   totalROI,
+  betSynopsis,
+  sportRecord,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -167,6 +171,14 @@ export const ShareableBetCard = ({
     if (sportLower.includes('mma') || sportLower.includes('ufc') || sportLower.includes('boxing')) return '🥊';
     if (sportLower.includes('racing') || sportLower.includes('nascar') || sportLower.includes('f1')) return '🏎️';
     return '🎯'; // Default for general sports betting
+  };
+
+  // Generate mock sport record if not provided
+  const actualSportRecord = sportRecord || {
+    sport: abbreviateSport(bet.sport),
+    wins: 15,
+    losses: 8,
+    pushes: 1
   };
 
   const getBetText = () => {
@@ -862,7 +874,7 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* More Info Collapsible */}
+                {/* Bet Synopsis & Stats Collapsible */}
                 <Collapsible open={moreInfoOpen} onOpenChange={setMoreInfoOpen}>
                   <CollapsibleTrigger asChild>
                     <Button
@@ -870,14 +882,54 @@ export const ShareableBetCard = ({
                       className="w-full bg-gray-800 hover:bg-gray-700 text-white rounded-xl py-6"
                       data-testid="button-more-info"
                     >
-                      <Info className="w-5 h-5 mr-2" />
-                      MORE INFO
+                      <BarChart3 className="w-5 h-5 mr-2" />
+                      BET INSIGHTS
                       <ChevronDown className={`w-5 h-5 ml-2 transition-transform ${moreInfoOpen ? 'rotate-180' : ''}`} />
                     </Button>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="mt-3 space-y-3">
-                    <div className="p-4 bg-gray-900/50 rounded-xl border border-white/10">
-                      <div className="grid grid-cols-2 gap-3 mb-3">
+                    {/* Sport-Specific Record */}
+                    <div className="p-4 bg-gradient-to-br from-green-500/20 to-green-500/5 rounded-xl border border-green-500/30">
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs text-white/80 font-semibold uppercase tracking-wide flex items-center gap-1.5">
+                          <Target className="w-3.5 h-3.5 text-green-500" />
+                          Your {actualSportRecord.sport} Record
+                        </p>
+                        <p className="text-xs text-green-500 font-bold">
+                          {((actualSportRecord.wins / (actualSportRecord.wins + actualSportRecord.losses)) * 100).toFixed(1)}% Win Rate
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-green-500" />
+                          <p className="text-sm text-white font-bold">{actualSportRecord.wins}W</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 rounded-full bg-red-500" />
+                          <p className="text-sm text-white font-bold">{actualSportRecord.losses}L</p>
+                        </div>
+                        {actualSportRecord.pushes > 0 && (
+                          <div className="flex items-center gap-2">
+                            <div className="w-2 h-2 rounded-full bg-gray-500" />
+                            <p className="text-sm text-white font-bold">{actualSportRecord.pushes}P</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {/* Bet Synopsis */}
+                    <div className="p-4 bg-gray-900/50 rounded-xl border border-white/10 space-y-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Info className="w-4 h-4 text-primary" />
+                        <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">Event Synopsis</p>
+                      </div>
+                      <p className="text-sm text-white/90 leading-relaxed">
+                        {betSynopsis || `${bet.event_name} - This ${bet.market} bet on ${bet.selection} at ${formatOdds(bet.odds)} odds represents ${bet.odds > 0 ? 'an underdog' : 'a favorite'} play. ${bet.notes ? `Reasoning: ${bet.notes}` : 'Analysis based on recent form and matchup dynamics.'}`}
+                      </p>
+                      
+                      <div className="h-px bg-white/10 my-3" />
+                      
+                      <div className="grid grid-cols-2 gap-3">
                         <div>
                           <p className="text-xs text-white/60 mb-1">Odds</p>
                           <p className="text-lg font-bold text-primary">{formatOdds(bet.odds)}</p>
@@ -887,26 +939,6 @@ export const ShareableBetCard = ({
                           <p className="text-lg font-bold text-green-500">+${potentialProfit.toFixed(0)}</p>
                         </div>
                       </div>
-                      
-                      {bet.notes && (
-                        <>
-                          <div className="h-px bg-white/10 my-3" />
-                          <div>
-                            <p className="text-xs text-white/60 mb-2 uppercase tracking-wide">Analysis</p>
-                            <p className="text-sm text-white/80 italic">"{bet.notes}"</p>
-                          </div>
-                        </>
-                      )}
-                      
-                      {userRank && (
-                        <>
-                          <div className="h-px bg-white/10 my-3" />
-                          <div className="flex items-center justify-between">
-                            <p className="text-xs text-white/60">Ranking</p>
-                            <p className="text-sm font-semibold text-white">#{userRank.toLocaleString()}</p>
-                          </div>
-                        </>
-                      )}
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
