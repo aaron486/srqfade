@@ -51,6 +51,9 @@ interface ShareableBetCardProps {
   totalUsers?: number;
   averageBetSize?: number;
   averageWinAmount?: number;
+  totalWagered?: number;
+  totalWon?: number;
+  totalROI?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -74,6 +77,9 @@ export const ShareableBetCard = ({
   totalUsers,
   averageBetSize,
   averageWinAmount,
+  totalWagered,
+  totalWon,
+  totalROI,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -924,95 +930,79 @@ export const ShareableBetCard = ({
           {/* Page 2: Analytics & Leaderboard */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-4 space-y-4 bg-gradient-to-br from-card via-card to-card/95">
-              {/* Last 10 Bets W/L Chart */}
-              <div className="space-y-3 relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/5 via-background to-accent/5 p-3 border border-primary/20">
+              {/* ROI Calculator - Dynamic Visual */}
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 via-card to-green-500/5 p-4 border border-green-500/30">
                 {/* Decorative glow effects */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -z-10" />
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-accent/20 rounded-full blur-2xl -z-10" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/20 rounded-full blur-3xl -z-10" />
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-emerald-500/20 rounded-full blur-2xl -z-10" />
                 
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="text-sm font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-[#22c55f]">
-                      Last 10 Bets
-                    </h3>
-                    <p className="text-xs text-muted-foreground font-medium">{actualLast10.wins}W - {actualLast10.losses}L Record</p>
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="p-2 rounded-lg bg-green-500/20 backdrop-blur-sm">
+                    <TrendingUpIcon className="w-4 h-4 text-green-500" />
                   </div>
-                  <div className="text-right">
-                    <p className={`text-2xl font-black ${winPercentage >= 50 ? 'text-green-500 drop-shadow-[0_0_10px_rgba(34,197,94,0.5)]' : 'text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]'}`}>
-                      {winPercentage.toFixed(0)}%
-                    </p>
-                    <p className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">Win Rate</p>
-                  </div>
+                  <h3 className="text-sm font-black text-green-500">
+                    ROI Calculator
+                  </h3>
                 </div>
                 
-                {/* W/L Bidirectional Chart - Shows risk/reward based on odds */}
-                <div className="relative h-32 bg-card/50 backdrop-blur-sm rounded-xl p-3 border border-border/30">
-                  {/* Center baseline */}
-                  <div className="absolute left-3 right-3 top-1/2 h-[2px] bg-border/50" />
+                <div className="flex items-center justify-between gap-4">
+                  {/* Left: ROI Circular Progress */}
+                  <div className="relative">
+                    <svg className="w-24 h-24 transform -rotate-90">
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-muted/20"
+                      />
+                      <circle
+                        cx="48"
+                        cy="48"
+                        r="40"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        strokeDasharray={`${Math.min(100, Math.abs((totalROI || 12.5) * 2)) * 2.51} 251.2`}
+                        className={(totalROI || 12.5) >= 0 ? 'text-green-500' : 'text-red-500'}
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <p className={`text-2xl font-black ${(totalROI || 12.5) >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                        {(totalROI || 12.5) >= 0 ? '+' : ''}{(totalROI || 12.5).toFixed(1)}%
+                      </p>
+                      <p className="text-[8px] text-muted-foreground font-semibold uppercase tracking-wide">
+                        ROI
+                      </p>
+                    </div>
+                  </div>
                   
-                  <div className="flex items-center justify-between gap-1.5 h-full relative">
-                    {last10VisualizationData.map((bet, idx) => {
-                      const isWin = bet.status === 'win';
-                      const isLoss = bet.status === 'loss';
-                      const isPending = bet.status === 'pending';
-                      const barHeight = `${bet.height}%`;
-                      
-                      return (
-                        <div key={idx} className="flex-1 flex flex-col items-center justify-center h-full relative">
-                          {/* Win bars go up, loss bars go down */}
-                          <div className="absolute top-0 bottom-0 left-0 right-0 flex flex-col items-center justify-center">
-                            {isWin && (
-                              <div 
-                                className="w-full bg-green-500 shadow-lg shadow-green-500/50 rounded-t-lg transition-all duration-300 relative flex items-center justify-center"
-                                style={{ 
-                                  height: barHeight,
-                                  marginBottom: '50%'
-                                }}
-                              >
-                                {/* Odds label inside bar */}
-                                <span className="text-[8px] font-bold text-white absolute transform -rotate-90 whitespace-nowrap">
-                                  {bet.odds > 0 ? `+${bet.odds}` : bet.odds}
-                                </span>
-                              </div>
-                            )}
-                            {isLoss && (
-                              <div 
-                                className="w-full bg-red-500 shadow-lg shadow-red-500/50 rounded-b-lg transition-all duration-300 relative flex items-center justify-center"
-                                style={{ 
-                                  height: barHeight,
-                                  marginTop: '50%'
-                                }}
-                              >
-                                {/* Odds label inside bar */}
-                                <span className="text-[8px] font-bold text-white absolute transform -rotate-90 whitespace-nowrap">
-                                  {bet.odds > 0 ? `+${bet.odds}` : bet.odds}
-                                </span>
-                              </div>
-                            )}
-                            {isPending && (
-                              <div 
-                                className="w-full bg-muted/30 rounded transition-all duration-300"
-                                style={{ 
-                                  height: barHeight,
-                                  opacity: 0.3
-                                }}
-                              />
-                            )}
-                          </div>
-                          
-                          {/* Label at bottom */}
-                          <span className={`text-[10px] font-bold absolute -bottom-1 ${
-                            isWin 
-                              ? 'text-green-500' 
-                              : isLoss
-                              ? 'text-red-500'
-                              : 'text-muted-foreground'
-                          }`}>
-                            {isWin ? 'W' : isLoss ? 'L' : '-'}
-                          </span>
-                        </div>
-                      );
-                    })}
+                  {/* Right: Money Stats */}
+                  <div className="flex-1 space-y-3">
+                    {/* Total Won/Lost */}
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-semibold mb-1">
+                        {(totalWon || (totalWagered || 1000) * 1.125) - (totalWagered || 1000) >= 0 ? 'Total Won' : 'Total Lost'}
+                      </p>
+                      <p className={`text-3xl font-black ${(totalWon || (totalWagered || 1000) * 1.125) - (totalWagered || 1000) >= 0 ? 'text-green-500' : 'text-red-500'} drop-shadow-[0_0_10px_rgba(34,197,94,0.3)]`}>
+                        {(totalWon || (totalWagered || 1000) * 1.125) - (totalWagered || 1000) >= 0 ? '+' : ''}${(((totalWon || (totalWagered || 1000) * 1.125) - (totalWagered || 1000))).toFixed(0)}
+                      </p>
+                    </div>
+                    
+                    {/* Total Wagered */}
+                    <div className="flex items-center justify-between gap-2 bg-card/40 backdrop-blur-sm rounded-lg p-2 border border-border/30">
+                      <div>
+                        <p className="text-[9px] text-muted-foreground uppercase tracking-wide">Total Wagered</p>
+                        <p className="text-sm font-bold text-foreground">${(totalWagered || 1000).toFixed(0)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[9px] text-muted-foreground uppercase tracking-wide">Total Returned</p>
+                        <p className="text-sm font-bold text-foreground">${(totalWon || (totalWagered || 1000) * 1.125).toFixed(0)}</p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
