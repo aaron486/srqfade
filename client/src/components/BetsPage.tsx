@@ -1274,35 +1274,6 @@ export const BetsPage = () => {
                   
                   return (
                     <Card key={game.id} className={`overflow-hidden transition-all ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
-                      <CardHeader className={`pb-3 ${gameLive ? 'bg-gradient-to-r from-red-950/30 to-transparent' : 'bg-muted/30'}`}>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-xs">
-                              {game.sport_title}
-                            </Badge>
-                            {gameLive && (
-                              <Badge variant="destructive" className="text-xs animate-pulse flex items-center gap-1">
-                                <Circle className="w-2 h-2 fill-white" /> LIVE
-                              </Badge>
-                            )}
-                          </div>
-                          <span className={`text-xs font-medium ${gameLive ? 'text-red-500' : 'text-muted-foreground'}`}>
-                            {formatGameTime(game.commence_time)}
-                          </span>
-                        </div>
-                        <CardTitle className="text-base mt-2">
-                          {game.away_team} @ {game.home_team}
-                        </CardTitle>
-                        {gameLive && game.scores && (
-                          <div className="mt-2 flex items-center justify-center gap-3 text-xl font-black">
-                            <span className="text-foreground">{game.away_team.split(' ').pop()}</span>
-                            <span className="text-red-500">{game.scores.away_score}</span>
-                            <span className="text-muted-foreground">-</span>
-                            <span className="text-red-500">{game.scores.home_score}</span>
-                            <span className="text-foreground">{game.home_team.split(' ').pop()}</span>
-                          </div>
-                        )}
-                      </CardHeader>
                       <CardContent className="p-4 space-y-6">
                         {/* Moneyline */}
                         {h2hMarket && awayML && homeML && (() => {
