@@ -1,4 +1,4 @@
-import { User, Receipt } from 'lucide-react';
+import { User, Receipt, BarChart3 } from 'lucide-react';
 
 interface BottomNavProps {
   activeView: string;
@@ -6,9 +6,9 @@ interface BottomNavProps {
 }
 
 export const BottomNav = ({ activeView, onViewChange }: BottomNavProps) => {
-  // v0.0: Simple 2-tab navigation - Bets, Profile
   const navItems = [
     { id: 'bets', icon: Receipt, label: 'Bets' },
+    { id: 'analytics', icon: BarChart3, label: 'Analytics' },
     { id: 'profile', icon: User, label: 'Profile' },
   ];
 

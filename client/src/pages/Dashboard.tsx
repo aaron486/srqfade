@@ -4,6 +4,7 @@ import { Navigate } from '@/hooks/useRouter';
 import { FeedContent } from '@/components/FeedContent';
 import { BetsPage } from '@/components/BetsPage';
 import { ProfileView } from '@/components/ProfileView';
+import { AnalyticsPage } from '@/components/AnalyticsPage';
 import { BottomNav } from '@/components/BottomNav';
 import BetStoriesBar from '@/components/BetStoriesBar';
 import LiveOddsBar from '@/components/LiveOddsBar';
@@ -41,13 +42,18 @@ const Dashboard = () => {
     }
   }, [activeView]);
 
-  // v0.0: Simple view renderer - Bets, Profile only
   const renderView = useMemo(() => {
     switch (activeView) {
       case 'profile':
         return (
           <div className="h-full overflow-y-auto">
             <ProfileView />
+          </div>
+        );
+      case 'analytics':
+        return (
+          <div className="h-full overflow-hidden">
+            <AnalyticsPage />
           </div>
         );
       case 'bets':
@@ -107,8 +113,8 @@ const Dashboard = () => {
         </div>
       </div>
       
-      {/* Top Bars - Stories & Live Odds - Hidden for profile view */}
-      {activeView !== 'profile' && (
+      {/* Top Bars - Stories & Live Odds - Hidden for profile and analytics views */}
+      {activeView !== 'profile' && activeView !== 'analytics' && (
         <div className="flex-shrink-0">
           <BetStoriesBar />
           <LiveOddsBar onBetClick={handleBetClick} />
