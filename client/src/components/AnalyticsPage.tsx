@@ -259,24 +259,25 @@ export const AnalyticsPage = () => {
 
         {/* FADE Score Hero Card */}
         <Card 
-          className={`relative overflow-hidden border ${scoreColors.border}`}
-          style={{ 
-            background: `linear-gradient(to br, ${scoreColors.bg})`,
-            boxShadow: scoreColors.glow
-          }}
+          className="relative overflow-hidden bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-2 border-white/20 backdrop-blur-sm glow-fade"
         >
-          <div className={`absolute inset-0 bg-gradient-to-r ${scoreColors.gradient} opacity-5`} />
           <CardContent className="relative p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">
-                  Your FADE Score
-                </p>
-                <div className={`flex items-center gap-3 ${scoreColors.text}`}>
-                  <IconComponent className="w-10 h-10" />
-                  <span className="text-5xl font-black">{fadeScore.toFixed(1)}</span>
+                <div className="flex items-center gap-2 mb-2">
+                  <Flame className="w-4 h-4 text-red-500" />
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
+                    Your FADE Score
+                  </p>
+                  <Snowflake className="w-4 h-4 text-blue-400" />
                 </div>
-                <Badge variant="outline" className={`mt-3 ${scoreColors.text} border-current`}>
+                <div className="flex items-center gap-3">
+                  <span className="text-5xl font-black fade-text-gradient">{fadeScore.toFixed(1)}</span>
+                </div>
+                <Badge 
+                  variant="outline" 
+                  className={`mt-3 ${scoreColors.text} border-current bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10`}
+                >
                   {tier.tier} • {tier.description}
                 </Badge>
               </div>
