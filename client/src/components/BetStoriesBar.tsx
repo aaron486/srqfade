@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus } from 'lucide-react';
+import { Plus, Upload, Receipt } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -233,24 +233,22 @@ const BetStoriesBar = () => {
       <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-4 p-2">
-            {/* Add Story Button */}
+            {/* Upload Bet Button */}
             <button
               onClick={() => setShowUpload(true)}
               className="flex flex-col items-center gap-2 flex-shrink-0"
               data-testid="button-add-story"
             >
-              <div className="relative">
-                <Avatar className="w-16 h-16 border-2 border-dashed border-primary/50">
-                  <AvatarImage src={user.user_metadata?.avatar_url} />
-                  <AvatarFallback>
-                    {user.user_metadata?.display_name?.[0] || user.email?.[0] || 'U'}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="absolute bottom-0 right-0 w-5 h-5 bg-primary rounded-full flex items-center justify-center">
-                  <Plus className="w-3 h-3 text-primary-foreground" />
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20 border-2 border-dashed border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-red-500/30 hover:via-purple-500/30 hover:to-blue-500/30 transition-all">
+                <div className="flex flex-col items-center gap-0.5">
+                  <Upload className="w-5 h-5 text-primary" />
+                  <Receipt className="w-4 h-4 text-primary/70" />
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-red-500 to-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                  <Plus className="w-3.5 h-3.5 text-white" />
                 </div>
               </div>
-              <span className="text-xs font-medium">Upload Bet</span>
+              <span className="text-xs font-bold text-primary">Upload Bet</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
