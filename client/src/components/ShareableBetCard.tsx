@@ -663,12 +663,16 @@ export const ShareableBetCard = ({
                                 You are in the top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors
                               </span>
                             ) : (
-                              <p className="text-xs text-white/70">{scoreColors.description}</p>
+                              <span className="inline-block px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-xs font-bold text-white border border-white/20">
+                                You are in the top 50% of all bettors
+                              </span>
                             )}
                           </div>
-                          <p className="text-xs text-white/50 mt-1">
-                            {mostSuccessfulSport ? `Best at ${abbreviateSport(mostSuccessfulSport)}` : tier.description}
-                          </p>
+                          {mostSuccessfulSport && (
+                            <p className="text-xs text-white/50 mt-1">
+                              Best at {abbreviateSport(mostSuccessfulSport)}
+                            </p>
+                          )}
                         </div>
                       </div>
                     </div>
