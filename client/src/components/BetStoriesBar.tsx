@@ -258,43 +258,9 @@ const BetStoriesBar = () => {
 
   return (
     <>
-      {/* Header with Stats */}
-      <div className="flex items-center justify-between mb-4 px-2">
+      {/* Header */}
+      <div className="mb-4 px-2">
         <h2 className="text-lg font-bold">Stories</h2>
-        <div className="flex items-center gap-3">
-          {/* FADE Score */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">FADE Score</span>
-            <Badge 
-              variant="outline" 
-              className="bg-primary/10 text-primary border-primary/30 font-bold"
-              data-testid="badge-fade-score"
-            >
-              {formatFadeScore(userProfile?.fade_score || 5.0)}
-            </Badge>
-          </div>
-
-          {/* Total Profit/Loss */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">Total</span>
-            <Badge 
-              variant="outline"
-              className={`font-bold ${
-                isProfit 
-                  ? 'bg-green-500/10 text-green-500 border-green-500/30' 
-                  : 'bg-red-500/10 text-red-500 border-red-500/30'
-              }`}
-              data-testid="badge-total-profit-loss"
-            >
-              {isProfit ? (
-                <TrendingUp className="w-3 h-3 mr-1" />
-              ) : (
-                <TrendingDown className="w-3 h-3 mr-1" />
-              )}
-              {isProfit ? '+' : ''}${totalProfitLoss.toFixed(0)}
-            </Badge>
-          </div>
-        </div>
       </div>
 
       <div className="mb-6">
