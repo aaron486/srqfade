@@ -112,6 +112,23 @@ export const ShareableBetCard = ({
     return odds > 0 ? `+${odds}` : odds.toString();
   };
 
+  const calculateFadePercentage = (odds: number): number => {
+    // Calculate implied probability of winning
+    let impliedWinProbability: number;
+    
+    if (odds > 0) {
+      // Positive odds (underdog): implied win % = 100 / (odds + 100)
+      impliedWinProbability = (100 / (odds + 100)) * 100;
+    } else {
+      // Negative odds (favorite): implied win % = |odds| / (|odds| + 100)
+      const absOdds = Math.abs(odds);
+      impliedWinProbability = (absOdds / (absOdds + 100)) * 100;
+    }
+    
+    // FADE % is the probability the bet LOSES (doesn't hit)
+    return 100 - impliedWinProbability;
+  };
+
   const calculatePayout = () => {
     const stake = bet.stake_units;
     const odds = bet.odds;
@@ -957,8 +974,8 @@ export const ShareableBetCard = ({
                       
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <p className="text-xs text-white/60 mb-1">Odds</p>
-                          <p className="text-lg font-bold text-primary">{formatOdds(bet.odds)}</p>
+                          <p className="text-xs text-white/60 mb-1">FADE %</p>
+                          <p className="text-lg font-bold text-accent">{calculateFadePercentage(bet.odds).toFixed(1)}%</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-white/60 mb-1">To Win</p>
