@@ -7,7 +7,7 @@ import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
 import BetConfirmation from './BetConfirmation';
-import BetForm from './BetForm';
+import { BetForm } from './BetForm';
 import { ShareableBetCard } from './ShareableBetCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
