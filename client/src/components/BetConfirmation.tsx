@@ -83,10 +83,23 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
         .from('profiles')
         .select('*', { count: 'exact', head: true });
 
+      // Calculate average bet size
+      const { data: userBets } = await supabase
+        .from('bets')
+        .select('stake_units')
+        .eq('user_id', user.id);
+
+      let averageBetSize = null;
+      if (userBets && userBets.length > 0) {
+        const totalStake = userBets.reduce((sum, bet) => sum + (bet.stake_units || 0), 0);
+        averageBetSize = totalStake / userBets.length;
+      }
+
       return {
         ...profile,
         user_rank: (higherRanked ?? 0) + 1,
         total_users: totalUsers ?? 0,
+        average_bet_size: averageBetSize,
       };
     },
     enabled: !!user?.id,
@@ -321,6 +334,7 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
               mostSuccessfulSport={profileData?.most_successful_sport}
               overallRank={profileData?.user_rank}
               totalUsers={profileData?.total_users}
+              averageBetSize={profileData?.average_bet_size || undefined}
             />
           </DialogContent>
         </Dialog>
