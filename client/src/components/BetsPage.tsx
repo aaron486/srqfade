@@ -1146,11 +1146,17 @@ export const BetsPage = () => {
                                   variant="outline"
                                   size="sm"
                                   className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(game, `Over ${over.point}`, over.price, 'Total')}
+                                  onClick={() => handleQuickBet(
+                                    game, 
+                                    `${game.away_team} vs ${game.home_team} will score More than ${over.point} points`, 
+                                    over.price, 
+                                    'Total'
+                                  )}
+                                  data-testid={`button-tail-${game.id}`}
                                 >
-                                  <span className="text-xs mb-1">Over</span>
+                                  <span className="text-xs mb-1 font-semibold">TAIL</span>
                                   <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">{over.point}</span>
+                                    <span className="font-bold text-sm">O {over.point}</span>
                                     <span className="text-xs">({formatOdds(over.price)})</span>
                                   </div>
                                 </Button>
@@ -1160,11 +1166,17 @@ export const BetsPage = () => {
                                   variant="outline"
                                   size="sm"
                                   className="w-full flex-col h-auto py-2 hover:bg-primary hover:text-primary-foreground"
-                                  onClick={() => handleQuickBet(game, `Under ${under.point}`, under.price, 'Total')}
+                                  onClick={() => handleQuickBet(
+                                    game, 
+                                    `${game.away_team} vs ${game.home_team} will score Less than ${under.point} points`, 
+                                    under.price, 
+                                    'Total'
+                                  )}
+                                  data-testid={`button-fade-${game.id}`}
                                 >
-                                  <span className="text-xs mb-1">Under</span>
+                                  <span className="text-xs mb-1 font-semibold">FADE</span>
                                   <div className="flex items-center gap-1">
-                                    <span className="font-bold text-sm">{under.point}</span>
+                                    <span className="font-bold text-sm">U {under.point}</span>
                                     <span className="text-xs">({formatOdds(under.price)})</span>
                                   </div>
                                 </Button>
