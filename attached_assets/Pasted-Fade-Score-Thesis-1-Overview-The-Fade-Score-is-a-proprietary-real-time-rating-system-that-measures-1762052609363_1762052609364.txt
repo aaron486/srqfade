@@ -1,0 +1,151 @@
+Fade Score Thesis
+1. Overview
+The Fade Score is a proprietary, real-time rating system that measures every bettor’s skill, sharpness, and influence on a 1.0 – 10.0 scale.
+ Unlike traditional leaderboards that reset weekly or track only win rate, the Fade Score is a living performance identity—a fluid number that moves continuously based on a user’s recent outcomes, betting intelligence, and community impact.
+It captures not only whether a user wins, but how well they bet—rewarding smart, value-driven behavior and penalizing luck, inactivity, or poor market timing.
+The Fade Score is the foundation of Fade’s gamified ecosystem. It transforms betting into a measurable, shareable competition built on real-time feedback and social proof.
+
+2. Purpose
+Fade’s mission is to make sports betting social, transparent, and competitive.
+ The Fade Score drives that vision by providing a single, dynamic metric that reflects both performance and momentum.
+It motivates users to:
+Bet smarter by rewarding +EV and CLV performance.
+
+
+Stay active through real-time feedback loops.
+
+
+Engage socially by sharing their scores, tracking momentum, and comparing performance.
+
+
+Ultimately, the Fade Score turns betting into a game of progress and reputation, not just chance.
+
+3. Scale Definition
+Each user’s Fade Score ranges from 1.0 to 10.0, representing their current betting form and intelligence.
+Score
+Tier
+Meaning
+1.0 – 3.0
+Cold
+Below-average performance, losing streaks, or low engagement
+4.0 – 6.0
+Active
+Average bettor performance; mixed ROI and accuracy
+7.0 – 8.5
+Hot
+Positive ROI, strong EV/CLV, consistent decision-making
+8.6 – 9.5
+Sharp
+Consistently beating the market; respected by other users
+9.6 – 10.0
+Elite
+Top 1% of Fade users; exceptional accuracy and influence
+
+Scores fluctuate fluidly—rising and falling with every wager, prediction, and interaction.
+
+4. Core Pillars of the Fade Score
+Pillar
+Weight
+Description
+Performance
+40%
+Measures accuracy, ROI, and difficulty of wins.
+Market Efficiency
+25%
+Evaluates EV, CLV, and line timing to gauge sharpness.
+Momentum & Recency
+20%
+Reflects current form and streaks; decays over time.
+Social & Predictive Influence
+15%
+Captures community impact—how others tail, fade, and engage with your bets.
+
+Each pillar updates dynamically to ensure the score reflects what’s happening now, not what happened last month.
+
+5. Data Inputs and Metrics
+A. Performance (40%)
+Evaluates raw betting outcomes and success rate.
+ Key inputs include:
+Win Rate (WR): Percentage of successful bets.
+
+
+Return on Investment (ROI): Profit per unit wagered.
+
+
+Bet Difficulty Index: Weighted by average odds; hitting +250 carries more weight than -120.
+
+
+Bet Mix: Distribution between straights, parlays, and live wagers.
+
+
+Purpose: Rewards users who win consistently and intelligently, not those relying on luck.
+
+B. Market Efficiency (25%)
+Measures how effectively a bettor identifies market inefficiencies and captures value.
+ Key inputs include:
+Expected Value (EV): Difference between implied probability and actual win probability.
+
+
+Closing Line Value (CLV): Compares the odds you bet to the closing market line.
+
+
+Line Timing Efficiency: Scored on how early or late bets are placed relative to line movement.
+
+
+Best Value Bet Capture: Percentage of bets placed at better prices than market consensus.
+
+
+Purpose: Identifies “sharp” bettors who consistently beat the line and find +EV positions.
+
+C. Momentum & Recency (20%)
+Represents form, streaks, and hot/cold cycles.
+ Key inputs include:
+Last 10 Bets Record: Weighted for recency.
+
+
+Rolling ROI Trend: Tracks short-term improvement or decline.
+
+
+Hot Streak Multiplier: Increases score gain for sustained winning runs.
+
+
+Recency Decay: Older bets lose 3–5% of influence per day.
+
+
+Purpose: Keeps the Fade Score alive—recent activity matters most. Every new outcome nudges the score up or down.
+
+D. Social & Predictive Influence (15%)
+Measures how users affect the broader Fade community through engagement and predictive accuracy.
+ Key inputs include:
+Tail Accuracy: How often your shared bets hit for followers.
+
+
+Fade Accuracy: When users fade you, how often they lose.
+
+
+Predictive Voting Accuracy: How well your Tail/Fade votes on others’ bets perform.
+
+
+Engagement Index: Tails, comments, reposts, and shares on your bet cards.
+
+
+Purpose: Gamifies social clout—your influence in the ecosystem increases your score.
+
+6. Live Scoring Behavior
+The Fade Score updates continuously in real time.
+Win Event: Immediate positive movement based on EV, odds difficulty, and ROI.
+
+
+Loss Event: Instant reduction in score; magnitude scaled to risk & recent streak.
+
+
+Inactivity Decay: If no bets or votes occur, the score gradually drops 0.01 – 0.05 points per day.
+
+
+Streak Momentum: Consecutive wins compound temporary bonuses.
+
+
+CLV & EV Adjustments: If users consistently beat the market, their baseline slowly trends upward even through variance.
+
+
+The result is a living number that mirrors your real-time betting identity—always in motion, never static.
