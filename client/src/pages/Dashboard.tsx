@@ -20,12 +20,12 @@ const Dashboard = () => {
   const { user, loading, userProfile } = useAuth();
   const [activeView, setActiveView] = useState('bets');
   
-  const getFadeTier = (score: number): { tier: string; color: string } => {
-    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400' };
-    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400' };
-    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400' };
-    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400' };
-    return { tier: 'Cold', color: 'text-cyan-400' };
+  const getFadeTier = (score: number): { tier: string; color: string; percentile: string } => {
+    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400', percentile: 'Top 1%' };
+    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400', percentile: 'Top 10%' };
+    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400', percentile: 'Top 30%' };
+    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400', percentile: 'Top 70%' };
+    return { tier: 'Cold', color: 'text-cyan-400', percentile: 'Bottom 30%' };
   };
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
@@ -113,7 +113,7 @@ const Dashboard = () => {
       
       {/* App Header with Logo */}
       <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
-        <div className="flex items-center justify-center gap-3 h-14 px-4">
+        <div className="flex items-center justify-between h-14 px-4">
           <img 
             src={fadeLogo} 
             alt="FADE" 
@@ -122,21 +122,28 @@ const Dashboard = () => {
           />
           {userProfile && (() => {
             const score = userProfile?.fade_score || 5.0;
-            const { tier, color } = getFadeTier(score);
+            const { tier, color, percentile } = getFadeTier(score);
             return (
               <div 
-                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-red-500/20 via-purple-500/20 to-blue-500/20 border border-white/20 backdrop-blur-sm"
+                className="relative flex flex-col items-end gap-0.5"
                 data-testid="badge-dashboard-fade-score"
               >
-                <Flame className="w-3.5 h-3.5 text-red-500" />
-                <div className="flex items-center gap-1">
-                  <span className={`text-xs font-bold ${color}`}>{tier}</span>
-                  <span className="text-white/50 text-xs">•</span>
-                  <span className="text-sm font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
-                    {score.toFixed(1)}
-                  </span>
+                <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-red-500/20 via-purple-500/20 to-blue-500/20 border border-white/20 backdrop-blur-sm">
+                  <Flame className="w-3 h-3 text-red-500" />
+                  <div className="flex items-center gap-1">
+                    <span className={`text-xs font-bold ${color}`}>{tier}</span>
+                    <span className="text-white/50 text-xs">•</span>
+                    <span className="text-sm font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                      {score.toFixed(1)}
+                    </span>
+                  </div>
+                  <Snowflake className="w-3 h-3 text-blue-400" />
                 </div>
-                <Snowflake className="w-3.5 h-3.5 text-blue-400" />
+                <div className="flex items-center gap-1 px-2">
+                  <span className="text-[10px] text-muted-foreground font-medium">FADE Score</span>
+                  <span className="text-white/50 text-[10px]">•</span>
+                  <span className="text-[10px] text-primary font-bold">{percentile}</span>
+                </div>
               </div>
             );
           })()}
