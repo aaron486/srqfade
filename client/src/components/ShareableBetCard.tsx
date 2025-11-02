@@ -643,7 +643,7 @@ export const ShareableBetCard = ({
                           </p>
                           <p className="text-xs text-white/70 mt-0.5">
                             {overallRank && totalUsers ? (
-                              <>Top {Math.ceil((overallRank / totalUsers) * 100)}% globally</>
+                              <span className="font-bold">Top {Math.ceil((overallRank / totalUsers) * 100)}% of all FADE users</span>
                             ) : (
                               <>{scoreColors.description}</>
                             )}
