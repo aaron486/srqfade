@@ -614,7 +614,7 @@ export const ShareableBetCard = ({
 
   return (
     <div 
-      className={`min-h-screen max-h-screen overflow-y-auto -m-6 p-6 ${
+      className={`w-full ${
         bet.status === 'win' 
           ? 'animate-bg-pulse-green' 
           : bet.status === 'loss' 
@@ -622,7 +622,7 @@ export const ShareableBetCard = ({
           : ''
       }`}
     >
-      <div className="space-y-4 w-full max-w-md mx-auto pb-6">
+      <div className="space-y-4 w-full max-w-md mx-auto">
         {/* Enhanced Page Navigation */}
         <div className="space-y-3">
           {/* Page Labels with Icons */}
@@ -1442,9 +1442,15 @@ export const ShareableBetCard = ({
                   <p className="text-xs text-center text-muted-foreground mb-3 font-medium">
                     Live Shareable Link
                   </p>
-                  <code className="block text-xs bg-muted/30 px-3 py-3 rounded-lg text-center break-all font-mono border border-border/30" data-testid="text-share-url">
+                  <a 
+                    href={getBetUrl()} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="block text-xs bg-muted/30 px-3 py-3 rounded-lg text-center break-all font-mono border border-border/30 hover:bg-muted/50 hover:border-primary/30 transition-colors text-primary underline"
+                    data-testid="link-share-url"
+                  >
                     {getBetUrl()}
-                  </code>
+                  </a>
                 </div>
               )}
             </Card>
