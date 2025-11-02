@@ -122,6 +122,12 @@ const BetStoryViewer = ({
     setIsPaused(true);
     
     try {
+      console.log('[BetStoryViewer] Starting tail bet creation...', {
+        userId: user.id,
+        betId: story.betId,
+        userName: story.userName
+      });
+      
       // Create tail bet directly
       const { data: newBet, error } = await supabase
         .from('bets')
@@ -142,16 +148,24 @@ const BetStoryViewer = ({
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('[BetStoryViewer] Supabase error:', error);
+        throw error;
+      }
+
+      console.log('[BetStoryViewer] Tail bet created successfully:', newBet);
 
       toast({
         title: 'Tailed!',
         description: `Successfully tailed ${story.userName}'s pick`,
       });
       
-      onClose();
+      // Small delay to ensure toast is visible before closing
+      setTimeout(() => {
+        onClose();
+      }, 500);
     } catch (error) {
-      console.error('Error creating tail bet:', error);
+      console.error('[BetStoryViewer] Error creating tail bet:', error);
       toast({
         title: 'Error',
         description: 'Failed to tail this bet. Please try again.',
@@ -173,10 +187,21 @@ const BetStoryViewer = ({
     setIsPaused(true);
     
     try {
+      console.log('[BetStoryViewer] Starting fade bet creation...', {
+        userId: user.id,
+        betId: story.betId,
+        userName: story.userName
+      });
+      
       // Calculate inverted odds for fade
       const invertedOdds = story.betDetails.odds > 0 
         ? -story.betDetails.odds 
         : Math.abs(story.betDetails.odds);
+      
+      console.log('[BetStoryViewer] Creating fade bet with odds:', {
+        original: story.betDetails.odds,
+        inverted: invertedOdds
+      });
       
       // Create fade bet directly
       const { data: newBet, error } = await supabase
@@ -198,16 +223,24 @@ const BetStoryViewer = ({
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('[BetStoryViewer] Supabase error:', error);
+        throw error;
+      }
+
+      console.log('[BetStoryViewer] Fade bet created successfully:', newBet);
 
       toast({
         title: 'Faded!',
         description: `Successfully faded ${story.userName}'s pick`,
       });
       
-      onClose();
+      // Small delay to ensure toast is visible before closing
+      setTimeout(() => {
+        onClose();
+      }, 500);
     } catch (error) {
-      console.error('Error creating fade bet:', error);
+      console.error('[BetStoryViewer] Error creating fade bet:', error);
       toast({
         title: 'Error',
         description: 'Failed to fade this bet. Please try again.',
