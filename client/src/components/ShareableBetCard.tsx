@@ -657,11 +657,12 @@ export const ShareableBetCard = ({
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
                             {mostSuccessfulSport ? `${abbreviateSport(mostSuccessfulSport)} Expert` : favoriteTeam || `${abbreviateSport(bet.sport)} Expert`}
                           </p>
-                          {overallRank && totalUsers && (
-                            <p className="text-xs text-white/70 mt-2">
-                              You are in the top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors
-                            </p>
-                          )}
+                          <p className="text-xs text-white/70 mt-2">
+                            You are in the top {overallRank && totalUsers 
+                              ? Math.ceil((overallRank / totalUsers) * 100)
+                              : Math.ceil((10 - (fadeScore || 5.0)) * 10)
+                            }% of all bettors
+                          </p>
                           {mostSuccessfulSport && (
                             <p className="text-xs text-white/50 mt-1">
                               Best at {abbreviateSport(mostSuccessfulSport)}
