@@ -82,7 +82,14 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
   - Performance breakdown by sport with win rates
   - Mobile-optimized with ScrollArea for full analytics view
 - **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and FADE Score. The FADE Score is a recency-weighted blend of edge, execution, discipline, and consistency, calculated from betting performance.
+  - **Add Friend Feature**: Button directly below "Edit Profile" that opens a dialog for adding friends by username search. Validates usernames, prevents self-friending, and checks for existing friend requests.
 - **Navigation**: Three-tab `BottomNav` (Bets, Analytics, Profile).
+- **Editable Stake Amounts**: All bet cards in the Games tab now have editable stake amounts with +/- buttons:
+  - Independent stake tracking for each game's bet types (Moneyline, Spread, Totals)
+  - Minimum stake of $1
+  - Return value automatically recalculates based on odds and stake
+  - Persistent across accordion expansions/collapses
+- **FADE Logo Branding**: All FADE action buttons display the FADE logo image (Fade Black_1761882235365.png) instead of text, maintaining consistent branding across all bet types.
 
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is deliberately lean to focus on validating the core sharing and engagement loop.
