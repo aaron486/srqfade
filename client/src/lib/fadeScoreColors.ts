@@ -55,11 +55,11 @@ export function getFadeScoreColors(score: number): FadeScoreColor {
   if (clampedScore < 8.6) {
     const intensity = (clampedScore - 7.0) / 1.5; // 0.0 at 7.0, 1.0 at 8.5
     return {
-      background: `rgba(34, 197, 94, ${0.1 + intensity * 0.15})`, // green-500
-      text: 'text-green-400',
-      glow: `0 0 ${15 + intensity * 15}px rgba(34, 197, 94, ${0.3 + intensity * 0.3})`,
-      gradient: 'from-green-500 via-emerald-400 to-yellow-400',
-      border: 'border-green-500/40',
+      background: `rgba(234, 179, 8, ${0.1 + intensity * 0.15})`, // yellow-500
+      text: 'text-yellow-400',
+      glow: `0 0 ${15 + intensity * 15}px rgba(234, 179, 8, ${0.3 + intensity * 0.3})`,
+      gradient: 'from-yellow-500 via-yellow-400 to-amber-400',
+      border: 'border-yellow-500/40',
       description: intensity > 0.5 ? 'Heating Up' : 'Warming',
       icon: 'trending-up'
     };
