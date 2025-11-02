@@ -42,12 +42,31 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState(betDetails);
+  const [formData, setFormData] = useState({
+    sport: betDetails.sport || '',
+    event_name: betDetails.event_name || '',
+    market: betDetails.market || '',
+    selection: betDetails.selection || '',
+    odds: betDetails.odds || '',
+    stake_units: betDetails.stake_units || '',
+    notes: betDetails.notes || '',
+    image_url: betDetails.image_url || ''
+  });
 
   // Update form data when betDetails prop changes (e.g., from OCR)
   useEffect(() => {
     console.log('[BetConfirmation] Received betDetails:', betDetails);
-    setFormData(betDetails);
+    // Ensure all required fields have at least empty strings (not undefined)
+    setFormData({
+      sport: betDetails.sport || '',
+      event_name: betDetails.event_name || '',
+      market: betDetails.market || '',
+      selection: betDetails.selection || '',
+      odds: betDetails.odds || '',
+      stake_units: betDetails.stake_units || '',
+      notes: betDetails.notes || '',
+      image_url: betDetails.image_url || ''
+    });
   }, [betDetails]);
 
   const handleChange = (field: string, value: string) => {

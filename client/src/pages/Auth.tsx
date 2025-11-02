@@ -7,7 +7,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Checkbox } from '@/components/ui/checkbox';
 import { AlertCircle, Check } from 'lucide-react';
-import { FaApple } from 'react-icons/fa';
 import { useAuth, emailSchema, passwordSchema, usernameSchema } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import fadeLogo from "@assets/Fade Black_1761882235365.png";
@@ -20,7 +19,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-  const { signIn, signUp, signInWithApple, user } = useAuth();
+  const { signIn, signUp, user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
   
@@ -165,26 +164,6 @@ const Auth = () => {
     }
   };
 
-  const handleAppleSignIn = async () => {
-    // v0.0: Age gate check for OAuth
-    if (!ageConfirmed) {
-      toast({
-        title: "Age Verification Required",
-        description: "You must be 21+ to use FADE",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await signInWithApple();
-    } catch (error) {
-      // Error handled in context
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-background overflow-hidden flex items-center justify-center p-4 relative">
@@ -278,7 +257,7 @@ const Auth = () => {
               <CardHeader>
                 <CardTitle className="text-2xl">Create Account</CardTitle>
                 <CardDescription className="text-foreground/70">
-                  Sign up with Apple or email - fast and secure
+                  Sign up and start sharing your picks
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -297,29 +276,6 @@ const Auth = () => {
                   >
                     I confirm that I am 21 years of age or older
                   </label>
-                </div>
-
-                {/* OAuth Buttons */}
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleAppleSignIn}
-                  disabled={loading || !ageConfirmed}
-                  className="w-full h-12 font-semibold text-base border-2"
-                  data-testid="button-apple-signin"
-                >
-                  <FaApple className="mr-2 h-5 w-5" />
-                  Continue with Apple
-                </Button>
-
-                {/* Divider */}
-                <div className="relative">
-                  <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t border-muted-foreground/20" />
-                  </div>
-                  <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Or continue with email</span>
-                  </div>
                 </div>
 
                 {/* Email/Password Form */}

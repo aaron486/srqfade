@@ -152,23 +152,19 @@ const BetImageUpload: React.FC<BetImageUploadProps> = ({ onBetExtracted, onCance
         console.log('OCR extracted data:', betDetails);
 
         if (betDetails) {
-          // Validate and normalize OCR data with intelligent defaults
-          const normalizedData = {
-            sport: betDetails.sport?.trim() || 'NFL',
-            event_name: betDetails.event_name?.trim() || '',
-            selection: betDetails.selection?.trim() || '',
-            market: betDetails.market?.trim() || 'ML',
-            line: betDetails.line?.trim() || '',
-            odds: betDetails.odds?.toString().trim() || '-110',
-            stake_units: betDetails.stake_units?.toString() || '1',
-            potential_payout: betDetails.potential_payout?.toString() || '',
-            notes: betDetails.notes?.trim() || '',
-            image_url: publicUrl,
-            sportsbook: betDetails.sportsbook?.trim() || '',
-            confidence: betDetails.confidence || 50,
-            raw_text: betDetails.raw_text || '',
-            needs_confirmation: betDetails.needs_confirmation || false
+          // Only send what OCR actually extracted - no defaults for missing fields
+          const normalizedData: any = {
+            image_url: publicUrl, // Always include the uploaded image
           };
+
+          // Only add fields that OCR successfully extracted
+          if (betDetails.sport?.trim()) normalizedData.sport = betDetails.sport.trim();
+          if (betDetails.event_name?.trim()) normalizedData.event_name = betDetails.event_name.trim();
+          if (betDetails.selection?.trim()) normalizedData.selection = betDetails.selection.trim();
+          if (betDetails.market?.trim()) normalizedData.market = betDetails.market.trim();
+          if (betDetails.odds) normalizedData.odds = betDetails.odds.toString().trim();
+          if (betDetails.stake_units) normalizedData.stake_units = betDetails.stake_units.toString();
+          if (betDetails.notes?.trim()) normalizedData.notes = betDetails.notes.trim();
           
           // Check if we got the critical required fields
           const hasRequiredFields = 
