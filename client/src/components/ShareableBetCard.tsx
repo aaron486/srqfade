@@ -583,13 +583,22 @@ export const ShareableBetCard = ({
   // Ensure fadeScore is in valid range (1.0-10.0)
   const validatedFadeScore = Math.min(10.0, Math.max(1.0, fadeScore || 5.0));
   
-  const leaderboardData = [
-    { rank: 1, username: 'CryptoKing', fadeScore: 8.7, isCurrentUser: false },
-    { rank: 2, username: username || 'You', fadeScore: validatedFadeScore, isCurrentUser: true },
-    { rank: 3, username: 'SharpShooter', fadeScore: 6.8, isCurrentUser: false },
-    { rank: 4, username: 'BetMaster', fadeScore: 6.2, isCurrentUser: false },
-    { rank: 5, username: 'TheFader', fadeScore: 5.8, isCurrentUser: false },
+  // Create unsorted leaderboard with avatars
+  const unsortedLeaderboard = [
+    { username: 'CryptoKing', fadeScore: 8.7, isCurrentUser: false, avatarUrl: null },
+    { username: username || 'KingAaron', fadeScore: validatedFadeScore, isCurrentUser: true, avatarUrl: avatarUrl },
+    { username: 'SharpShooter', fadeScore: 6.8, isCurrentUser: false, avatarUrl: null },
+    { username: 'BetMaster', fadeScore: 6.2, isCurrentUser: false, avatarUrl: null },
+    { username: 'TheFader', fadeScore: 5.8, isCurrentUser: false, avatarUrl: null },
   ];
+  
+  // Sort by fadeScore (highest first) and assign ranks
+  const leaderboardData = unsortedLeaderboard
+    .sort((a, b) => b.fadeScore - a.fadeScore)
+    .map((player, index) => ({
+      ...player,
+      rank: index + 1
+    }));
 
   return (
     <div 
@@ -1239,6 +1248,14 @@ export const ShareableBetCard = ({
                            player.rank === 3 ? <Award className="w-4 h-4" /> :
                            `#${player.rank}`}
                         </div>
+                        
+                        {/* Avatar */}
+                        <Avatar className="h-10 w-10 border-2 border-border/50 shadow-md">
+                          <AvatarImage src={player.avatarUrl || undefined} alt={player.username} />
+                          <AvatarFallback className="bg-primary/10 text-primary font-bold text-sm">
+                            {player.username.slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
                         
                         {/* Player Info */}
                         <div className="flex-1 min-w-0">
