@@ -56,6 +56,8 @@ interface ShareableBetCardProps {
   totalROI?: number;
   betSynopsis?: string;
   sportRecord?: { sport: string; wins: number; losses: number; pushes: number };
+  initialPage?: number;
+  initialMoreInfoOpen?: boolean;
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -84,6 +86,8 @@ export const ShareableBetCard = ({
   totalROI,
   betSynopsis,
   sportRecord,
+  initialPage = 0,
+  initialMoreInfoOpen = false,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -91,9 +95,9 @@ export const ShareableBetCard = ({
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [moreInfoOpen, setMoreInfoOpen] = useState(false);
+  const [moreInfoOpen, setMoreInfoOpen] = useState(initialMoreInfoOpen);
   const [fadeScoreInfoOpen, setFadeScoreInfoOpen] = useState(false);
-  const [currentPage, setCurrentPage] = useState(0);
+  const [currentPage, setCurrentPage] = useState(initialPage);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);

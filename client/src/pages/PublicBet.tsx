@@ -137,7 +137,7 @@ export default function PublicBet() {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="space-y-6">
-          {/* ShareableBetCard - shows all pages including analytics */}
+          {/* ShareableBetCard - shows Analytics page by default on public links */}
           <ShareableBetCard 
             bet={{
               id: bet.id,
@@ -163,6 +163,8 @@ export default function PublicBet() {
             totalWagered={user.total_wagered || undefined}
             totalWon={user.total_won || undefined}
             totalROI={user.total_roi || undefined}
+            initialPage={1}
+            initialMoreInfoOpen={true}
             onTail={handleTailOrFade}
             onFade={handleTailOrFade}
           />
