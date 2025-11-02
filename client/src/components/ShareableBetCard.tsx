@@ -790,17 +790,8 @@ export const ShareableBetCard = ({
                   </CollapsibleContent>
                 </Collapsible>
 
-                {/* Action Buttons: TAIL + FADE */}
+                {/* Action Buttons: FADE + TAIL */}
                 <div className="grid grid-cols-2 gap-3 pt-2">
-                  <Button
-                    onClick={onTail}
-                    disabled={!onTail}
-                    size="lg"
-                    className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
-                    data-testid="button-tail"
-                  >
-                    TAIL
-                  </Button>
                   <Button
                     onClick={onFade}
                     disabled={!onFade}
@@ -809,6 +800,15 @@ export const ShareableBetCard = ({
                     data-testid="button-fade"
                   >
                     FADE
+                  </Button>
+                  <Button
+                    onClick={onTail}
+                    disabled={!onTail}
+                    size="lg"
+                    className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
+                    data-testid="button-tail"
+                  >
+                    TAIL
                   </Button>
                 </div>
               </div>
