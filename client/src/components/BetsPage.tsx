@@ -1267,7 +1267,7 @@ export const BetsPage = () => {
                   
                   return (
                     <Card key={game.id} className={`overflow-hidden transition-all ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
-                      <CardContent className="p-4 space-y-6">
+                      <CardContent className="p-3 sm:p-4 space-y-4 sm:space-y-6">
                         {/* Moneyline */}
                         {h2hMarket && awayML && homeML && (() => {
                           const favoriteTeam = awayML.price < homeML.price ? game.away_team : game.home_team;
@@ -1279,126 +1279,126 @@ export const BetsPage = () => {
                           return (
                             <Accordion type="single" collapsible defaultValue="moneyline" className="w-full">
                               <AccordionItem value="moneyline" className="border-none">
-                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-3 sm:px-5 py-2 sm:py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
-                                      <span className="font-bold text-sm truncate">
+                                    <div className="flex items-center gap-1 sm:gap-2 flex-1 min-w-0">
+                                      <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
+                                      <span className="font-bold text-xs sm:text-sm truncate">
                                         {game.away_team} @ {game.home_team}
                                       </span>
                                     </div>
-                                    <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(favoriteOdds)}</span>
+                                    <span className="text-base sm:text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(favoriteOdds)}</span>
                                   </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-0 pt-3">
                                   <div className="space-y-3">
                               {/* Bet Card */}
-                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
+                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-3 sm:p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
-                                <div className="flex items-center justify-between mb-3">
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
+                                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
                                 </div>
                                 
                                 {/* Bet Type & Odds */}
-                                <div className="flex items-baseline justify-between mb-4">
-                                  <h3 className="text-2xl font-black tracking-tight">MONEYLINE</h3>
-                                  <span className="text-3xl font-black text-blue-400">{formatOdds(favoriteOdds)}</span>
+                                <div className="flex items-baseline justify-between mb-3 sm:mb-4">
+                                  <h3 className="text-lg sm:text-2xl font-black tracking-tight">MONEYLINE</h3>
+                                  <span className="text-2xl sm:text-3xl font-black text-blue-400">{formatOdds(favoriteOdds)}</span>
                                 </div>
                                 
-                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-4"></div>
+                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-3 sm:mb-4"></div>
                                 
                                 {/* Selection Card */}
-                                <div className="bg-black/40 rounded-xl p-4 mb-4 border border-border/20">
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden">
+                                <div className="bg-black/40 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 border border-border/20">
+                                  <div className="flex items-center gap-2 sm:gap-3">
+                                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
                                       <img 
                                         src={getTeamLogo(favoriteTeam, game.sport_title)} 
                                         alt={favoriteTeam}
-                                        className="w-10 h-10 object-contain"
+                                        className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
                                         onError={(e) => {
                                           e.currentTarget.style.display = 'none';
                                           e.currentTarget.parentElement!.innerHTML = `<div class="w-6 h-6">${getSportIcon(game.sport_title)}</div>`;
                                         }}
                                       />
                                     </div>
-                                    <div className="flex-1">
-                                      <h4 className="font-bold text-lg">{favoriteTeam}</h4>
-                                      <p className="text-xs text-blue-400 mb-1">Favored to win straight up at {formatOdds(favoriteOdds)}</p>
-                                      <p className="text-sm text-muted-foreground">MONEYLINE</p>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-bold text-sm sm:text-lg truncate">{favoriteTeam}</h4>
+                                      <p className="text-[10px] sm:text-xs text-blue-400 mb-1">Favored to win straight up at {formatOdds(favoriteOdds)}</p>
+                                      <p className="text-xs sm:text-sm text-muted-foreground">MONEYLINE</p>
                                     </div>
                                   </div>
                                 </div>
                                 
                                 {/* Event */}
-                                <div className="mb-4">
-                                  <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
-                                  <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                <div className="mb-3 sm:mb-4">
+                                  <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
+                                  <p className="text-xs sm:text-sm font-medium">{game.away_team} @ {game.home_team}</p>
                                   {gameLive && game.scores ? (
-                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
-                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
-                                      <span className="text-lg font-black text-foreground">
+                                    <div className="mt-2 flex items-center gap-2 sm:gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-[10px] sm:text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-base sm:text-lg font-black text-foreground">
                                         {game.scores.away_score} - {game.scores.home_score}
                                       </span>
                                     </div>
                                   ) : (
-                                    <div className="mt-2 text-xs text-muted-foreground">
+                                    <div className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
                                       <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
                                     </div>
                                   )}
                                 </div>
                                 
                                 {/* Stake & Return */}
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                   <div>
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <div className="flex items-center gap-2">
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
+                                    <div className="flex items-center gap-1 sm:gap-2">
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'moneyline', stakeAmount - 1)}
                                         data-testid={`button-decrease-stake-moneyline-${game.id}`}
                                       >
-                                        <Minus className="w-4 h-4" />
+                                        <Minus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
-                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <p className="text-lg sm:text-2xl font-black w-12 sm:w-16 text-center">${stakeAmount}</p>
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'moneyline', stakeAmount + 1)}
                                         data-testid={`button-increase-stake-moneyline-${game.id}`}
                                       >
-                                        <Plus className="w-4 h-4" />
+                                        <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
                                     </div>
                                   </div>
-                                  <TrendingUp className="w-5 h-5 text-blue-400" />
+                                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 flex-shrink-0" />
                                   <div className="text-right">
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
-                                    <p className="text-2xl font-black">${calculateReturn(favoriteOdds, stakeAmount).toFixed(2)}</p>
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
+                                    <p className="text-lg sm:text-2xl font-black">${calculateReturn(favoriteOdds, stakeAmount).toFixed(2)}</p>
                                   </div>
                                 </div>
                               </div>
                               
                               {/* Action Buttons */}
-                              <div className="grid grid-cols-2 gap-3">
+                              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-12 sm:h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, underdogTeam, underdogOdds, 'Moneyline')}
                                   data-testid={`button-fade-moneyline-${game.id}`}
                                 >
-                                  <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
+                                  <img src={fadeLogoUrl} alt="FADE" className="h-6 sm:h-8 invert brightness-0" />
                                 </Button>
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-12 sm:h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, favoriteTeam, favoriteOdds, 'Moneyline')}
                                   data-testid={`button-tail-moneyline-${game.id}`}
                                 >
-                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-2 sm:px-4" />
                                 </Button>
                               </div>
                               
@@ -1442,124 +1442,124 @@ export const BetsPage = () => {
                           return (
                             <Accordion type="single" collapsible className="w-full">
                               <AccordionItem value="spread" className="border-none">
-                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-3 sm:px-5 py-2 sm:py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">SPREAD</span>
-                                      <span className="font-bold text-sm truncate">{underdogTeam} will cover {spreadText}</span>
+                                    <div className="flex items-center gap-1 sm:gap-2 flex-1 min-w-0">
+                                      <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground whitespace-nowrap">SPREAD</span>
+                                      <span className="font-bold text-xs sm:text-sm truncate">{underdogTeam} will cover {spreadText}</span>
                                     </div>
-                                    <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(underdogSpread?.price || 0)}</span>
+                                    <span className="text-base sm:text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(underdogSpread?.price || 0)}</span>
                                   </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-0 pt-3">
                                   <div className="space-y-3">
                               {/* Bet Card */}
-                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
+                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-3 sm:p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
-                                <div className="flex items-center justify-between mb-3">
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
+                                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
                                 </div>
                                 
                                 {/* Bet Type & Odds */}
-                                <div className="flex items-baseline justify-between mb-4">
-                                  <h3 className="text-2xl font-black tracking-tight">SPREAD</h3>
-                                  <span className="text-3xl font-black text-blue-400">{formatOdds(underdogSpread?.price || 0)}</span>
+                                <div className="flex items-baseline justify-between mb-3 sm:mb-4">
+                                  <h3 className="text-lg sm:text-2xl font-black tracking-tight">SPREAD</h3>
+                                  <span className="text-2xl sm:text-3xl font-black text-blue-400">{formatOdds(underdogSpread?.price || 0)}</span>
                                 </div>
                                 
-                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-4"></div>
+                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-3 sm:mb-4"></div>
                                 
                                 {/* Selection Card */}
-                                <div className="bg-black/40 rounded-xl p-4 mb-4 border border-border/20">
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center overflow-hidden">
+                                <div className="bg-black/40 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 border border-border/20">
+                                  <div className="flex items-center gap-2 sm:gap-3">
+                                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center overflow-hidden flex-shrink-0">
                                       <img 
                                         src={getTeamLogo(underdogTeam, game.sport_title)} 
                                         alt={underdogTeam}
-                                        className="w-10 h-10 object-contain"
+                                        className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
                                         onError={(e) => {
                                           e.currentTarget.style.display = 'none';
                                           e.currentTarget.parentElement!.innerHTML = `<div class="w-6 h-6">${getSportIcon(game.sport_title)}</div>`;
                                         }}
                                       />
                                     </div>
-                                    <div className="flex-1">
-                                      <h4 className="font-bold text-lg">{underdogTeam}</h4>
-                                      <p className="text-xs text-blue-400 mb-1">Getting {Math.abs(underdogSpread?.point || 0)} points to stay competitive</p>
-                                      <p className="text-sm text-muted-foreground">SPREAD {spreadText}</p>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-bold text-sm sm:text-lg truncate">{underdogTeam}</h4>
+                                      <p className="text-[10px] sm:text-xs text-blue-400 mb-1">Getting {Math.abs(underdogSpread?.point || 0)} points to stay competitive</p>
+                                      <p className="text-xs sm:text-sm text-muted-foreground">SPREAD {spreadText}</p>
                                     </div>
                                   </div>
                                 </div>
                                 
                                 {/* Event */}
-                                <div className="mb-4">
-                                  <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
-                                  <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                <div className="mb-3 sm:mb-4">
+                                  <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
+                                  <p className="text-xs sm:text-sm font-medium">{game.away_team} @ {game.home_team}</p>
                                   {gameLive && game.scores ? (
-                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
-                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
-                                      <span className="text-lg font-black text-foreground">
+                                    <div className="mt-2 flex items-center gap-2 sm:gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-[10px] sm:text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-base sm:text-lg font-black text-foreground">
                                         {game.scores.away_score} - {game.scores.home_score}
                                       </span>
                                     </div>
                                   ) : (
-                                    <div className="mt-2 text-xs text-muted-foreground">
+                                    <div className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
                                       <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
                                     </div>
                                   )}
                                 </div>
                                 
                                 {/* Stake & Return */}
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                   <div>
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <div className="flex items-center gap-2">
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
+                                    <div className="flex items-center gap-1 sm:gap-2">
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount - 1)}
                                         data-testid={`button-decrease-stake-spread-${game.id}`}
                                       >
-                                        <Minus className="w-4 h-4" />
+                                        <Minus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
-                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <p className="text-lg sm:text-2xl font-black w-12 sm:w-16 text-center">${stakeAmount}</p>
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
                                         data-testid={`button-increase-stake-spread-${game.id}`}
                                       >
-                                        <Plus className="w-4 h-4" />
+                                        <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
                                     </div>
                                   </div>
-                                  <TrendingUp className="w-5 h-5 text-blue-400" />
+                                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 flex-shrink-0" />
                                   <div className="text-right">
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
-                                    <p className="text-2xl font-black">${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(2)}</p>
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
+                                    <p className="text-lg sm:text-2xl font-black">${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(2)}</p>
                                   </div>
                                 </div>
                               </div>
                               
                               {/* Action Buttons */}
-                              <div className="grid grid-cols-2 gap-3">
+                              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-12 sm:h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpread?.point && favoriteSpread.point > 0 ? '+' : ''}${favoriteSpread?.point}`, favoriteSpread?.price || 0, 'Spread')}
                                   data-testid={`button-fade-spread-${game.id}`}
                                 >
-                                  <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
+                                  <img src={fadeLogoUrl} alt="FADE" className="h-6 sm:h-8 invert brightness-0" />
                                 </Button>
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-12 sm:h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, 'Spread')}
                                   data-testid={`button-tail-spread-${game.id}`}
                                 >
-                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-2 sm:px-4" />
                                 </Button>
                               </div>
                               
@@ -1601,121 +1601,121 @@ export const BetsPage = () => {
                           return (
                             <Accordion type="single" collapsible className="w-full">
                               <AccordionItem value="total" className="border-none">
-                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-3 sm:px-5 py-2 sm:py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">TOTAL</span>
-                                      <span className="font-bold text-sm truncate">
+                                    <div className="flex items-center gap-1 sm:gap-2 flex-1 min-w-0">
+                                      <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground whitespace-nowrap">TOTAL</span>
+                                      <span className="font-bold text-xs sm:text-sm truncate">
                                         This game will go {primaryBetType === 'OVER' ? 'over' : 'under'} {primaryPoint} points
                                       </span>
                                     </div>
-                                    <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(primaryOdds)}</span>
+                                    <span className="text-base sm:text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(primaryOdds)}</span>
                                   </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-0 pt-3">
                                   <div className="space-y-3">
                               {/* Bet Card */}
-                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
+                              <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-3 sm:p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
-                                <div className="flex items-center justify-between mb-3">
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
-                                  <span className="text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
+                                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">BET TYPE</span>
+                                  <span className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider">ODDS</span>
                                 </div>
                                 
                                 {/* Bet Type & Odds */}
-                                <div className="flex items-baseline justify-between mb-4">
-                                  <h3 className="text-2xl font-black tracking-tight">TOTAL</h3>
-                                  <span className="text-3xl font-black text-blue-400">{formatOdds(primaryOdds)}</span>
+                                <div className="flex items-baseline justify-between mb-3 sm:mb-4">
+                                  <h3 className="text-lg sm:text-2xl font-black tracking-tight">TOTAL</h3>
+                                  <span className="text-2xl sm:text-3xl font-black text-blue-400">{formatOdds(primaryOdds)}</span>
                                 </div>
                                 
-                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-4"></div>
+                                <div className="h-px bg-gradient-to-r from-border/50 via-border to-border/50 mb-3 sm:mb-4"></div>
                                 
                                 {/* Selection Card */}
-                                <div className="bg-black/40 rounded-xl p-4 mb-4 border border-border/20">
-                                  <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-2xl">
+                                <div className="bg-black/40 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 border border-border/20">
+                                  <div className="flex items-center gap-2 sm:gap-3">
+                                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-700/50 flex items-center justify-center text-xl sm:text-2xl flex-shrink-0">
                                       {getSportIcon(game.sport_title)}
                                     </div>
-                                    <div className="flex-1">
-                                      <h4 className="font-bold text-lg">{primaryBetType} {primaryPoint}</h4>
-                                      <p className="text-xs text-blue-400 mb-1">Combined score expected to go {primaryBetType === 'OVER' ? 'over' : 'under'} the line</p>
-                                      <p className="text-sm text-muted-foreground">TOTAL POINTS</p>
+                                    <div className="flex-1 min-w-0">
+                                      <h4 className="font-bold text-sm sm:text-lg">{primaryBetType} {primaryPoint}</h4>
+                                      <p className="text-[10px] sm:text-xs text-blue-400 mb-1">Combined score expected to go {primaryBetType === 'OVER' ? 'over' : 'under'} the line</p>
+                                      <p className="text-xs sm:text-sm text-muted-foreground">TOTAL POINTS</p>
                                     </div>
                                   </div>
                                 </div>
                                 
                                 {/* Event */}
-                                <div className="mb-4">
-                                  <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
-                                  <p className="text-sm font-medium">{game.away_team} @ {game.home_team}</p>
+                                <div className="mb-3 sm:mb-4">
+                                  <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">EVENT</p>
+                                  <p className="text-xs sm:text-sm font-medium">{game.away_team} @ {game.home_team}</p>
                                   {gameLive && game.scores ? (
-                                    <div className="mt-2 flex items-center gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
-                                      <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
-                                      <span className="text-lg font-black text-foreground">
+                                    <div className="mt-2 flex items-center gap-2 sm:gap-3 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                                      <span className="text-[10px] sm:text-xs font-bold text-red-500">LIVE SCORE</span>
+                                      <span className="text-base sm:text-lg font-black text-foreground">
                                         {game.scores.away_score} - {game.scores.home_score}
                                       </span>
                                     </div>
                                   ) : (
-                                    <div className="mt-2 text-xs text-muted-foreground">
+                                    <div className="mt-2 text-[10px] sm:text-xs text-muted-foreground">
                                       <p>{new Date(game.commence_time).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(game.commence_time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
                                     </div>
                                   )}
                                 </div>
                                 
                                 {/* Stake & Return */}
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                   <div>
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <div className="flex items-center gap-2">
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
+                                    <div className="flex items-center gap-1 sm:gap-2">
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount - 1)}
                                         data-testid={`button-decrease-stake-totals-${game.id}`}
                                       >
-                                        <Minus className="w-4 h-4" />
+                                        <Minus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
-                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <p className="text-lg sm:text-2xl font-black w-12 sm:w-16 text-center">${stakeAmount}</p>
                                       <Button
                                         size="icon"
                                         variant="ghost"
-                                        className="h-8 w-8"
+                                        className="h-7 w-7 sm:h-8 sm:w-8"
                                         onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
                                         data-testid={`button-increase-stake-totals-${game.id}`}
                                       >
-                                        <Plus className="w-4 h-4" />
+                                        <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
                                       </Button>
                                     </div>
                                   </div>
-                                  <TrendingUp className="w-5 h-5 text-blue-400" />
+                                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 flex-shrink-0" />
                                   <div className="text-right">
-                                    <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
-                                    <p className="text-2xl font-black">${calculateReturn(primaryOdds, stakeAmount).toFixed(2)}</p>
+                                    <p className="text-[10px] sm:text-xs font-semibold text-muted-foreground tracking-wider mb-1">RETURN</p>
+                                    <p className="text-lg sm:text-2xl font-black">${calculateReturn(primaryOdds, stakeAmount).toFixed(2)}</p>
                                   </div>
                                 </div>
                               </div>
                               
                               {/* Action Buttons */}
-                              <div className="grid grid-cols-2 gap-3">
+                              <div className="grid grid-cols-2 gap-2 sm:gap-3">
                                 {alternateBet && (
                                   <Button
                                     size="lg"
-                                    className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                    className={`h-12 sm:h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${alternateBetType === 'OVER' ? 'More' : 'Less'} than ${alternateBet.point} points`, alternateBet.price, 'Total')}
                                     data-testid={`button-fade-total-${game.id}`}
                                   >
-                                    <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
+                                    <img src={fadeLogoUrl} alt="FADE" className="h-6 sm:h-8 invert brightness-0" />
                                   </Button>
                                 )}
                                 {primaryBet && (
                                   <Button
                                     size="lg"
-                                    className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
+                                    className={`h-12 sm:h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${primaryBetType === 'OVER' ? 'More' : 'Less'} than ${primaryPoint} points`, primaryOdds, 'Total')}
                                     data-testid={`button-tail-total-${game.id}`}
                                   >
-                                    <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
+                                    <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-2 sm:px-4" />
                                   </Button>
                                 )}
                               </div>
