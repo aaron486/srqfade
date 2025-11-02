@@ -502,8 +502,18 @@ export const BetsPage = () => {
         .single();
 
       if (error) {
-        console.error('[BetsPage] Supabase error:', error);
-        throw error;
+        console.error('[BetsPage] Supabase error details:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        toast({
+          title: 'Error',
+          description: error.message || 'Failed to place bet. Please try again.',
+          variant: 'destructive',
+        });
+        return;
       }
 
       console.log('[BetsPage] Quick bet created successfully:', newBet);
@@ -516,11 +526,11 @@ export const BetsPage = () => {
       // Reload bets to show the new one
       loadUserBets();
       loadAllBets();
-    } catch (error) {
+    } catch (error: any) {
       console.error('[BetsPage] Error creating quick bet:', error);
       toast({
         title: 'Error',
-        description: 'Failed to place bet. Please try again.',
+        description: error?.message || 'Failed to place bet. Please try again.',
         variant: 'destructive',
       });
     }
