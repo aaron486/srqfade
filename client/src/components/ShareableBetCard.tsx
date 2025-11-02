@@ -660,7 +660,7 @@ export const ShareableBetCard = ({
                           <div className="mt-2">
                             {overallRank && totalUsers ? (
                               <span className="inline-block px-3 py-1.5 bg-white/10 backdrop-blur-sm rounded-full text-xs font-bold text-white border border-white/20">
-                                Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors
+                                You are in the top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors
                               </span>
                             ) : (
                               <p className="text-xs text-white/70">{scoreColors.description}</p>
