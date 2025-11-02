@@ -4,10 +4,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
+import { ShareableBetCard } from '@/components/ShareableBetCard';
+import { Share2, CheckCircle } from 'lucide-react';
 
 
 interface BetConfirmationProps {
@@ -42,6 +44,9 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
   const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [createdBet, setCreatedBet] = useState<any>(null);
+  const [showShareCard, setShowShareCard] = useState(false);
   const [formData, setFormData] = useState({
     sport: betDetails.sport || '',
     event_name: betDetails.event_name || '',
@@ -92,8 +97,8 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
     setLoading(true);
 
     try {
-      // Insert bet (story is auto-created by database trigger)
-      const { error: betError } = await supabase
+      // Insert bet and get the created bet data (story is auto-created by database trigger)
+      const { data: newBet, error: betError } = await supabase
         .from('bets')
         .insert([
           {
@@ -107,16 +112,20 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
             notes: formData.notes || null,
             image_url: formData.image_url || null,
           },
-        ]);
+        ])
+        .select()
+        .single();
 
       if (betError) throw betError;
+
+      // Store created bet and show success dialog
+      setCreatedBet(newBet);
+      setShowSuccessDialog(true);
 
       toast({
         title: '✅ Bet Placed!',
         description: `${formData.selection} • ${odds > 0 ? '+' : ''}${odds}`,
       });
-      
-      onSuccess();
     } catch (error: any) {
       console.error('Error creating bet:', error);
       
@@ -137,14 +146,34 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
     }
   };
 
-  return (
-    <Dialog open={true} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Confirm Your Bet</DialogTitle>
-        </DialogHeader>
+  // Handle share bet click
+  const handleShareBet = () => {
+    setShowSuccessDialog(false);
+    setShowShareCard(true);
+  };
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+  // Handle done click
+  const handleDone = () => {
+    setShowSuccessDialog(false);
+    onSuccess();
+  };
+
+  // Handle share card close
+  const handleShareCardClose = () => {
+    setShowShareCard(false);
+    onSuccess();
+  };
+
+  return (
+    <>
+      {/* Bet Confirmation Dialog */}
+      <Dialog open={!showSuccessDialog && !showShareCard} onOpenChange={(open) => !open && onCancel()}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Confirm Your Bet</DialogTitle>
+          </DialogHeader>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
         {/* Summary Card */}
         <div className="bg-muted/50 rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
@@ -191,9 +220,75 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
             {loading ? 'Placing...' : 'Place Bet'}
           </Button>
         </div>
-      </form>
-      </DialogContent>
-    </Dialog>
+        </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Success Dialog with Share Option */}
+      <Dialog open={showSuccessDialog} onOpenChange={(open) => !open && handleDone()}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-10 h-10 text-green-600 dark:text-green-400" />
+              </div>
+            </div>
+            <DialogTitle className="text-center text-2xl">Bet Placed Successfully!</DialogTitle>
+            <DialogDescription className="text-center">
+              {createdBet && (
+                <span className="font-semibold">
+                  {createdBet.selection} • {createdBet.odds > 0 ? '+' : ''}{createdBet.odds}
+                </span>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 mt-4">
+            <Button 
+              onClick={handleShareBet} 
+              size="lg" 
+              className="w-full gap-2"
+              data-testid="button-share-bet"
+            >
+              <Share2 className="w-5 h-5" />
+              Share Your Bet
+            </Button>
+            <Button 
+              onClick={handleDone} 
+              variant="outline" 
+              size="lg" 
+              className="w-full"
+              data-testid="button-done"
+            >
+              Done
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Shareable Bet Card Dialog */}
+      {showShareCard && createdBet && (
+        <Dialog open={showShareCard} onOpenChange={(open) => !open && handleShareCardClose()}>
+          <DialogContent className="max-w-full sm:max-w-md p-0 bg-transparent border-none">
+            <ShareableBetCard
+              bet={{
+                id: createdBet.id,
+                sport: createdBet.sport,
+                event_name: createdBet.event_name,
+                market: createdBet.market,
+                selection: createdBet.selection,
+                odds: createdBet.odds,
+                stake_units: createdBet.stake_units,
+                notes: createdBet.notes,
+                status: 'pending'
+              }}
+              username={user?.user_metadata?.username || user?.email}
+              fadeScore={5.0}
+            />
+          </DialogContent>
+        </Dialog>
+      )}
+    </>
   );
 };
 
