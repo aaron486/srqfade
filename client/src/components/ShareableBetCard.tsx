@@ -878,6 +878,28 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
+                {/* Action Buttons: FADE + TAIL */}
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    onClick={onFade}
+                    disabled={!onFade}
+                    size="lg"
+                    className="w-full h-16 bg-blue-500 hover:bg-blue-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-blue-500/50 drop-shadow-[0_0_15px_rgba(59,130,246,0.6)]"
+                    data-testid="button-fade"
+                  >
+                    FADE
+                  </Button>
+                  <Button
+                    onClick={onTail}
+                    disabled={!onTail}
+                    size="lg"
+                    className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
+                    data-testid="button-tail"
+                  >
+                    TAIL
+                  </Button>
+                </div>
+
                 {/* Bet Synopsis & Stats Collapsible */}
                 <Collapsible open={moreInfoOpen} onOpenChange={setMoreInfoOpen}>
                   <CollapsibleTrigger asChild>
@@ -946,28 +968,6 @@ export const ShareableBetCard = ({
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
-
-                {/* Action Buttons: FADE + TAIL */}
-                <div className="grid grid-cols-2 gap-3 pt-2">
-                  <Button
-                    onClick={onFade}
-                    disabled={!onFade}
-                    size="lg"
-                    className="w-full h-16 bg-blue-500 hover:bg-blue-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-blue-500/50 drop-shadow-[0_0_15px_rgba(59,130,246,0.6)]"
-                    data-testid="button-fade"
-                  >
-                    FADE
-                  </Button>
-                  <Button
-                    onClick={onTail}
-                    disabled={!onTail}
-                    size="lg"
-                    className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
-                    data-testid="button-tail"
-                  >
-                    TAIL
-                  </Button>
-                </div>
               </div>
             </Card>
           </div>
