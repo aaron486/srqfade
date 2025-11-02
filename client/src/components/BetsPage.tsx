@@ -1287,17 +1287,14 @@ export const BetsPage = () => {
                             <Accordion type="single" collapsible defaultValue="moneyline" className="w-full">
                               <AccordionItem value="moneyline" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
-                                  <div className="w-full pr-2">
-                                    {/* Bet Summary */}
-                                    <div className="flex items-center justify-between w-full">
-                                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
-                                        <span className="font-bold text-sm truncate">
-                                          {favoriteTeam} {favoriteOdds < -200 ? 'to cash out as heavy favorites' : favoriteOdds < -120 ? 'will win as favorites' : 'to pull off the win'}
-                                        </span>
-                                      </div>
-                                      <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(favoriteOdds)}</span>
+                                  <div className="flex items-center justify-between w-full pr-2">
+                                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
+                                      <span className="font-bold text-sm truncate">
+                                        {game.away_team} @ {game.home_team}
+                                      </span>
                                     </div>
+                                    <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(favoriteOdds)}</span>
                                   </div>
                                 </AccordionTrigger>
                                 <AccordionContent className="px-0 pt-3">
