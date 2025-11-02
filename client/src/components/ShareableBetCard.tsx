@@ -807,9 +807,10 @@ export const ShareableBetCard = ({
                   );
                 })()}
 
-                {/* Bet Type + Last 10 Record */}
-                <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5">
-                  <div className="flex items-center justify-between mb-4">
+                {/* Bet Details Card - Unified */}
+                <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5 space-y-4">
+                  {/* Top Row: Bet Type + Odds */}
+                  <div className="flex items-center justify-between">
                     <div className="flex-1">
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Bet Type</p>
                       <h3 className="text-xl font-bold text-white uppercase tracking-wide">
@@ -826,33 +827,36 @@ export const ShareableBetCard = ({
                     </div>
                   </div>
 
+                  {/* Divider */}
+                  <div className="h-px bg-white/10" />
+
                   {/* Team/Selection */}
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
-                      <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-                        {getSportEmoji(bet.sport)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-lg font-bold text-white mb-0.5">
-                          {bet.selection}
-                        </p>
-                        <p className="text-xs text-white/50 uppercase tracking-wide">
-                          {marketLabels[bet.market] || bet.market}
-                        </p>
-                      </div>
+                  <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
+                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
+                      {getSportEmoji(bet.sport)}
                     </div>
-                    
-                    <div className="px-3">
-                      <p className="text-xs text-white/50 uppercase tracking-wide mb-1">Event</p>
-                      <p className="text-sm text-white/80 font-medium">
-                        {bet.event_name}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-lg font-bold text-white mb-0.5">
+                        {bet.selection}
+                      </p>
+                      <p className="text-xs text-white/50 uppercase tracking-wide">
+                        {marketLabels[bet.market] || bet.market}
                       </p>
                     </div>
                   </div>
-                </div>
+                  
+                  {/* Event */}
+                  <div className="px-3">
+                    <p className="text-xs text-white/50 uppercase tracking-wide mb-1">Event</p>
+                    <p className="text-sm text-white/80 font-medium">
+                      {bet.event_name}
+                    </p>
+                  </div>
 
-                {/* Stake + Return */}
-                <div className="bg-black/50 rounded-2xl p-5 border border-white/10">
+                  {/* Divider */}
+                  <div className="h-px bg-white/10" />
+
+                  {/* Stake + Return */}
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Stake</p>
