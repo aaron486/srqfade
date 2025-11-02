@@ -822,12 +822,9 @@ export const BetsPage = () => {
           )}
 
           <Tabs defaultValue="games" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="games">
                 Games
-              </TabsTrigger>
-              <TabsTrigger value="all-bets">
-                All Bets ({allBets.length})
               </TabsTrigger>
               <TabsTrigger value="my-bets">
                 My Bets ({userBets.length})
@@ -836,106 +833,6 @@ export const BetsPage = () => {
                 Friends ({friendPicks.length})
               </TabsTrigger>
             </TabsList>
-
-            {/* All Bets Tab */}
-            <TabsContent value="all-bets" className="space-y-3 mt-4">
-              {allBets.length === 0 ? (
-                <Card>
-                  <CardContent className="py-8 text-center">
-                    <p className="text-muted-foreground mb-2">No bets available</p>
-                    <p className="text-sm text-muted-foreground">
-                      Check back later for betting opportunities
-                    </p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="space-y-2">
-                  {allBets.map((bet) => (
-                    <Card 
-                      key={bet.id}
-                      className="overflow-hidden hover:shadow-md transition-shadow"
-                    >
-                      <CardContent className="p-0">
-                        {/* Header with Sport and Time */}
-                        <div className="bg-muted/50 px-4 py-2 border-b flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Badge variant="outline" className="text-xs">
-                              {bet.sport}
-                            </Badge>
-                            <span className="text-xs text-muted-foreground">
-                              {formatTime(bet.placed_at)}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 w-7 p-0"
-                              onClick={() => setSharingBet(bet)}
-                              data-testid="button-share-bet"
-                            >
-                              <Share2 className="w-4 h-4" />
-                            </Button>
-                            <Badge 
-                              variant={
-                                bet.status === 'win' ? 'default' :
-                                bet.status === 'loss' ? 'destructive' :
-                                bet.status === 'push' ? 'secondary' :
-                                'outline'
-                              }
-                              className="text-xs"
-                            >
-                              {bet.status.toUpperCase()}
-                            </Badge>
-                          </div>
-                        </div>
-
-                        {/* Game Info and Bet Button */}
-                        <div className="p-4">
-                          <div className="flex items-center justify-between gap-4">
-                            {/* Left: Game Info */}
-                            <div className="flex-1">
-                              <p className="font-semibold text-sm mb-1">
-                                {bet.event_name}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {bet.market}
-                              </p>
-                            </div>
-
-                            {/* Right: Bet Button */}
-                            <Button
-                              variant="outline"
-                              className="flex-col h-auto py-3 px-6 min-w-[120px] hover:bg-primary hover:text-primary-foreground transition-colors"
-                              onClick={() => handleBetClick(bet)}
-                            >
-                              <div className="text-sm font-semibold mb-1">
-                                {bet.selection}
-                              </div>
-                              <div className="text-lg font-bold">
-                                {formatOdds(bet.odds)}
-                              </div>
-                              <div className="text-xs opacity-80 mt-1">
-                                {bet.stake_units}u
-                              </div>
-                            </Button>
-                          </div>
-
-                          {/* Notes */}
-                          {bet.notes && (
-                            <div className="mt-3 pt-3 border-t">
-                              <p className="text-xs text-muted-foreground italic">
-                                "{bet.notes}"
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              )}
-            </TabsContent>
 
             {/* My Bets Tab */}
             <TabsContent value="my-bets" className="space-y-3 mt-4">
