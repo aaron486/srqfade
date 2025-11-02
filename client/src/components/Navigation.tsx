@@ -50,7 +50,7 @@ export const Navigation = () => {
                   <div className="flex items-center gap-1.5">
                     <span className={`text-xs font-bold ${color}`}>{tier}</span>
                     <span className="text-white/50 text-xs">•</span>
-                    <span className="text-lg font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                    <span className="text-lg font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
                       {score.toFixed(1)}
                     </span>
                   </div>

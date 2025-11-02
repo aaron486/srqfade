@@ -135,7 +135,7 @@ const Dashboard = () => {
                 <div className="flex items-center gap-2">
                   <span className={`text-sm font-bold ${color}`}>{tier}</span>
                   <span className="text-white/50 text-sm">•</span>
-                  <span className="text-2xl font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                  <span className="text-2xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
                     {score.toFixed(1)}
                   </span>
                 </div>
@@ -188,7 +188,7 @@ const Dashboard = () => {
             <DialogTitle className="flex items-center gap-3">
               <div className="flex items-center gap-2">
                 <Flame className="w-5 h-5 text-red-500" />
-                <span className="bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">FADE Score System</span>
+                <span className="bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">FADE Score System</span>
                 <Snowflake className="w-5 h-5 text-blue-400" />
               </div>
             </DialogTitle>
