@@ -113,11 +113,10 @@ const Dashboard = () => {
         </div>
       </div>
       
-      {/* Top Bars - Stories & Live Odds - Hidden for profile and analytics views */}
+      {/* Top Bars - Stories - Hidden for profile and analytics views */}
       {activeView !== 'profile' && activeView !== 'analytics' && (
         <div className="flex-shrink-0">
           <BetStoriesBar />
-          <LiveOddsBar onBetClick={handleBetClick} />
         </div>
       )}
 
