@@ -123,6 +123,24 @@ export const ShareableBetCard = ({
     return `${baseUrl}/c/${bet.id}`;
   };
 
+  const abbreviateSport = (sport: string) => {
+    const sportLower = sport.toLowerCase();
+    if (sportLower.includes('college football') || sportLower === 'cfb') return 'CFB';
+    if (sportLower.includes('college basketball') || sportLower === 'cbb') return 'CBB';
+    if (sportLower.includes('nfl')) return 'NFL';
+    if (sportLower.includes('nba')) return 'NBA';
+    if (sportLower.includes('mlb')) return 'MLB';
+    if (sportLower.includes('nhl')) return 'NHL';
+    if (sportLower.includes('mls')) return 'MLS';
+    if (sportLower.includes('ufc')) return 'UFC';
+    if (sportLower.includes('mma')) return 'MMA';
+    if (sportLower.includes('boxing')) return 'Boxing';
+    if (sportLower.includes('tennis')) return 'Tennis';
+    if (sportLower.includes('golf')) return 'Golf';
+    if (sportLower.includes('soccer')) return 'Soccer';
+    return sport; // Return original if no abbreviation
+  };
+
   const getSportEmoji = (sport: string) => {
     const sportLower = sport.toLowerCase();
     if (sportLower.includes('nfl') || sportLower.includes('football')) return '🏈';
@@ -637,7 +655,7 @@ export const ShareableBetCard = ({
                         {/* User Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
-                            {mostSuccessfulSport ? `${mostSuccessfulSport} Expert` : favoriteTeam || `${bet.sport} Expert`}
+                            {mostSuccessfulSport ? `${abbreviateSport(mostSuccessfulSport)} Expert` : favoriteTeam || `${abbreviateSport(bet.sport)} Expert`}
                           </p>
                           <div className="mt-2">
                             {overallRank && totalUsers ? (
@@ -649,7 +667,7 @@ export const ShareableBetCard = ({
                             )}
                           </div>
                           <p className="text-xs text-white/50 mt-1">
-                            {mostSuccessfulSport ? `Best at ${mostSuccessfulSport}` : tier.description}
+                            {mostSuccessfulSport ? `Best at ${abbreviateSport(mostSuccessfulSport)}` : tier.description}
                           </p>
                         </div>
                       </div>
