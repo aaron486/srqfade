@@ -1270,7 +1270,26 @@ export const BetsPage = () => {
                           const stakeAmount = 1;
                           
                           return (
-                            <div className="space-y-3">
+                            <Accordion type="single" collapsible className="w-full">
+                              <AccordionItem value="moneyline" className="border-none">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-4 border border-border/30 backdrop-blur-sm">
+                                  <div className="flex items-center justify-between w-full pr-2">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center">
+                                        {getSportIcon(game.sport_title)}
+                                      </div>
+                                      <div className="text-left">
+                                        <p className="text-xs font-semibold text-muted-foreground">MONEYLINE</p>
+                                        <p className="font-bold text-base">{favoriteTeam}</p>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="text-2xl font-black text-blue-400">{formatOdds(favoriteOdds)}</span>
+                                    </div>
+                                  </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-0 pt-3">
+                                  <div className="space-y-3">
                               {/* Bet Card */}
                               <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
@@ -1359,6 +1378,9 @@ export const BetsPage = () => {
                                 </AccordionItem>
                               </Accordion>
                             </div>
+                                </AccordionContent>
+                              </AccordionItem>
+                            </Accordion>
                           );
                         })()}
 
@@ -1375,7 +1397,26 @@ export const BetsPage = () => {
                           const spreadText = underdogSpread?.point && underdogSpread.point > 0 ? `+${underdogSpread.point}` : underdogSpread?.point;
                           
                           return (
-                            <div className="space-y-3">
+                            <Accordion type="single" collapsible className="w-full">
+                              <AccordionItem value="spread" className="border-none">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-4 border border-border/30 backdrop-blur-sm">
+                                  <div className="flex items-center justify-between w-full pr-2">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center">
+                                        {getSportIcon(game.sport_title)}
+                                      </div>
+                                      <div className="text-left">
+                                        <p className="text-xs font-semibold text-muted-foreground">SPREAD</p>
+                                        <p className="font-bold text-base">{underdogTeam} {spreadText}</p>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="text-2xl font-black text-blue-400">{formatOdds(underdogSpread?.price || 0)}</span>
+                                    </div>
+                                  </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-0 pt-3">
+                                  <div className="space-y-3">
                               {/* Bet Card */}
                               <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
@@ -1464,6 +1505,9 @@ export const BetsPage = () => {
                                 </AccordionItem>
                               </Accordion>
                             </div>
+                                </AccordionContent>
+                              </AccordionItem>
+                            </Accordion>
                           );
                         })()}
 
@@ -1478,7 +1522,26 @@ export const BetsPage = () => {
                           const alternateBetType = over ? 'UNDER' : 'OVER';
                           
                           return (
-                            <div className="space-y-3">
+                            <Accordion type="single" collapsible className="w-full">
+                              <AccordionItem value="total" className="border-none">
+                                <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-4 border border-border/30 backdrop-blur-sm">
+                                  <div className="flex items-center justify-between w-full pr-2">
+                                    <div className="flex items-center gap-3">
+                                      <div className="w-10 h-10 rounded-full bg-slate-700/50 flex items-center justify-center">
+                                        {getSportIcon(game.sport_title)}
+                                      </div>
+                                      <div className="text-left">
+                                        <p className="text-xs font-semibold text-muted-foreground">TOTAL</p>
+                                        <p className="font-bold text-base">{primaryBetType} {primaryPoint}</p>
+                                      </div>
+                                    </div>
+                                    <div className="text-right">
+                                      <span className="text-2xl font-black text-blue-400">{formatOdds(primaryOdds)}</span>
+                                    </div>
+                                  </div>
+                                </AccordionTrigger>
+                                <AccordionContent className="px-0 pt-3">
+                                  <div className="space-y-3">
                               {/* Bet Card */}
                               <div className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-2xl p-5 border border-border/30 backdrop-blur-sm">
                                 {/* Header */}
@@ -1571,6 +1634,9 @@ export const BetsPage = () => {
                                 </AccordionItem>
                               </Accordion>
                             </div>
+                                </AccordionContent>
+                              </AccordionItem>
+                            </Accordion>
                           );
                         })()}
 
