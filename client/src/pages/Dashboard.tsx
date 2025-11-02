@@ -145,12 +145,12 @@ const Dashboard = () => {
               </button>
             );
           })()}
-          <h1 
-            className="text-3xl font-black fade-text-gradient tracking-wider"
-            data-testid="text-logo-dashboard"
-          >
-            FADE
-          </h1>
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-8"
+            data-testid="img-logo-dashboard"
+          />
         </div>
       </div>
       
