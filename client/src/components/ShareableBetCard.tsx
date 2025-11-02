@@ -911,7 +911,7 @@ export const ShareableBetCard = ({
               <div className="border-t border-border/40" />
 
               {/* Average Bet Size Stat Box */}
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 border border-accent/30 p-3">
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 border border-accent/30 p-3 text-[#22c55f]">
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
