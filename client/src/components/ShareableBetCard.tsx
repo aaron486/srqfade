@@ -10,6 +10,7 @@ import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
+import { getFadeScoreColors, getTemperatureEmoji, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
@@ -593,26 +594,62 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* FADE Score Ranking - Moved to Top */}
-                {fadeScore !== undefined && (
-                  <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-primary/20 to-primary/10 rounded-xl border border-primary/30">
-                    <div className="w-12 h-12 rounded-full bg-primary/30 flex items-center justify-center">
-                      <BarChart3 className="w-6 h-6 text-primary" />
+                {/* FADE Score Ranking - Fire to Ice Theme */}
+                {fadeScore !== undefined && (() => {
+                  const scoreColors = getFadeScoreColors(fadeScore);
+                  const tier = getFadeRanking(fadeScore);
+                  const tempEmoji = getTemperatureEmoji(fadeScore);
+                  const animationClass = getFadeScoreAnimationClass(fadeScore);
+                  
+                  return (
+                    <div 
+                      className={`relative overflow-hidden p-4 rounded-xl border ${scoreColors.border} ${animationClass}`}
+                      style={{ 
+                        background: scoreColors.background,
+                        boxShadow: scoreColors.glow
+                      }}
+                    >
+                      {/* Gradient overlay */}
+                      <div className={`absolute inset-0 bg-gradient-to-r ${scoreColors.gradient} opacity-10`} />
+                      
+                      <div className="relative flex items-center gap-4">
+                        {/* Score Display */}
+                        <div className="flex-shrink-0">
+                          <div className="text-center">
+                            <p className="text-xs text-white/60 uppercase tracking-wider mb-1">FADE Score</p>
+                            <div className={`text-4xl font-black ${scoreColors.text} flex items-center gap-1`}>
+                              {tempEmoji}
+                              <span>{formatFadeScore(fadeScore)}</span>
+                            </div>
+                            <Badge variant="outline" className={`mt-1.5 ${scoreColors.text} border-current`}>
+                              {tier.tier}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        {/* Divider */}
+                        <div className="w-px h-16 bg-white/20" />
+                        
+                        {/* User Info */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
+                            {favoriteTeam || `${bet.sport} EXPERT`}
+                          </p>
+                          <p className="text-xs text-white/70 mt-0.5">
+                            {overallRank && totalUsers ? (
+                              <>Top {Math.ceil((overallRank / totalUsers) * 100)}% globally</>
+                            ) : (
+                              <>{scoreColors.description}</>
+                            )}
+                          </p>
+                          <p className="text-xs text-white/50 mt-1">
+                            {tier.description}
+                          </p>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-bold text-white uppercase tracking-wider">
-                        {favoriteTeam || `${bet.sport} EXPERT`}
-                      </p>
-                      <p className="text-xs text-white/70">
-                        {overallRank && totalUsers ? (
-                          <>Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors • Score: {formatFadeScore(fadeScore)}</>
-                        ) : (
-                          <>Score: {formatFadeScore(fadeScore)}</>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                )}
+                  );
+                })()}
 
                 {/* Bet Type + Last 10 Record */}
                 <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5">
