@@ -52,52 +52,21 @@ interface SportStats {
 }
 
 const getFadeScoreColors = (score: number) => {
-  if (score >= 9.6) {
-    return {
-      text: 'text-[#FFD700]',
-      bg: 'from-yellow-500/20 to-yellow-500/5',
-      border: 'border-yellow-500/40',
-      glow: '0 0 30px rgba(255,215,0,0.4)',
-      gradient: 'from-yellow-500 to-amber-500',
-      icon: 'flame'
-    };
-  } else if (score >= 8.6) {
-    return {
-      text: 'text-[#22c55e]',
-      bg: 'from-green-500/20 to-green-500/5',
-      border: 'border-green-500/40',
-      glow: '0 0 30px rgba(34,197,94,0.4)',
-      gradient: 'from-green-500 to-emerald-500',
-      icon: 'flame'
-    };
-  } else if (score >= 7.0) {
-    return {
-      text: 'text-[#f97316]',
-      bg: 'from-orange-500/20 to-orange-500/5',
-      border: 'border-orange-500/40',
-      glow: '0 0 30px rgba(249,115,22,0.4)',
-      gradient: 'from-orange-500 to-red-500',
-      icon: 'flame'
-    };
-  } else if (score >= 4.0) {
-    return {
-      text: 'text-[#3b82f6]',
-      bg: 'from-blue-500/20 to-blue-500/5',
-      border: 'border-blue-500/40',
-      glow: '0 0 30px rgba(59,130,246,0.4)',
-      gradient: 'from-blue-500 to-cyan-500',
-      icon: 'snowflake'
-    };
-  } else {
-    return {
-      text: 'text-[#06b6d4]',
-      bg: 'from-cyan-500/20 to-cyan-500/5',
-      border: 'border-cyan-500/40',
-      glow: '0 0 30px rgba(6,182,212,0.4)',
-      gradient: 'from-cyan-500 to-blue-500',
-      icon: 'snowflake'
-    };
-  }
+  // Unified fire-to-ice gradient for all tiers
+  // Only tier badge text color changes based on score
+  const tierTextColor = score >= 9.6 ? 'text-yellow-400' :
+                       score >= 8.6 ? 'text-blue-400' :
+                       score >= 7.0 ? 'text-orange-400' :
+                       score >= 4.0 ? 'text-slate-400' : 'text-cyan-400';
+  
+  return {
+    text: tierTextColor,
+    bg: 'from-red-500/10 via-purple-500/10 to-blue-500/10',
+    border: 'border-white/20',
+    glow: 'none',
+    gradient: 'from-red-500 via-purple-500 to-blue-500',
+    icon: score >= 7.0 ? 'flame' : 'snowflake'
+  };
 };
 
 const getFadeRanking = (score: number) => {
