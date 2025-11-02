@@ -50,6 +50,8 @@ const BetStoriesBar = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [showSharePick, setShowSharePick] = useState(false);
   const [showManualEntry, setShowManualEntry] = useState(false);
+  const [showManualEntryShare, setShowManualEntryShare] = useState(false);
+  const [manualEntryBet, setManualEntryBet] = useState<any>(null);
   const [userBets, setUserBets] = useState<any[]>([]);
   const [selectedBetToShare, setSelectedBetToShare] = useState<any>(null);
   const [extractedBet, setExtractedBet] = useState<any>(null);
@@ -444,13 +446,64 @@ const BetStoriesBar = () => {
           </DialogHeader>
           <BetForm
             onCancel={() => setShowManualEntry(false)}
-            onSuccess={async () => {
+            onSuccess={async (createdBet: any) => {
               setShowManualEntry(false);
               await loadStories();
+              
+              // Fetch the full bet details to show share options
+              if (createdBet?.id) {
+                const { data: betData } = await supabase
+                  .from('bets')
+                  .select('*')
+                  .eq('id', createdBet.id)
+                  .single();
+                
+                if (betData && betData.bet_type === 'real') {
+                  setManualEntryBet(betData);
+                  setShowManualEntryShare(true);
+                }
+              }
             }}
           />
         </DialogContent>
       </Dialog>
+      {/* Manual Entry Share Dialog */}
+      {manualEntryBet && (
+        <Dialog open={showManualEntryShare} onOpenChange={setShowManualEntryShare}>
+          <DialogContent className="w-screen h-screen max-w-none max-h-none p-0 m-0">
+            <div className="h-full flex flex-col">
+              <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
+                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                  Share Your Bet
+                </DialogTitle>
+              </DialogHeader>
+              <ScrollArea className="flex-1 px-6 py-4">
+                <div className="max-w-2xl mx-auto">
+                  <ShareableBetCard
+                    bet={{
+                      id: manualEntryBet.id,
+                      sport: manualEntryBet.sport,
+                      event_name: manualEntryBet.event_name,
+                      market: manualEntryBet.market,
+                      selection: manualEntryBet.selection,
+                      odds: manualEntryBet.odds,
+                      stake_units: manualEntryBet.stake_units,
+                      notes: manualEntryBet.notes,
+                      status: manualEntryBet.status as 'win' | 'loss' | 'push' | 'pending'
+                    }}
+                    username={userProfile?.display_name || userProfile?.username || 'You'}
+                    avatarUrl={userProfile?.avatar_url || undefined}
+                    fadeScore={userProfile?.fade_score || 5.0}
+                    last10Record={{ wins: 0, losses: 0 }}
+                    winPercentageData={[]}
+                    initialPage={2}
+                  />
+                </div>
+              </ScrollArea>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 };

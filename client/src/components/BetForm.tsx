@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface BetFormProps {
   onCancel: () => void;
-  onSuccess: () => void;
+  onSuccess: (createdBet?: any) => void;
 }
 
 const SPORTS_OPTIONS = [
@@ -102,7 +102,7 @@ export const BetForm: React.FC<BetFormProps> = ({ onCancel, onSuccess }) => {
         // The ShareableBetCard component will handle this automatically
       }
       
-      onSuccess();
+      onSuccess(insertedBets?.[0]);
     } catch (error: any) {
       console.error('Error creating bet:', error);
       
