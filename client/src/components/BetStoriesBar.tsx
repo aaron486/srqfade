@@ -244,10 +244,24 @@ const BetStoriesBar = () => {
     setShowConfirm(true);
   };
 
-  const handleBetConfirmed = async () => {
+  const handleBetConfirmed = async (createdBet?: any) => {
     setShowConfirm(false);
     setExtractedBet(null);
     await loadStories();
+    
+    // Show share dialog for uploaded bet (if it's a real bet)
+    if (createdBet?.id && createdBet?.bet_type === 'real') {
+      const { data: betData } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('id', createdBet.id)
+        .single();
+      
+      if (betData) {
+        setManualEntryBet(betData);
+        setShowManualEntryShare(true);
+      }
+    }
   };
 
   if (!user) return null;

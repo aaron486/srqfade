@@ -27,7 +27,7 @@ interface BetConfirmationProps {
   betType?: 'real' | 'tail' | 'fade';
   parentBetId?: string;
   onCancel: () => void;
-  onSuccess: () => void;
+  onSuccess: (createdBet?: any) => void;
 }
 
 const SPORTS_OPTIONS = [
@@ -222,13 +222,13 @@ const BetConfirmation = ({ betDetails, betType = 'real', parentBetId, onCancel, 
   // Handle done click
   const handleDone = () => {
     setShowSuccessDialog(false);
-    onSuccess();
+    onSuccess(createdBet);
   };
 
   // Handle share card close
   const handleShareCardClose = () => {
     setShowShareCard(false);
-    onSuccess();
+    onSuccess(createdBet);
   };
 
   return (
