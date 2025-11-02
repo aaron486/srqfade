@@ -116,12 +116,6 @@ const Dashboard = () => {
       {/* App Header with Logo */}
       <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
         <div className="flex items-center justify-between min-h-16 py-2 px-4">
-          <img 
-            src={fadeLogo} 
-            alt="FADE" 
-            className="h-8"
-            data-testid="img-logo-dashboard"
-          />
           {userProfile && (() => {
             const score = userProfile?.fade_score || 5.0;
             const { tier, color, percentile } = getFadeTier(score);
@@ -151,6 +145,12 @@ const Dashboard = () => {
               </button>
             );
           })()}
+          <img 
+            src={fadeLogo} 
+            alt="FADE" 
+            className="h-8"
+            data-testid="img-logo-dashboard"
+          />
         </div>
       </div>
       
