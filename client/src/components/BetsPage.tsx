@@ -1238,10 +1238,13 @@ export const BetsPage = () => {
                               )}
                             </p>
                             {/* TAIL or FADE */}
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="relative grid grid-cols-2 gap-3 p-3 rounded-xl bg-black/20 backdrop-blur-sm border border-border/30">
+                              {/* Subtle gradient line on top */}
+                              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-500/30 via-50% to-blue-500/30 rounded-t-xl"></div>
+                              
                               <Button
                                 size="sm"
-                                className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                className={`w-full h-14 bg-red-500/90 backdrop-blur-lg border border-red-400/50 hover:bg-red-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(239,68,68,0.4)] hover:drop-shadow-[0_0_16px_rgba(239,68,68,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                 onClick={() => handleQuickBet(
                                   game, 
                                   awayML.price > homeML.price ? game.away_team : game.home_team, 
@@ -1254,7 +1257,7 @@ export const BetsPage = () => {
                               </Button>
                               <Button
                                 size="sm"
-                                className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                className={`w-full h-14 bg-blue-500/90 backdrop-blur-lg border border-blue-400/50 hover:bg-blue-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(59,130,246,0.4)] hover:drop-shadow-[0_0_16px_rgba(59,130,246,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                 onClick={() => handleQuickBet(
                                   game, 
                                   awayML.price > homeML.price ? game.home_team : game.away_team, 
@@ -1292,10 +1295,13 @@ export const BetsPage = () => {
                                     The <span className="font-bold">{underdogTeam}</span> <span className="text-muted-foreground">({formatOdds(underdogSpread?.price || 0)})</span> will cover <span className="font-bold">{underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}{underdogSpread?.point}</span>
                                   </p>
                                   {/* TAIL or FADE */}
-                                  <div className="grid grid-cols-2 gap-2">
+                                  <div className="relative grid grid-cols-2 gap-3 p-3 rounded-xl bg-black/20 backdrop-blur-sm border border-border/30">
+                                    {/* Subtle gradient line on top */}
+                                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-500/30 via-50% to-blue-500/30 rounded-t-xl"></div>
+                                    
                                     <Button
                                       size="sm"
-                                      className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                      className={`w-full h-14 bg-red-500/90 backdrop-blur-lg border border-red-400/50 hover:bg-red-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(239,68,68,0.4)] hover:drop-shadow-[0_0_16px_rgba(239,68,68,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                       onClick={() => handleQuickBet(
                                         game, 
                                         `${underdogTeam} ${underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}${underdogSpread?.point}`, 
@@ -1308,7 +1314,7 @@ export const BetsPage = () => {
                                     </Button>
                                     <Button
                                       size="sm"
-                                      className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                      className={`w-full h-14 bg-blue-500/90 backdrop-blur-lg border border-blue-400/50 hover:bg-blue-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(59,130,246,0.4)] hover:drop-shadow-[0_0_16px_rgba(59,130,246,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                       onClick={() => handleQuickBet(
                                         game, 
                                         `${favoriteTeam} ${favoriteSpread?.point && favoriteSpread.point > 0 ? '+' : ''}${favoriteSpread?.point}`, 
@@ -1339,11 +1345,14 @@ export const BetsPage = () => {
                               </p>
                             )}
                             {/* TAIL or FADE */}
-                            <div className="grid grid-cols-2 gap-2">
+                            <div className="relative grid grid-cols-2 gap-3 p-3 rounded-xl bg-black/20 backdrop-blur-sm border border-border/30">
+                              {/* Subtle gradient line on top */}
+                              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-500/30 via-50% to-blue-500/30 rounded-t-xl"></div>
+                              
                               {over && (
                                 <Button
                                   size="sm"
-                                  className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`w-full h-14 bg-red-500/90 backdrop-blur-lg border border-red-400/50 hover:bg-red-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(239,68,68,0.4)] hover:drop-shadow-[0_0_16px_rgba(239,68,68,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score More than ${over.point} points`, 
@@ -1358,7 +1367,7 @@ export const BetsPage = () => {
                               {under && (
                                 <Button
                                   size="sm"
-                                  className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`w-full h-14 bg-blue-500/90 backdrop-blur-lg border border-blue-400/50 hover:bg-blue-500 text-white font-black text-base tracking-wider transition-all active:scale-95 drop-shadow-[0_0_12px_rgba(59,130,246,0.4)] hover:drop-shadow-[0_0_16px_rgba(59,130,246,0.6)] ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score Less than ${under.point} points`, 
