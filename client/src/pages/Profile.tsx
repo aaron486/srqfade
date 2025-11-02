@@ -31,7 +31,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import Navigation from '@/components/Navigation';
 import { TeamSelector } from '@/components/TeamSelector';
-import { getFadeRanking } from '@/lib/fadeScore';
+import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import {
   Select,
   SelectContent,
@@ -735,18 +735,18 @@ const Profile = () => {
                     {/* Fade Score Section */}
                     <div className="space-y-4">
                       <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
-                        FADE Score
+                        FADE Score v2.0
                       </h3>
                       <p className="text-sm text-muted-foreground">
-                        Your ranking is calculated based on betting performance, edge, and discipline
+                        Your ranking (1.0-10.0) based on performance, market efficiency, momentum, and social influence
                       </p>
                       <div className="p-4 bg-muted/30 rounded-lg border border-border">
                         <div className="flex items-center justify-between">
                           <div>
                             <p className="text-sm text-muted-foreground">Current Score</p>
-                            <p className="text-2xl font-bold text-foreground">{Math.round(fadeScore)}</p>
+                            <p className="text-3xl font-bold text-foreground">{formatFadeScore(fadeScore)}</p>
                           </div>
-                          <Badge variant="outline" className="text-base px-4 py-2">
+                          <Badge variant="outline" className={`text-base px-4 py-2 ${getFadeRanking(fadeScore).color}`}>
                             <TrendingUp className="w-4 h-4 mr-2" />
                             {getFadeRanking(fadeScore).tier}
                           </Badge>

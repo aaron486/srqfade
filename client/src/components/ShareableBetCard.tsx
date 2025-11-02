@@ -9,7 +9,7 @@ import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
-import { getFadeRanking } from '@/lib/fadeScore';
+import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
@@ -53,7 +53,7 @@ export const ShareableBetCard = ({
   bet, 
   username, 
   avatarUrl, 
-  fadeScore = 50, 
+  fadeScore = 5.0, 
   userRank, 
   friendRank, 
   totalFriends, 
@@ -451,11 +451,11 @@ export const ShareableBetCard = ({
 
   // Mock leaderboard data - in production, this would come from friend rankings
   const leaderboardData = [
-    { rank: 1, username: 'CryptoKing', fadeScore: 87, isCurrentUser: false },
-    { rank: 2, username: username || 'You', fadeScore: fadeScore || 50, isCurrentUser: true },
-    { rank: 3, username: 'SharpShooter', fadeScore: 68, isCurrentUser: false },
-    { rank: 4, username: 'BetMaster', fadeScore: 62, isCurrentUser: false },
-    { rank: 5, username: 'TheFader', fadeScore: 58, isCurrentUser: false },
+    { rank: 1, username: 'CryptoKing', fadeScore: 8.7, isCurrentUser: false },
+    { rank: 2, username: username || 'You', fadeScore: fadeScore || 5.0, isCurrentUser: true },
+    { rank: 3, username: 'SharpShooter', fadeScore: 6.8, isCurrentUser: false },
+    { rank: 4, username: 'BetMaster', fadeScore: 6.2, isCurrentUser: false },
+    { rank: 5, username: 'TheFader', fadeScore: 5.8, isCurrentUser: false },
   ];
 
   return (
@@ -605,9 +605,9 @@ export const ShareableBetCard = ({
                       </p>
                       <p className="text-xs text-white/70">
                         {overallRank && totalUsers ? (
-                          <>Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors • Score: {Math.round(fadeScore)}</>
+                          <>Top {Math.ceil((overallRank / totalUsers) * 100)}% of all bettors • Score: {formatFadeScore(fadeScore)}</>
                         ) : (
-                          <>Score: {Math.round(fadeScore)}</>
+                          <>Score: {formatFadeScore(fadeScore)}</>
                         )}
                       </p>
                     </div>
@@ -876,10 +876,10 @@ export const ShareableBetCard = ({
                         </div>
                         <div className="flex items-center gap-3">
                           <p className="text-4xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-                            {Math.round(fadeScore || 50)}
+                            {formatFadeScore(fadeScore || 5.0)}
                           </p>
-                          <Badge variant="outline" className={`${getFadeRanking(fadeScore || 50).color} bg-background/50`}>
-                            {getFadeRanking(fadeScore || 50).tier}
+                          <Badge variant="outline" className={`${getFadeRanking(fadeScore || 5.0).color} bg-background/50`}>
+                            {getFadeRanking(fadeScore || 5.0).tier}
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
@@ -904,7 +904,7 @@ export const ShareableBetCard = ({
                             stroke="currentColor"
                             strokeWidth="6"
                             fill="none"
-                            strokeDasharray={`${((fadeScore || 50) / 100) * 213.6} 213.6`}
+                            strokeDasharray={`${((fadeScore || 5.0) / 10.0) * 213.6} 213.6`}
                             className="text-primary"
                             strokeLinecap="round"
                           />
@@ -919,38 +919,30 @@ export const ShareableBetCard = ({
                 <CollapsibleContent className="mt-3">
                   <div className="rounded-xl bg-muted/50 border border-border/30 p-4 space-y-4">
                     <div>
-                      <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score?</h4>
+                      <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score v2.0?</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">
-                        A 0-100 ranking system measuring betting performance through recency-weighted analysis of edge, execution, discipline, and consistency.
+                        A 1.0-10.0 ranking system measuring betting performance through four pillars: Performance, Market Efficiency, Momentum, and Social Influence.
                       </p>
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-bold text-foreground mb-2">Score Breakdown</h4>
+                      <h4 className="text-sm font-bold text-foreground mb-2">Four Pillars</h4>
                       <div className="space-y-2">
                         <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">ROI (Return on Investment)</span>
-                          <span className="text-xs font-semibold text-foreground">35%</span>
+                          <span className="text-xs text-muted-foreground">Performance (Win Rate, ROI)</span>
+                          <span className="text-xs font-semibold text-foreground">40%</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">CLV (Closing Line Value)</span>
+                          <span className="text-xs text-muted-foreground">Market Efficiency (CLV, EV)</span>
                           <span className="text-xs font-semibold text-foreground">25%</span>
                         </div>
                         <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">Sizing Discipline</span>
+                          <span className="text-xs text-muted-foreground">Momentum (Streaks, Form)</span>
+                          <span className="text-xs font-semibold text-foreground">20%</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs text-muted-foreground">Social Influence (Engagement)</span>
                           <span className="text-xs font-semibold text-foreground">15%</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">Consistency</span>
-                          <span className="text-xs font-semibold text-foreground">10%</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">Win Probability Calibration</span>
-                          <span className="text-xs font-semibold text-foreground">10%</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs text-muted-foreground">Parlay Penalty</span>
-                          <span className="text-xs font-semibold text-foreground">5%</span>
                         </div>
                       </div>
                     </div>
@@ -959,36 +951,36 @@ export const ShareableBetCard = ({
                       <h4 className="text-sm font-bold text-foreground mb-2">Tier Rankings</h4>
                       <div className="space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                          <span className="text-xs font-semibold text-foreground">Heater (80-100)</span>
-                          <span className="text-xs text-muted-foreground">- Beating the books consistently</span>
+                          <div className="w-3 h-3 rounded-full bg-yellow-400" />
+                          <span className="text-xs font-semibold text-foreground">Elite (9.6-10.0)</span>
+                          <span className="text-xs text-muted-foreground">- Top 1%</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-green-500" />
-                          <span className="text-xs font-semibold text-foreground">Sharp (65-79)</span>
-                          <span className="text-xs text-muted-foreground">- Sharp bettor</span>
+                          <div className="w-3 h-3 rounded-full bg-blue-400" />
+                          <span className="text-xs font-semibold text-foreground">Sharp (8.6-9.5)</span>
+                          <span className="text-xs text-muted-foreground">- Beating the market</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-blue-500" />
-                          <span className="text-xs font-semibold text-foreground">Solid (50-64)</span>
-                          <span className="text-xs text-muted-foreground">- Solid performance</span>
+                          <div className="w-3 h-3 rounded-full bg-green-400" />
+                          <span className="text-xs font-semibold text-foreground">Hot (7.0-8.5)</span>
+                          <span className="text-xs text-muted-foreground">- Positive ROI</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-orange-500" />
-                          <span className="text-xs font-semibold text-foreground">Volatile (35-49)</span>
-                          <span className="text-xs text-muted-foreground">- High variance</span>
+                          <div className="w-3 h-3 rounded-full bg-gray-400" />
+                          <span className="text-xs font-semibold text-foreground">Active (4.0-6.9)</span>
+                          <span className="text-xs text-muted-foreground">- Average performance</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-red-500" />
-                          <span className="text-xs font-semibold text-foreground">Fade Fuel (0-34)</span>
-                          <span className="text-xs text-muted-foreground">- Opposite picks outperforming</span>
+                          <div className="w-3 h-3 rounded-full bg-red-400" />
+                          <span className="text-xs font-semibold text-foreground">Cold (1.0-3.9)</span>
+                          <span className="text-xs text-muted-foreground">- Below average</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="pt-3 border-t border-border/30">
                       <p className="text-xs text-center text-muted-foreground italic">
-                        New users start at 50 (typical bettor baseline)
+                        New users start at 5.0 (Active tier)
                       </p>
                     </div>
                   </div>
@@ -1038,7 +1030,7 @@ export const ShareableBetCard = ({
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-lg font-bold text-foreground">{player.fadeScore}</p>
+                        <p className="text-lg font-bold text-foreground">{formatFadeScore(player.fadeScore)}</p>
                         <p className="text-xs text-muted-foreground">Score</p>
                       </div>
                     </div>
