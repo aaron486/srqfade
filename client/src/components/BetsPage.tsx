@@ -1280,7 +1280,9 @@ export const BetsPage = () => {
                                       </div>
                                       <div className="text-left">
                                         <p className="text-xs font-semibold text-muted-foreground">MONEYLINE</p>
-                                        <p className="font-bold text-base">{favoriteTeam}</p>
+                                        <p className="font-bold text-base">
+                                          {favoriteTeam} {favoriteOdds < -200 ? 'to cash out as heavy favorites' : favoriteOdds < -120 ? 'will win as favorites' : 'to pull off the win'}
+                                        </p>
                                       </div>
                                     </div>
                                     <div className="text-right">
@@ -1407,7 +1409,7 @@ export const BetsPage = () => {
                                       </div>
                                       <div className="text-left">
                                         <p className="text-xs font-semibold text-muted-foreground">SPREAD</p>
-                                        <p className="font-bold text-base">{underdogTeam} {spreadText}</p>
+                                        <p className="font-bold text-base">{underdogTeam} will cover {spreadText}</p>
                                       </div>
                                     </div>
                                     <div className="text-right">
@@ -1532,7 +1534,9 @@ export const BetsPage = () => {
                                       </div>
                                       <div className="text-left">
                                         <p className="text-xs font-semibold text-muted-foreground">TOTAL</p>
-                                        <p className="font-bold text-base">{primaryBetType} {primaryPoint}</p>
+                                        <p className="font-bold text-base">
+                                          This game will go {primaryBetType === 'OVER' ? 'over' : 'under'} {primaryPoint} points
+                                        </p>
                                       </div>
                                     </div>
                                     <div className="text-right">
