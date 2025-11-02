@@ -43,6 +43,7 @@ interface ShareableBetCardProps {
   evValue?: number;
   last10Record?: { wins: number; losses: number };
   last10Bets?: Array<{ status: 'win' | 'loss' | 'push'; odds: number }>;
+  fadeScoreHistory?: Array<{ date: string; score: number }>;
   winPercentageData?: WinPercentageData[];
   favoriteTeam?: string;
   mostSuccessfulSport?: string;
@@ -65,6 +66,7 @@ export const ShareableBetCard = ({
   evValue, 
   last10Record,
   last10Bets,
+  fadeScoreHistory,
   winPercentageData,
   favoriteTeam,
   mostSuccessfulSport,
@@ -545,6 +547,26 @@ export const ShareableBetCard = ({
   };
 
   const last10VisualizationData = generateLast10VisualizationData();
+
+  // Generate FADE Score history data
+  const generateFadeScoreHistory = () => {
+    if (fadeScoreHistory && fadeScoreHistory.length > 0) {
+      return fadeScoreHistory;
+    }
+    
+    // Mock data: show progression from starting score to current
+    const currentScore = fadeScore || 5.0;
+    const mockHistory = [
+      { date: 'Week 1', score: 5.0 },
+      { date: 'Week 2', score: 5.0 + (currentScore - 5.0) * 0.2 },
+      { date: 'Week 3', score: 5.0 + (currentScore - 5.0) * 0.4 },
+      { date: 'Week 4', score: 5.0 + (currentScore - 5.0) * 0.7 },
+      { date: 'Week 5', score: currentScore },
+    ];
+    return mockHistory;
+  };
+
+  const fadeScoreHistoryData = generateFadeScoreHistory();
 
   // Use provided win percentage data or fallback to mock data
   const actualWinPercentageData = winPercentageData && winPercentageData.length > 0
@@ -1046,7 +1068,7 @@ export const ShareableBetCard = ({
                           <p className="text-3xl font-black text-green-500">
                             {formatFadeScore(fadeScore || 5.0)}
                           </p>
-                          <Badge variant="outline" className={`${getFadeRanking(fadeScore || 5.0).color} bg-background/50`}>
+                          <Badge variant="outline" className="bg-background/50 text-[#22c55f]">
                             {getFadeRanking(fadeScore || 5.0).tier}
                           </Badge>
                         </div>
@@ -1054,32 +1076,26 @@ export const ShareableBetCard = ({
                           Last 10: {actualLast10.wins}W-{actualLast10.losses}L
                         </p>
                       </div>
-                      <div className="relative w-16 h-16">
-                        <svg className="w-16 h-16 transform -rotate-90">
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            stroke="currentColor"
-                            strokeWidth="5"
-                            fill="none"
-                            className="text-muted/30"
-                          />
-                          <circle
-                            cx="32"
-                            cy="32"
-                            r="28"
-                            stroke="currentColor"
-                            strokeWidth="5"
-                            fill="none"
-                            strokeDasharray={`${((fadeScore || 5.0) / 10.0) * 175.93} 175.93`}
-                            className="text-green-500"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <TrendingUp className="w-6 h-6 text-green-500" />
-                        </div>
+                      <div className="h-16 w-32">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <LineChart data={fadeScoreHistoryData}>
+                            <defs>
+                              <linearGradient id="fadeScoreGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor="#22c55e" stopOpacity={0.3}/>
+                                <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05}/>
+                              </linearGradient>
+                            </defs>
+                            <Line 
+                              type="monotone" 
+                              dataKey="score" 
+                              stroke="#22c55e" 
+                              strokeWidth={2.5}
+                              dot={{ fill: '#22c55e', r: 3 }}
+                              activeDot={{ r: 4 }}
+                              fill="url(#fadeScoreGradient)"
+                            />
+                          </LineChart>
+                        </ResponsiveContainer>
                       </div>
                     </div>
                   </button>
@@ -1087,7 +1103,7 @@ export const ShareableBetCard = ({
                 <CollapsibleContent className="mt-2">
                   <div className="rounded-xl bg-muted/50 border border-border/30 p-3 space-y-3">
                     <div>
-                      <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score v2.0?</h4>
+                      <h4 className="text-sm font-bold text-foreground mb-2">What is FADE Score?</h4>
                       <p className="text-xs text-muted-foreground leading-relaxed">
                         A 1.0-10.0 ranking system measuring betting performance through four pillars: Performance, Market Efficiency, Momentum, and Social Influence.
                       </p>
