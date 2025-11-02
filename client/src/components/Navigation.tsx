@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, User, MessageSquare, Newspaper, UserPlus } from "lucide-react";
+import { Users, User, MessageSquare, Newspaper, UserPlus, Flame, Snowflake } from "lucide-react";
 import fadeLogo from "@/assets/fade-logo.png";
 
 export const Navigation = () => {
@@ -15,8 +15,12 @@ export const Navigation = () => {
   const displayName = userProfile?.display_name || userProfile?.username || user?.email?.split('@')[0] || 'User';
   const avatarUrl = userProfile?.avatar_url;
   
-  const formatFadeScore = (score: number) => {
-    return score.toFixed(1);
+  const getFadeTier = (score: number): { tier: string; color: string } => {
+    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400' };
+    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400' };
+    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400' };
+    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400' };
+    return { tier: 'Cold', color: 'text-cyan-400' };
   };
 
 
@@ -27,15 +31,26 @@ export const Navigation = () => {
           {/* Logo */}
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-logo fade-text-gradient tracking-wider">FADE</h1>
-            {user && userProfile && (
-              <Badge 
-                variant="outline" 
-                className="bg-gradient-to-r from-red-500/10 to-blue-500/10 border-primary/30 font-bold text-sm"
-                data-testid="badge-nav-fade-score"
-              >
-                {formatFadeScore(userProfile?.fade_score || 5.0)}
-              </Badge>
-            )}
+            {user && userProfile && (() => {
+              const score = userProfile?.fade_score || 5.0;
+              const { tier, color } = getFadeTier(score);
+              return (
+                <div 
+                  className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-red-500/20 via-purple-500/20 to-blue-500/20 border border-white/20 backdrop-blur-sm"
+                  data-testid="badge-nav-fade-score"
+                >
+                  <Flame className="w-3.5 h-3.5 text-red-500" />
+                  <div className="flex items-center gap-1">
+                    <span className={`text-xs font-bold ${color}`}>{tier}</span>
+                    <span className="text-white/50 text-xs">•</span>
+                    <span className="text-sm font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                      {score.toFixed(1)}
+                    </span>
+                  </div>
+                  <Snowflake className="w-3.5 h-3.5 text-blue-400" />
+                </div>
+              );
+            })()}
           </div>
 
           {/* Desktop Navigation */}

@@ -230,7 +230,6 @@ const BetStoriesBar = () => {
       <div className="mb-4 px-2">
         <h2 className="text-lg font-bold">Stories</h2>
       </div>
-
       <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-4 p-2">
@@ -251,7 +250,7 @@ const BetStoriesBar = () => {
                   <Plus className="w-3 h-3 text-primary-foreground" />
                 </div>
               </div>
-              <span className="text-xs font-medium">Add Story</span>
+              <span className="text-xs font-medium">Upload Ber</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
@@ -281,7 +280,6 @@ const BetStoriesBar = () => {
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
       </div>
-
       {/* Story Viewer */}
       {selectedUserStories && (
         <BetStoryViewer
@@ -295,7 +293,6 @@ const BetStoriesBar = () => {
           isOwnStory={selectedUserStories.userId === user?.id}
         />
       )}
-
       {/* Upload Dialog */}
       <Dialog open={showUpload} onOpenChange={setShowUpload}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -305,7 +302,6 @@ const BetStoriesBar = () => {
           />
         </DialogContent>
       </Dialog>
-
       {/* Confirmation Dialog */}
       {extractedBet && (
         <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
@@ -321,7 +317,6 @@ const BetStoriesBar = () => {
           </DialogContent>
         </Dialog>
       )}
-
     </>
   );
 };

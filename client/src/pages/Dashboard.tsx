@@ -7,6 +7,7 @@ import { ProfileView } from '@/components/ProfileView';
 import { AnalyticsPage } from '@/components/AnalyticsPage';
 import { BottomNav } from '@/components/BottomNav';
 import { Badge } from '@/components/ui/badge';
+import { Flame, Snowflake } from 'lucide-react';
 import BetStoriesBar from '@/components/BetStoriesBar';
 import LiveOddsBar from '@/components/LiveOddsBar';
 import BetConfirmation from '@/components/BetConfirmation';
@@ -19,8 +20,12 @@ const Dashboard = () => {
   const { user, loading, userProfile } = useAuth();
   const [activeView, setActiveView] = useState('bets');
   
-  const formatFadeScore = (score: number) => {
-    return score.toFixed(1);
+  const getFadeTier = (score: number): { tier: string; color: string } => {
+    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400' };
+    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400' };
+    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400' };
+    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400' };
+    return { tier: 'Cold', color: 'text-cyan-400' };
   };
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
@@ -115,15 +120,26 @@ const Dashboard = () => {
             className="h-8"
             data-testid="img-logo-dashboard"
           />
-          {userProfile && (
-            <Badge 
-              variant="outline" 
-              className="bg-gradient-to-r from-red-500/10 to-blue-500/10 border-primary/30 font-bold text-sm"
-              data-testid="badge-dashboard-fade-score"
-            >
-              {formatFadeScore(userProfile?.fade_score || 5.0)}
-            </Badge>
-          )}
+          {userProfile && (() => {
+            const score = userProfile?.fade_score || 5.0;
+            const { tier, color } = getFadeTier(score);
+            return (
+              <div 
+                className="relative flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-red-500/20 via-purple-500/20 to-blue-500/20 border border-white/20 backdrop-blur-sm"
+                data-testid="badge-dashboard-fade-score"
+              >
+                <Flame className="w-3.5 h-3.5 text-red-500" />
+                <div className="flex items-center gap-1">
+                  <span className={`text-xs font-bold ${color}`}>{tier}</span>
+                  <span className="text-white/50 text-xs">•</span>
+                  <span className="text-sm font-black bg-gradient-to-r from-red-400 to-blue-400 bg-clip-text text-transparent">
+                    {score.toFixed(1)}
+                  </span>
+                </div>
+                <Snowflake className="w-3.5 h-3.5 text-blue-400" />
+              </div>
+            );
+          })()}
         </div>
       </div>
       
