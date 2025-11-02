@@ -1001,7 +1001,7 @@ export const BetsPage = () => {
             <TabsList className="grid w-full grid-cols-3 bg-gradient-to-r from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20">
               <TabsTrigger 
                 value="games"
-                className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
+                className="font-bold data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
               >
                 <div className="flex items-center gap-1">
                   Games {games.filter(g => isGameLive(g.commence_time)).length > 0 && (
@@ -1013,13 +1013,13 @@ export const BetsPage = () => {
               </TabsTrigger>
               <TabsTrigger 
                 value="my-bets"
-                className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
+                className="font-bold data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
               >
                 My Bets ({userBets.length})
               </TabsTrigger>
               <TabsTrigger 
                 value="friends"
-                className="data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
+                className="font-bold data-[state=active]:bg-gradient-to-br data-[state=active]:from-red-500/20 data-[state=active]:via-purple-500/20 data-[state=active]:to-blue-500/20 data-[state=active]:text-white"
               >
                 Friends ({friendPicks.length})
               </TabsTrigger>
