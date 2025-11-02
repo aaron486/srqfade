@@ -762,6 +762,43 @@ export const BetsPage = () => {
     });
   };
 
+  // Check if a game is currently live (started but within reasonable game duration)
+  const isGameLive = (commenceTime: string) => {
+    const date = new Date(commenceTime);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    // Game is live if it started in the last 4 hours (covers most sports)
+    return diffMins >= 0 && diffMins <= 240;
+  };
+
+  // Format time with live indicator
+  const formatGameTime = (commenceTime: string) => {
+    if (isGameLive(commenceTime)) {
+      return 'LIVE NOW';
+    }
+    const date = new Date(commenceTime);
+    const now = new Date();
+    const diffMs = date.getTime() - now.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    
+    if (diffMins < 0) {
+      return 'In Progress';
+    } else if (diffMins < 60) {
+      return `Starts in ${diffMins}m`;
+    } else if (diffMins < 1440) {
+      return `Starts in ${Math.floor(diffMins / 60)}h`;
+    } else {
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+  };
+
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
@@ -821,16 +858,18 @@ export const BetsPage = () => {
             </Card>
           )}
 
-          <Tabs defaultValue="my-bets" className="w-full">
+          <Tabs defaultValue="games" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="games">
+                Games {games.filter(g => isGameLive(g.commence_time)).length > 0 && (
+                  <span className="ml-1 text-red-500">({games.filter(g => isGameLive(g.commence_time)).length} 🔴)</span>
+                )}
+              </TabsTrigger>
               <TabsTrigger value="my-bets">
                 My Bets ({userBets.length})
               </TabsTrigger>
               <TabsTrigger value="friends">
                 Friends ({friendPicks.length})
-              </TabsTrigger>
-              <TabsTrigger value="games">
-                Games
               </TabsTrigger>
             </TabsList>
 
@@ -997,7 +1036,14 @@ export const BetsPage = () => {
                   </CardContent>
                 </Card>
               ) : (
-                games.map((game) => {
+                // Sort games to show live games first
+                [...games].sort((a, b) => {
+                  const aLive = isGameLive(a.commence_time);
+                  const bLive = isGameLive(b.commence_time);
+                  if (aLive && !bLive) return -1;
+                  if (!aLive && bLive) return 1;
+                  return new Date(a.commence_time).getTime() - new Date(b.commence_time).getTime();
+                }).map((game) => {
                   const bookmaker = game.bookmakers?.[0];
                   const h2hMarket = bookmaker?.markets?.find(m => m.key === 'h2h');
                   const spreadsMarket = bookmaker?.markets?.find(m => m.key === 'spreads');
@@ -1009,16 +1055,24 @@ export const BetsPage = () => {
                   const awaySpread = spreadsMarket?.outcomes?.find(o => o.name === game.away_team);
                   const over = totalsMarket?.outcomes?.find(o => o.name === 'Over');
                   const under = totalsMarket?.outcomes?.find(o => o.name === 'Under');
+                  const gameLive = isGameLive(game.commence_time);
                   
                   return (
-                    <Card key={game.id} className="overflow-hidden">
-                      <CardHeader className="pb-3 bg-muted/30">
+                    <Card key={game.id} className={`overflow-hidden transition-all ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
+                      <CardHeader className={`pb-3 ${gameLive ? 'bg-gradient-to-r from-red-950/30 to-transparent' : 'bg-muted/30'}`}>
                         <div className="flex items-center justify-between">
-                          <Badge variant="outline" className="text-xs">
-                            {game.sport_title}
-                          </Badge>
-                          <span className="text-xs text-muted-foreground">
-                            {formatTime(game.commence_time)}
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="text-xs">
+                              {game.sport_title}
+                            </Badge>
+                            {gameLive && (
+                              <Badge variant="destructive" className="text-xs animate-pulse">
+                                🔴 LIVE
+                              </Badge>
+                            )}
+                          </div>
+                          <span className={`text-xs font-medium ${gameLive ? 'text-red-500' : 'text-muted-foreground'}`}>
+                            {formatGameTime(game.commence_time)}
                           </span>
                         </div>
                         <CardTitle className="text-base mt-2">
@@ -1044,7 +1098,7 @@ export const BetsPage = () => {
                             <div className="grid grid-cols-2 gap-2">
                               <Button
                                 size="sm"
-                                className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
+                                className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                 onClick={() => handleQuickBet(
                                   game, 
                                   awayML.price > homeML.price ? game.away_team : game.home_team, 
@@ -1057,7 +1111,7 @@ export const BetsPage = () => {
                               </Button>
                               <Button
                                 size="sm"
-                                className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
+                                className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                 onClick={() => handleQuickBet(
                                   game, 
                                   awayML.price > homeML.price ? game.home_team : game.away_team, 
@@ -1098,7 +1152,7 @@ export const BetsPage = () => {
                                   <div className="grid grid-cols-2 gap-2">
                                     <Button
                                       size="sm"
-                                      className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
+                                      className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                       onClick={() => handleQuickBet(
                                         game, 
                                         `${underdogTeam} ${underdogSpread?.point && underdogSpread.point > 0 ? '+' : ''}${underdogSpread?.point}`, 
@@ -1111,7 +1165,7 @@ export const BetsPage = () => {
                                     </Button>
                                     <Button
                                       size="sm"
-                                      className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
+                                      className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                       onClick={() => handleQuickBet(
                                         game, 
                                         `${favoriteTeam} ${favoriteSpread?.point && favoriteSpread.point > 0 ? '+' : ''}${favoriteSpread?.point}`, 
@@ -1146,7 +1200,7 @@ export const BetsPage = () => {
                               {over && (
                                 <Button
                                   size="sm"
-                                  className="w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider"
+                                  className={`w-full h-12 bg-red-500 hover:bg-red-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score More than ${over.point} points`, 
@@ -1161,7 +1215,7 @@ export const BetsPage = () => {
                               {under && (
                                 <Button
                                   size="sm"
-                                  className="w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider"
+                                  className={`w-full h-12 bg-blue-500 hover:bg-blue-600 text-white font-black text-base tracking-wider ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(
                                     game, 
                                     `${game.away_team} vs ${game.home_team} will score Less than ${under.point} points`, 

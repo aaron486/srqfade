@@ -63,7 +63,15 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
     - Returns 404 with noindex meta for non-existent bets
     - PNG generation utility in `client/src/lib/cardImageGenerator.ts` handles capture, upload, and database updates
 - **Feed**: `FeedContent` displays friends' bets in a story format.
-- **Bet Management**: `BetsPage` for upload, creation, and tracking. Games tab is now the first/default tab, ordered as: Games, All Bets, My Bets, Friends.
+- **Bet Management**: `BetsPage` for upload, creation, and tracking. Games tab is now the first/default tab with live game indicators, ordered as: Games, My Bets, Friends.
+  - **Live Game Detection**: Games that started within the last 4 hours are marked as LIVE with:
+    - Red pulsing "🔴 LIVE" badge
+    - Red ring border and shadow effect
+    - Gradient header background
+    - "LIVE NOW" time display in red text
+    - Pulsing TAIL/FADE buttons for urgency
+    - Live games automatically sorted to the top
+    - Live game count displayed in Games tab trigger
 - **Analytics Dashboard**: Dedicated `AnalyticsPage` displaying comprehensive betting statistics:
   - FADE Score hero card with fire/ice theme and tier ranking
   - ROI calculator with circular progress visualization (resolved bets only)
