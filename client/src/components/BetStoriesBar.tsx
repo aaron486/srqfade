@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, Upload, Receipt } from 'lucide-react';
+import { Plus, Upload, Receipt, Share2 } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
 import BetConfirmation from './BetConfirmation';
+import { ShareableBetCard } from './ShareableBetCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -45,6 +46,9 @@ const BetStoriesBar = () => {
   const [currentStoryIndex, setCurrentStoryIndex] = useState(0);
   const [showUpload, setShowUpload] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [showSharePick, setShowSharePick] = useState(false);
+  const [userBets, setUserBets] = useState<any[]>([]);
+  const [selectedBetToShare, setSelectedBetToShare] = useState<any>(null);
   const [extractedBet, setExtractedBet] = useState<any>(null);
   const { toast } = useToast();
 
@@ -128,6 +132,25 @@ const BetStoriesBar = () => {
       }
     } catch (error) {
       console.error('Error loading bet stories:', error);
+    }
+  };
+
+  const loadUserBets = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('bet_type', 'real')
+        .order('created_at', { ascending: false })
+        .limit(10);
+      
+      if (error) throw error;
+      setUserBets(data || []);
+    } catch (error) {
+      console.error('Error loading user bets:', error);
     }
   };
 
@@ -251,6 +274,24 @@ const BetStoriesBar = () => {
               <span className="text-xs font-bold text-primary">Upload Bet</span>
             </button>
 
+            {/* Share Your Pick Button */}
+            <button
+              onClick={() => {
+                loadUserBets();
+                setShowSharePick(true);
+              }}
+              className="flex flex-col items-center gap-2 flex-shrink-0"
+              data-testid="button-share-pick"
+            >
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-red-500 via-purple-500 to-blue-500 border-2 border-primary backdrop-blur-sm flex items-center justify-center hover:from-red-600 hover:via-purple-600 hover:to-blue-600 transition-all shadow-lg">
+                <Share2 className="w-6 h-6 text-white" />
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-lg">
+                  <Receipt className="w-3.5 h-3.5 text-primary" />
+                </div>
+              </div>
+              <span className="text-xs font-bold bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">Share Pick</span>
+            </button>
+
             {/* User Stories - Grouped by user like Instagram */}
             {userStories.map((userStory, index) => (
               <button
@@ -315,6 +356,50 @@ const BetStoriesBar = () => {
           </DialogContent>
         </Dialog>
       )}
+      {/* Share Your Pick Dialog */}
+      <Dialog open={showSharePick} onOpenChange={setShowSharePick}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+              Share Your Pick
+            </DialogTitle>
+          </DialogHeader>
+          {userBets.length === 0 ? (
+            <div className="py-8 text-center">
+              <Receipt className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
+              <p className="text-muted-foreground">No bets available to share</p>
+              <p className="text-sm text-muted-foreground mt-1">Place a bet first to share with friends</p>
+            </div>
+          ) : (
+            <ScrollArea className="max-h-[70vh]">
+              <div className="space-y-3 pr-4">
+                {userBets.map((bet) => (
+                  <div key={bet.id} className="cursor-pointer" onClick={() => setSelectedBetToShare(bet)}>
+                    <ShareableBetCard
+                      bet={{
+                        id: bet.id,
+                        sport: bet.sport,
+                        event_name: bet.event_name,
+                        market: bet.market,
+                        selection: bet.selection,
+                        odds: bet.odds,
+                        stake_units: bet.stake_units,
+                        notes: bet.notes,
+                        status: bet.status as 'win' | 'loss' | 'push' | 'pending'
+                      }}
+                      username={userProfile?.display_name || userProfile?.username || 'You'}
+                      avatarUrl={userProfile?.avatar_url || undefined}
+                      fadeScore={userProfile?.fade_score || 5.0}
+                      last10Record={{ wins: 0, losses: 0 }}
+                      winPercentageData={[]}
+                    />
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
