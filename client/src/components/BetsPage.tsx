@@ -1430,7 +1430,7 @@ export const BetsPage = () => {
                                   onClick={() => handleQuickBet(game, favoriteTeam, favoriteOdds, 'Moneyline')}
                                   data-testid={`button-tail-moneyline-${game.id}`}
                                 >
-                                  <img src={tailButtonUrl} alt="TAIL" className="h-16" />
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
                                 </Button>
                               </div>
                               
@@ -1591,7 +1591,7 @@ export const BetsPage = () => {
                                   onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, 'Spread')}
                                   data-testid={`button-tail-spread-${game.id}`}
                                 >
-                                  <img src={tailButtonUrl} alt="TAIL" className="h-16" />
+                                  <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
                                 </Button>
                               </div>
                               
@@ -1747,7 +1747,7 @@ export const BetsPage = () => {
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${primaryBetType === 'OVER' ? 'More' : 'Less'} than ${primaryPoint} points`, primaryOdds, 'Total')}
                                     data-testid={`button-tail-total-${game.id}`}
                                   >
-                                    <img src={tailButtonUrl} alt="TAIL" className="h-16" />
+                                    <img src={tailButtonUrl} alt="TAIL" className="h-full w-auto px-4" />
                                   </Button>
                                 )}
                               </div>
