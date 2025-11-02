@@ -637,7 +637,7 @@ export const ShareableBetCard = ({
                         {/* User Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
-                            {mostSuccessfulSport ? `Best Category: ${mostSuccessfulSport}` : favoriteTeam || `${bet.sport} Bettor`}
+                            {mostSuccessfulSport ? `${mostSuccessfulSport} Expert` : favoriteTeam || `${bet.sport} Expert`}
                           </p>
                           <p className="text-xs text-white/70 mt-0.5">
                             {overallRank && totalUsers ? (
@@ -647,7 +647,7 @@ export const ShareableBetCard = ({
                             )}
                           </p>
                           <p className="text-xs text-white/50 mt-1">
-                            {mostSuccessfulSport ? `Highest win rate in ${mostSuccessfulSport}` : tier.description}
+                            {mostSuccessfulSport ? `Best at ${mostSuccessfulSport}` : tier.description}
                           </p>
                         </div>
                       </div>
