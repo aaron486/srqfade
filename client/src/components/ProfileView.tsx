@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { LogOut, TrendingUp, TrendingDown, Edit, Camera } from 'lucide-react';
+import { LogOut, TrendingUp, TrendingDown, Edit, Camera, UserPlus, Search } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from '@/hooks/useRouter';
 import { useToast } from '@/hooks/use-toast';
@@ -37,6 +37,9 @@ export const ProfileView = () => {
   const [editDisplayName, setEditDisplayName] = useState('');
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
+  const [addFriendDialogOpen, setAddFriendDialogOpen] = useState(false);
+  const [friendUsername, setFriendUsername] = useState('');
+  const [sendingRequest, setSendingRequest] = useState(false);
 
   useEffect(() => {
     loadUserBets();
@@ -145,6 +148,82 @@ export const ProfileView = () => {
       });
     } finally {
       setUploadingAvatar(false);
+    }
+  };
+
+  const handleAddFriend = async () => {
+    if (!user || !friendUsername.trim()) return;
+    
+    setSendingRequest(true);
+    try {
+      // Find user by username
+      const { data: targetProfile, error: searchError } = await supabase
+        .from('profiles')
+        .select('user_id')
+        .eq('username', friendUsername.trim())
+        .single();
+      
+      if (searchError || !targetProfile) {
+        toast({
+          title: "User Not Found",
+          description: `No user found with username "${friendUsername}"`,
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      if (targetProfile.user_id === user.id) {
+        toast({
+          title: "Invalid Request",
+          description: "You cannot add yourself as a friend",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Check if already friends or request exists
+      const { data: existing } = await supabase
+        .from('friend_requests')
+        .select('*')
+        .or(`and(sender_id.eq.${user.id},receiver_id.eq.${targetProfile.user_id}),and(sender_id.eq.${targetProfile.user_id},receiver_id.eq.${user.id})`)
+        .single();
+      
+      if (existing) {
+        toast({
+          title: "Request Already Exists",
+          description: "A friend request already exists with this user",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Send friend request
+      const { error: requestError } = await supabase
+        .from('friend_requests')
+        .insert({
+          sender_id: user.id,
+          receiver_id: targetProfile.user_id,
+          status: 'pending'
+        });
+      
+      if (requestError) throw requestError;
+      
+      toast({
+        title: "Friend Request Sent",
+        description: `Friend request sent to ${friendUsername}`,
+      });
+      
+      setFriendUsername('');
+      setAddFriendDialogOpen(false);
+    } catch (error: any) {
+      console.error('Error sending friend request:', error);
+      toast({
+        title: "Request Failed",
+        description: error.message || "Failed to send friend request",
+        variant: "destructive",
+      });
+    } finally {
+      setSendingRequest(false);
     }
   };
 
@@ -307,13 +386,14 @@ export const ProfileView = () => {
               )}
             </div>
 
-            <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-              <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="w-full">
-                  <Edit className="h-4 w-4 mr-2" />
-                  Edit Profile
-                </Button>
-              </DialogTrigger>
+            <div className="w-full space-y-2">
+              <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm" className="w-full">
+                    <Edit className="h-4 w-4 mr-2" />
+                    Edit Profile
+                  </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Edit Profile</DialogTitle>
@@ -356,6 +436,48 @@ export const ProfileView = () => {
                 </div>
               </DialogContent>
             </Dialog>
+            
+            <Dialog open={addFriendDialogOpen} onOpenChange={setAddFriendDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="default" size="sm" className="w-full">
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Add Friend
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add Friend</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="friend-username">Friend's Username</Label>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <Input
+                        id="friend-username"
+                        placeholder="Enter username"
+                        value={friendUsername}
+                        onChange={(e) => setFriendUsername(e.target.value)}
+                        className="pl-9"
+                        data-testid="input-friend-username"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Search by username (e.g., @{friendUsername || 'username'})
+                    </p>
+                  </div>
+                  <Button
+                    onClick={handleAddFriend}
+                    disabled={sendingRequest || !friendUsername.trim()}
+                    className="w-full"
+                    data-testid="button-send-friend-request"
+                  >
+                    {sendingRequest ? 'Sending...' : 'Send Friend Request'}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            </div>
           </div>
         </Card>
 
