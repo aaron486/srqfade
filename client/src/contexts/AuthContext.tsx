@@ -32,6 +32,7 @@ interface UserProfile {
   wins: number | null;
   losses: number | null;
   total_bets: number | null;
+  fade_score: number | null;
 }
 
 interface AuthContextType {
@@ -79,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('avatar_url, display_name, username, wins, losses, total_bets')
+        .select('avatar_url, display_name, username, wins, losses, total_bets, fade_score')
         .eq('user_id', userId)
         .maybeSingle();
 

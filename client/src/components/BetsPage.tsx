@@ -904,127 +904,95 @@ export const BetsPage = () => {
                     </CardContent>
                   </Card>
 
-                  {/* Bets List */}
+                  {/* Bets List - Using ShareableBetCard format */}
                   {userBets.map((bet) => (
-                  <Card key={bet.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between mb-2">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <Badge variant="outline">{bet.sport}</Badge>
-                            <Badge 
-                              variant={
-                                bet.status === 'win' ? 'default' :
-                                bet.status === 'loss' ? 'destructive' :
-                                bet.status === 'push' ? 'secondary' :
-                                'outline'
-                              }
-                            >
-                              {bet.status === 'win' && <TrendingUp className="w-3 h-3 mr-1" />}
-                              {bet.status === 'loss' && <TrendingDown className="w-3 h-3 mr-1" />}
-                              {bet.status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
-                              {bet.status.toUpperCase()}
-                            </Badge>
-                          </div>
-                          <p className="font-semibold mb-1">{bet.event_name}</p>
-                          <p className="text-sm text-muted-foreground mb-1">
-                            {bet.market}: {bet.selection}
-                          </p>
-                          {bet.notes && (
-                            <p className="text-xs text-muted-foreground italic mt-1">
-                              "{bet.notes}"
-                            </p>
-                          )}
-                        </div>
-                        <div className="text-right">
-                          <div className="font-semibold">
-                            {formatOdds(bet.odds)}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {bet.stake_units}u
-                          </div>
-                        </div>
-                      </div>
+                    <div key={bet.id} className="space-y-3">
+                      <ShareableBetCard
+                        bet={{
+                          id: bet.id,
+                          sport: bet.sport,
+                          event_name: bet.event_name,
+                          market: bet.market,
+                          selection: bet.selection,
+                          odds: bet.odds,
+                          stake_units: bet.stake_units,
+                          notes: bet.notes,
+                          status: bet.status as 'win' | 'loss' | 'push' | 'pending'
+                        }}
+                        username={userProfile?.display_name || userProfile?.username || 'You'}
+                        avatarUrl={userProfile?.avatar_url || undefined}
+                        fadeScore={userProfile?.fade_score || 5.0}
+                        last10Record={calculateLast10Record()}
+                        winPercentageData={calculateWinPercentageOverTime()}
+                      />
                       
-                      <div className="flex items-center justify-between mt-3 pt-3 border-t">
-                        <div className="text-xs text-muted-foreground">
-                          {formatTime(bet.placed_at)}
-                        </div>
+                      {/* Action buttons below bet card */}
+                      <div className="flex gap-2 px-4">
+                        {bet.status === 'pending' && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1 text-green-600 hover:bg-green-50 hover:text-green-700"
+                              onClick={() => updateBetStatus(bet.id, 'win')}
+                              disabled={updatingBetId === bet.id}
+                              data-testid="button-mark-win"
+                            >
+                              <Check className="w-4 h-4 mr-1" />
+                              Win
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1 text-red-600 hover:bg-red-50 hover:text-red-700"
+                              onClick={() => updateBetStatus(bet.id, 'loss')}
+                              disabled={updatingBetId === bet.id}
+                              data-testid="button-mark-loss"
+                            >
+                              <X className="w-4 h-4 mr-1" />
+                              Loss
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => updateBetStatus(bet.id, 'push')}
+                              disabled={updatingBetId === bet.id}
+                              data-testid="button-mark-push"
+                            >
+                              <Minus className="w-4 h-4 mr-1" />
+                              Push
+                            </Button>
+                          </>
+                        )}
                         
-                        <div className="flex gap-1">
-                          {/* Share Button - Always visible */}
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-8 px-2"
-                            onClick={() => setSharingBet(bet)}
-                            data-testid="button-share-bet"
-                          >
-                            <Share2 className="w-4 h-4" />
-                          </Button>
-                          
-                          {bet.status === 'pending' && (
-                            <>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 px-2 text-green-600 hover:bg-green-50 hover:text-green-700"
-                                onClick={() => updateBetStatus(bet.id, 'win')}
-                                disabled={updatingBetId === bet.id}
-                              >
-                                <Check className="w-4 h-4 mr-1" />
-                                Win
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 px-2 text-red-600 hover:bg-red-50 hover:text-red-700"
-                                onClick={() => updateBetStatus(bet.id, 'loss')}
-                                disabled={updatingBetId === bet.id}
-                              >
-                                <X className="w-4 h-4 mr-1" />
-                                Loss
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 px-2"
-                                onClick={() => updateBetStatus(bet.id, 'push')}
-                                disabled={updatingBetId === bet.id}
-                              >
-                                <Minus className="w-4 h-4 mr-1" />
-                                Push
-                              </Button>
-                            </>
-                          )}
-                          
-                          {bet.status !== 'pending' && (
-                            <>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-8 px-2 text-muted-foreground hover:text-foreground"
-                                onClick={() => updateBetStatus(bet.id, 'pending')}
-                                disabled={updatingBetId === bet.id}
-                              >
-                                <RefreshCw className="w-4 h-4 mr-1" />
-                                Reset
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-8 px-2 text-destructive hover:bg-destructive/10"
-                                onClick={() => deleteBet(bet.id)}
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </>
-                          )}
-                        </div>
+                        {bet.status !== 'pending' && (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              onClick={() => updateBetStatus(bet.id, 'pending')}
+                              disabled={updatingBetId === bet.id}
+                              data-testid="button-reset-bet"
+                            >
+                              <RefreshCw className="w-4 h-4 mr-1" />
+                              Reset to Pending
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => deleteBet(bet.id)}
+                              data-testid="button-delete-bet"
+                            >
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Delete
+                            </Button>
+                          </>
+                        )}
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                    </div>
+                  ))}
                 </>
               )}
             </TabsContent>

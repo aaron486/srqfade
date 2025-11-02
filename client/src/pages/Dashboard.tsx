@@ -15,7 +15,7 @@ import fadeLogo from "@assets/Fade Black_1761882235365.png";
 
 const Dashboard = () => {
   const { user, loading } = useAuth();
-  const [activeView, setActiveView] = useState('feed');
+  const [activeView, setActiveView] = useState('bets');
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -41,19 +41,13 @@ const Dashboard = () => {
     }
   }, [activeView]);
 
-  // v0.0: Simple view renderer - Feed, Bets, Profile only
+  // v0.0: Simple view renderer - Bets, Profile only
   const renderView = useMemo(() => {
     switch (activeView) {
       case 'profile':
         return (
           <div className="h-full overflow-y-auto">
             <ProfileView />
-          </div>
-        );
-      case 'feed':
-        return (
-          <div className="h-full overflow-hidden">
-            <FeedContent />
           </div>
         );
       case 'bets':
@@ -65,7 +59,7 @@ const Dashboard = () => {
       default:
         return (
           <div className="h-full overflow-hidden">
-            <FeedContent />
+            <BetsPage />
           </div>
         );
     }
