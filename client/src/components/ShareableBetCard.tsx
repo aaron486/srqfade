@@ -48,6 +48,7 @@ interface ShareableBetCardProps {
   overallRank?: number;
   totalUsers?: number;
   averageBetSize?: number;
+  averageWinAmount?: number;
   onTail?: () => void;
   onFade?: () => void;
 }
@@ -68,6 +69,7 @@ export const ShareableBetCard = ({
   overallRank,
   totalUsers,
   averageBetSize,
+  averageWinAmount,
   onTail, 
   onFade 
 }: ShareableBetCardProps) => {
@@ -910,25 +912,34 @@ export const ShareableBetCard = ({
               {/* Divider */}
               <div className="border-t border-border/40" />
 
-              {/* Average Bet Size Stat Box */}
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-accent/20 via-accent/10 to-primary/10 border border-accent/30 p-3 text-[#22c55f]">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <DollarSign className="w-4 h-4 text-accent" />
-                      <p className="text-xs text-muted-foreground uppercase tracking-wide font-semibold">Avg Bet Size</p>
-                    </div>
-                    <p className="text-3xl font-black text-accent">
-                      ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
-                    </p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Per wager
-                    </p>
+              {/* Betting Stats - Two Column Grid */}
+              <div className="grid grid-cols-2 gap-3">
+                {/* Average Bet Size */}
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-accent/15 to-accent/5 border border-accent/30 p-2.5">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <DollarSign className="w-3.5 h-3.5 text-accent" />
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-semibold">Avg Bet</p>
                   </div>
-                  <div className="relative w-16 h-16 flex items-center justify-center">
-                    <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl" />
-                    <DollarSign className="w-10 h-10 text-accent relative z-10" />
+                  <p className="text-2xl font-black text-accent">
+                    ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    Per wager
+                  </p>
+                </div>
+
+                {/* Average Win Amount */}
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 to-green-500/5 border border-green-500/30 p-2.5">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <TrendingUp className="w-3.5 h-3.5 text-green-500" />
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-semibold">Avg Win</p>
                   </div>
+                  <p className="text-2xl font-black text-green-500">
+                    ${averageWinAmount?.toFixed(0) || Math.round((averageBetSize || bet.stake_units) * 0.91)}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5">
+                    When won
+                  </p>
                 </div>
               </div>
 

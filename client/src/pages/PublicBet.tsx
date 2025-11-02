@@ -34,6 +34,7 @@ interface PublicBetData {
     user_rank?: number | null;
     total_users?: number | null;
     average_bet_size?: number | null;
+    average_win_amount?: number | null;
   };
 }
 
@@ -150,6 +151,7 @@ export default function PublicBet() {
             userRank={user.user_rank || undefined}
             last10Record={last10Record}
             averageBetSize={user.average_bet_size || undefined}
+            averageWinAmount={user.average_win_amount || undefined}
           />
 
           {/* CTA */}

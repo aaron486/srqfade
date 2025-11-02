@@ -362,6 +362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let userRank = null;
       let totalUsers = null;
       let averageBetSize = null;
+      let averageWinAmount = null;
       
       if (profile?.fade_score !== undefined) {
         const { count } = await supabase
@@ -379,16 +380,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalUsers = totalCount ?? null;
       }
 
-      // Calculate average bet size from user's bets
+      // Calculate average bet size and average win amount from user's bets
       if (profile) {
         const { data: userBets } = await supabase
           .from('bets')
-          .select('stake_units')
+          .select('stake_units, odds, status')
           .eq('user_id', bet.user_id);
         
         if (userBets && userBets.length > 0) {
+          // Calculate average bet size
           const totalStake = userBets.reduce((sum, b) => sum + (b.stake_units || 0), 0);
           averageBetSize = totalStake / userBets.length;
+
+          // Calculate average win amount from winning bets
+          const wonBets = userBets.filter(b => b.status === 'win');
+          if (wonBets.length > 0) {
+            const totalWinnings = wonBets.reduce((sum, b) => {
+              const stake = b.stake_units || 0;
+              const odds = b.odds || 0;
+              const payout = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
+              return sum + payout;
+            }, 0);
+            averageWinAmount = totalWinnings / wonBets.length;
+          }
         }
       }
 
@@ -398,7 +412,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ...profile,
           user_rank: userRank,
           total_users: totalUsers,
-          average_bet_size: averageBetSize
+          average_bet_size: averageBetSize,
+          average_win_amount: averageWinAmount
         } : {
           user_id: bet.user_id,
           username: null,
@@ -411,7 +426,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           most_successful_sport: null,
           user_rank: null,
           total_users: null,
-          average_bet_size: null
+          average_bet_size: null,
+          average_win_amount: null
         }
       });
 

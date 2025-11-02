@@ -83,16 +83,30 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
         .from('profiles')
         .select('*', { count: 'exact', head: true });
 
-      // Calculate average bet size
+      // Calculate average bet size and average win amount
       const { data: userBets } = await supabase
         .from('bets')
-        .select('stake_units')
+        .select('stake_units, odds, status')
         .eq('user_id', user.id);
 
       let averageBetSize = null;
+      let averageWinAmount = null;
+      
       if (userBets && userBets.length > 0) {
         const totalStake = userBets.reduce((sum, bet) => sum + (bet.stake_units || 0), 0);
         averageBetSize = totalStake / userBets.length;
+
+        // Calculate average win amount from winning bets
+        const wonBets = userBets.filter(b => b.status === 'win');
+        if (wonBets.length > 0) {
+          const totalWinnings = wonBets.reduce((sum, b) => {
+            const stake = b.stake_units || 0;
+            const odds = b.odds || 0;
+            const payout = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
+            return sum + payout;
+          }, 0);
+          averageWinAmount = totalWinnings / wonBets.length;
+        }
       }
 
       return {
@@ -100,6 +114,7 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
         user_rank: (higherRanked ?? 0) + 1,
         total_users: totalUsers ?? 0,
         average_bet_size: averageBetSize,
+        average_win_amount: averageWinAmount,
       };
     },
     enabled: !!user?.id,
@@ -335,6 +350,7 @@ const BetConfirmation = ({ betDetails, onCancel, onSuccess }: BetConfirmationPro
               overallRank={profileData?.user_rank}
               totalUsers={profileData?.total_users}
               averageBetSize={profileData?.average_bet_size || undefined}
+              averageWinAmount={profileData?.average_win_amount || undefined}
             />
           </DialogContent>
         </Dialog>
