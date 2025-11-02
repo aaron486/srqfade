@@ -327,6 +327,9 @@ export const BetsPage = () => {
     type: 'real' | 'tail' | 'fade';
     parentBetId?: string;
   }>({ type: 'real' });
+  
+  // Track stake amounts for each game's bet types
+  const [stakeAmounts, setStakeAmounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     loadGames();
@@ -334,6 +337,17 @@ export const BetsPage = () => {
     loadUserBets();
     loadAllBets();
   }, [user]);
+  
+  // Helper to get stake amount for a specific game+bet type
+  const getStakeKey = (gameId: string, betType: string) => `${gameId}-${betType}`;
+  const getStakeAmount = (gameId: string, betType: string) => {
+    const key = getStakeKey(gameId, betType);
+    return stakeAmounts[key] || 1; // Default to $1
+  };
+  const updateStakeAmount = (gameId: string, betType: string, amount: number) => {
+    const key = getStakeKey(gameId, betType);
+    setStakeAmounts(prev => ({ ...prev, [key]: Math.max(1, amount) })); // Minimum $1
+  };
 
   const loadGames = async () => {
     setLoading(true);
@@ -1291,7 +1305,7 @@ export const BetsPage = () => {
                           const favoriteOdds = awayML.price < homeML.price ? awayML.price : homeML.price;
                           const underdogTeam = awayML.price < homeML.price ? game.home_team : game.away_team;
                           const underdogOdds = awayML.price < homeML.price ? homeML.price : awayML.price;
-                          const stakeAmount = 1;
+                          const stakeAmount = getStakeAmount(game.id, 'moneyline');
                           
                           return (
                             <Accordion type="single" collapsible defaultValue="moneyline" className="w-full">
@@ -1357,7 +1371,27 @@ export const BetsPage = () => {
                                 <div className="flex items-center justify-between">
                                   <div>
                                     <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <p className="text-2xl font-black">${stakeAmount}</p>
+                                    <div className="flex items-center gap-2">
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'moneyline', stakeAmount - 1)}
+                                        data-testid={`button-decrease-stake-moneyline-${game.id}`}
+                                      >
+                                        <Minus className="w-4 h-4" />
+                                      </Button>
+                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'moneyline', stakeAmount + 1)}
+                                        data-testid={`button-increase-stake-moneyline-${game.id}`}
+                                      >
+                                        <Plus className="w-4 h-4" />
+                                      </Button>
+                                    </div>
                                   </div>
                                   <TrendingUp className="w-5 h-5 text-blue-400" />
                                   <div className="text-right">
@@ -1371,15 +1405,15 @@ export const BetsPage = () => {
                               <div className="grid grid-cols-2 gap-3">
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-br from-blue-600/90 to-blue-500/80 hover:from-blue-600 hover:to-blue-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-blue-400/30 shadow-lg shadow-blue-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, underdogTeam, underdogOdds, 'Moneyline')}
                                   data-testid={`button-fade-moneyline-${game.id}`}
                                 >
-                                  FADE
+                                  <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
                                 </Button>
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-br from-red-600/90 to-red-500/80 hover:from-red-600 hover:to-red-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-red-400/30 shadow-lg shadow-red-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, favoriteTeam, favoriteOdds, 'Moneyline')}
                                   data-testid={`button-tail-moneyline-${game.id}`}
                                 >
@@ -1421,7 +1455,7 @@ export const BetsPage = () => {
                           const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
                           const favoriteSpread = isAwayUnderdog ? homeSpread : awaySpread;
                           const favoriteTeam = isAwayUnderdog ? game.home_team : game.away_team;
-                          const stakeAmount = 1;
+                          const stakeAmount = getStakeAmount(game.id, 'spread');
                           const spreadText = underdogSpread?.point && underdogSpread.point > 0 ? `+${underdogSpread.point}` : underdogSpread?.point;
                           
                           return (
@@ -1486,7 +1520,27 @@ export const BetsPage = () => {
                                 <div className="flex items-center justify-between">
                                   <div>
                                     <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <p className="text-2xl font-black">${stakeAmount}</p>
+                                    <div className="flex items-center gap-2">
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount - 1)}
+                                        data-testid={`button-decrease-stake-spread-${game.id}`}
+                                      >
+                                        <Minus className="w-4 h-4" />
+                                      </Button>
+                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
+                                        data-testid={`button-increase-stake-spread-${game.id}`}
+                                      >
+                                        <Plus className="w-4 h-4" />
+                                      </Button>
+                                    </div>
                                   </div>
                                   <TrendingUp className="w-5 h-5 text-blue-400" />
                                   <div className="text-right">
@@ -1500,15 +1554,15 @@ export const BetsPage = () => {
                               <div className="grid grid-cols-2 gap-3">
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-br from-blue-600/90 to-blue-500/80 hover:from-blue-600 hover:to-blue-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-blue-400/30 shadow-lg shadow-blue-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpread?.point && favoriteSpread.point > 0 ? '+' : ''}${favoriteSpread?.point}`, favoriteSpread?.price || 0, 'Spread')}
                                   data-testid={`button-fade-spread-${game.id}`}
                                 >
-                                  FADE
+                                  <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
                                 </Button>
                                 <Button
                                   size="lg"
-                                  className={`h-16 bg-gradient-to-br from-red-600/90 to-red-500/80 hover:from-red-600 hover:to-red-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-red-400/30 shadow-lg shadow-red-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                  className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                   onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, 'Spread')}
                                   data-testid={`button-tail-spread-${game.id}`}
                                 >
@@ -1543,7 +1597,7 @@ export const BetsPage = () => {
 
                         {/* Totals */}
                         {totalsMarket && (over || under) && (() => {
-                          const stakeAmount = 1;
+                          const stakeAmount = getStakeAmount(game.id, 'totals');
                           const primaryBet = over || under;
                           const primaryBetType = over ? 'OVER' : 'UNDER';
                           const primaryPoint = primaryBet?.point || 0;
@@ -1607,7 +1661,27 @@ export const BetsPage = () => {
                                 <div className="flex items-center justify-between">
                                   <div>
                                     <p className="text-xs font-semibold text-muted-foreground tracking-wider mb-1">STAKE</p>
-                                    <p className="text-2xl font-black">${stakeAmount}</p>
+                                    <div className="flex items-center gap-2">
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount - 1)}
+                                        data-testid={`button-decrease-stake-totals-${game.id}`}
+                                      >
+                                        <Minus className="w-4 h-4" />
+                                      </Button>
+                                      <p className="text-2xl font-black w-16 text-center">${stakeAmount}</p>
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="h-8 w-8"
+                                        onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
+                                        data-testid={`button-increase-stake-totals-${game.id}`}
+                                      >
+                                        <Plus className="w-4 h-4" />
+                                      </Button>
+                                    </div>
                                   </div>
                                   <TrendingUp className="w-5 h-5 text-blue-400" />
                                   <div className="text-right">
@@ -1622,17 +1696,17 @@ export const BetsPage = () => {
                                 {alternateBet && (
                                   <Button
                                     size="lg"
-                                    className={`h-16 bg-gradient-to-br from-blue-600/90 to-blue-500/80 hover:from-blue-600 hover:to-blue-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-blue-400/30 shadow-lg shadow-blue-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                    className={`h-16 bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 hover:from-blue-600 hover:via-purple-600 hover:to-red-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${alternateBetType === 'OVER' ? 'More' : 'Less'} than ${alternateBet.point} points`, alternateBet.price, 'Total')}
                                     data-testid={`button-fade-total-${game.id}`}
                                   >
-                                    FADE
+                                    <img src={fadeLogoUrl} alt="FADE" className="h-8 invert brightness-0" />
                                   </Button>
                                 )}
                                 {primaryBet && (
                                   <Button
                                     size="lg"
-                                    className={`h-16 bg-gradient-to-br from-red-600/90 to-red-500/80 hover:from-red-600 hover:to-red-500 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-red-400/30 shadow-lg shadow-red-500/20 ${gameLive ? 'animate-pulse' : ''}`}
+                                    className={`h-16 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-widest transition-all active:scale-95 border-2 border-white/20 shadow-lg glow-fade ${gameLive ? 'animate-pulse' : ''}`}
                                     onClick={() => handleQuickBet(game, `${game.away_team} vs ${game.home_team} will score ${primaryBetType === 'OVER' ? 'More' : 'Less'} than ${primaryPoint} points`, primaryOdds, 'Total')}
                                     data-testid={`button-tail-total-${game.id}`}
                                   >
