@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus } from 'lucide-react';
+import { Plus, TrendingUp, TrendingDown } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { Badge } from '@/components/ui/badge';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
@@ -9,6 +10,8 @@ import BetConfirmation from './BetConfirmation';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { formatFadeScore } from '@/lib/fadeScore';
+import { useQuery } from '@tanstack/react-query';
 
 interface BetStory {
   id: string;
@@ -37,7 +40,7 @@ interface UserStories {
 }
 
 const BetStoriesBar = () => {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [stories, setStories] = useState<BetStory[]>([]);
   const [userStories, setUserStories] = useState<UserStories[]>([]);
   const [selectedUserStories, setSelectedUserStories] = useState<UserStories | null>(null);
@@ -46,6 +49,12 @@ const BetStoriesBar = () => {
   const [showConfirm, setShowConfirm] = useState(false);
   const [extractedBet, setExtractedBet] = useState<any>(null);
   const { toast } = useToast();
+
+  // Fetch user's betting stats for profit/loss calculation
+  const { data: userBets } = useQuery({
+    queryKey: ['/api/bets/user', user?.id],
+    enabled: !!user?.id,
+  });
 
   const loadStories = async () => {
     if (!user) return;
@@ -76,7 +85,7 @@ const BetStoriesBar = () => {
 
       if (betStories) {
         // Fetch user profiles separately to avoid FK issues
-        const userIds = [...new Set(betStories.map(s => s.user_id))];
+        const userIds = Array.from(new Set(betStories.map(s => s.user_id)));
         const { data: profiles } = await supabase
           .from('profiles')
           .select('user_id, username, display_name, avatar_url')
@@ -220,10 +229,69 @@ const BetStoriesBar = () => {
     await loadStories();
   };
 
+  // Calculate total profit/loss
+  const calculateTotalProfitLoss = () => {
+    if (!userBets || !Array.isArray(userBets)) return 0;
+    
+    return userBets.reduce((total: number, bet: any) => {
+      if (bet.status === 'win') {
+        const odds = bet.odds;
+        const stake = bet.stake_units;
+        const profit = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
+        return total + profit;
+      } else if (bet.status === 'loss') {
+        return total - bet.stake_units;
+      }
+      return total; // Push or pending
+    }, 0);
+  };
+
+  const totalProfitLoss = calculateTotalProfitLoss();
+  const isProfit = totalProfitLoss >= 0;
+
   if (!user) return null;
 
   return (
     <>
+      {/* Header with Stats */}
+      <div className="flex items-center justify-between mb-4 px-2">
+        <h2 className="text-lg font-bold">Stories</h2>
+        <div className="flex items-center gap-3">
+          {/* FADE Score */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs text-muted-foreground">FADE Score</span>
+            <Badge 
+              variant="outline" 
+              className="bg-primary/10 text-primary border-primary/30 font-bold"
+              data-testid="badge-fade-score"
+            >
+              {formatFadeScore(userProfile?.fade_score || 5.0)}
+            </Badge>
+          </div>
+
+          {/* Total Profit/Loss */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs text-muted-foreground">Total</span>
+            <Badge 
+              variant="outline"
+              className={`font-bold ${
+                isProfit 
+                  ? 'bg-green-500/10 text-green-500 border-green-500/30' 
+                  : 'bg-red-500/10 text-red-500 border-red-500/30'
+              }`}
+              data-testid="badge-total-profit-loss"
+            >
+              {isProfit ? (
+                <TrendingUp className="w-3 h-3 mr-1" />
+              ) : (
+                <TrendingDown className="w-3 h-3 mr-1" />
+              )}
+              {isProfit ? '+' : ''}${totalProfitLoss.toFixed(0)}
+            </Badge>
+          </div>
+        </div>
+      </div>
+
       <div className="mb-6">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-4 p-2">
@@ -231,6 +299,7 @@ const BetStoriesBar = () => {
             <button
               onClick={() => setShowUpload(true)}
               className="flex flex-col items-center gap-2 flex-shrink-0"
+              data-testid="button-add-story"
             >
               <div className="relative">
                 <Avatar className="w-16 h-16 border-2 border-dashed border-primary/50">
