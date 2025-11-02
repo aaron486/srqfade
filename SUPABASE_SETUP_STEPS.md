@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   total_bets INTEGER DEFAULT 0,
   current_streak INTEGER DEFAULT 0,
   streak_type TEXT,
-  fade_score REAL DEFAULT 50,
+  fade_score REAL DEFAULT 5.0,
   most_successful_sport TEXT,
   last_score_update TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT NOW(),

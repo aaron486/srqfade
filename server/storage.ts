@@ -32,7 +32,7 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser, 
       id,
-      fade_score: 50
+      fade_score: 5.0
     };
     this.users.set(id, user);
     return user;

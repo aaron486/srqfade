@@ -118,8 +118,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Build Open Graph meta tags with proper HTML escaping
       const username = escapeHtml(profile?.display_name || profile?.username || 'Anonymous');
-      const fadeScore = profile?.fade_score || 50;
-      const tier = fadeScore >= 80 ? 'Heater' : fadeScore >= 65 ? 'Sharp' : fadeScore >= 50 ? 'Solid' : fadeScore >= 35 ? 'Volatile' : 'Fade Fuel';
+      const fadeScore = profile?.fade_score || 5.0;
+      const tier = fadeScore >= 9.6 ? 'Elite' : fadeScore >= 8.6 ? 'Sharp' : fadeScore >= 7.0 ? 'Hot' : fadeScore >= 4.0 ? 'Active' : 'Cold';
       
       const title = escapeHtml(`${profile?.display_name || profile?.username || 'Anonymous'}'s ${bet.selection} Pick`);
       const description = escapeHtml(`${bet.sport} • ${bet.event_name} • ${bet.market} ${bet.odds > 0 ? '+' : ''}${String(bet.odds)} • ${tier} ${String(fadeScore)}`);

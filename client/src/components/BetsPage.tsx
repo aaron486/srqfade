@@ -1896,7 +1896,7 @@ export const BetsPage = () => {
               }}
               username={userProfile?.display_name || userProfile?.username || 'Anonymous'}
               avatarUrl={userProfile?.avatar_url || undefined}
-              fadeScore={50}
+              fadeScore={userProfile?.fade_score || 5.0}
               last10Record={calculateLast10Record()}
               winPercentageData={calculateWinPercentageOverTime()}
               onTail={handleTailBet}

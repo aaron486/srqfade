@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS profiles (
   total_bets INTEGER DEFAULT 0,
   current_streak INTEGER DEFAULT 0,
   streak_type TEXT,
-  fade_score REAL DEFAULT 50,
+  fade_score REAL DEFAULT 5.0,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -175,7 +175,7 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Add fade_score column to profiles if it doesn't exist (migration)
-ALTER TABLE profiles ADD COLUMN IF NOT EXISTS fade_score REAL DEFAULT 50;`;
+ALTER TABLE profiles ADD COLUMN IF NOT EXISTS fade_score REAL DEFAULT 5.0;`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(SQL_SETUP);

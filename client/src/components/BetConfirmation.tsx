@@ -79,7 +79,7 @@ const BetConfirmation = ({ betDetails, betType = 'real', parentBetId, onCancel, 
       const { count: higherRanked } = await supabase
         .from('profiles')
         .select('*', { count: 'exact', head: true })
-        .gt('fade_score', profile.fade_score || 50);
+        .gt('fade_score', profile.fade_score || 5.0);
 
       const { count: totalUsers } = await supabase
         .from('profiles')
