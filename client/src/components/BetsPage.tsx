@@ -1317,16 +1317,11 @@ export const BetsPage = () => {
                               <AccordionItem value="moneyline" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                                      <div className="w-8 h-8 rounded-full bg-slate-700/50 flex items-center justify-center flex-shrink-0">
-                                        {getSportIcon(game.sport_title)}
-                                      </div>
-                                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
-                                        <span className="font-bold text-sm truncate">
-                                          {favoriteTeam} {favoriteOdds < -200 ? 'to cash out as heavy favorites' : favoriteOdds < -120 ? 'will win as favorites' : 'to pull off the win'}
-                                        </span>
-                                      </div>
+                                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">ML</span>
+                                      <span className="font-bold text-sm truncate">
+                                        {favoriteTeam} {favoriteOdds < -200 ? 'to cash out as heavy favorites' : favoriteOdds < -120 ? 'will win as favorites' : 'to pull off the win'}
+                                      </span>
                                     </div>
                                     <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(favoriteOdds)}</span>
                                   </div>
@@ -1452,14 +1447,9 @@ export const BetsPage = () => {
                               <AccordionItem value="spread" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                                      <div className="w-8 h-8 rounded-full bg-slate-700/50 flex items-center justify-center flex-shrink-0">
-                                        {getSportIcon(game.sport_title)}
-                                      </div>
-                                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">SPREAD</span>
-                                        <span className="font-bold text-sm truncate">{underdogTeam} will cover {spreadText}</span>
-                                      </div>
+                                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">SPREAD</span>
+                                      <span className="font-bold text-sm truncate">{underdogTeam} will cover {spreadText}</span>
                                     </div>
                                     <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(underdogSpread?.price || 0)}</span>
                                   </div>
@@ -1583,16 +1573,11 @@ export const BetsPage = () => {
                               <AccordionItem value="total" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
-                                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                                      <div className="w-8 h-8 rounded-full bg-slate-700/50 flex items-center justify-center flex-shrink-0">
-                                        {getSportIcon(game.sport_title)}
-                                      </div>
-                                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                                        <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">TOTAL</span>
-                                        <span className="font-bold text-sm truncate">
-                                          This game will go {primaryBetType === 'OVER' ? 'over' : 'under'} {primaryPoint} points
-                                        </span>
-                                      </div>
+                                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                                      <span className="text-xs font-semibold text-muted-foreground whitespace-nowrap">TOTAL</span>
+                                      <span className="font-bold text-sm truncate">
+                                        This game will go {primaryBetType === 'OVER' ? 'over' : 'under'} {primaryPoint} points
+                                      </span>
                                     </div>
                                     <span className="text-xl font-black text-blue-400 ml-2 flex-shrink-0">{formatOdds(primaryOdds)}</span>
                                   </div>
