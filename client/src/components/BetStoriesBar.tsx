@@ -358,46 +358,50 @@ const BetStoriesBar = () => {
       )}
       {/* Share Your Pick Dialog */}
       <Dialog open={showSharePick} onOpenChange={setShowSharePick}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-2xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
-              Share Your Pick
-            </DialogTitle>
-          </DialogHeader>
-          {userBets.length === 0 ? (
-            <div className="py-8 text-center">
-              <Receipt className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-              <p className="text-muted-foreground">No bets available to share</p>
-              <p className="text-sm text-muted-foreground mt-1">Place a bet first to share with friends</p>
-            </div>
-          ) : (
-            <ScrollArea className="max-h-[70vh]">
-              <div className="space-y-3 pr-4">
-                {userBets.map((bet) => (
-                  <div key={bet.id} className="cursor-pointer" onClick={() => setSelectedBetToShare(bet)}>
-                    <ShareableBetCard
-                      bet={{
-                        id: bet.id,
-                        sport: bet.sport,
-                        event_name: bet.event_name,
-                        market: bet.market,
-                        selection: bet.selection,
-                        odds: bet.odds,
-                        stake_units: bet.stake_units,
-                        notes: bet.notes,
-                        status: bet.status as 'win' | 'loss' | 'push' | 'pending'
-                      }}
-                      username={userProfile?.display_name || userProfile?.username || 'You'}
-                      avatarUrl={userProfile?.avatar_url || undefined}
-                      fadeScore={userProfile?.fade_score || 5.0}
-                      last10Record={{ wins: 0, losses: 0 }}
-                      winPercentageData={[]}
-                    />
-                  </div>
-                ))}
+        <DialogContent className="w-screen h-screen max-w-none max-h-none p-0 m-0">
+          <div className="h-full flex flex-col">
+            <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
+              <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                Share Your Pick
+              </DialogTitle>
+            </DialogHeader>
+            {userBets.length === 0 ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="text-center">
+                  <Receipt className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                  <p className="text-xl text-muted-foreground">No bets available to share</p>
+                  <p className="text-sm text-muted-foreground mt-2">Place a bet first to share with friends</p>
+                </div>
               </div>
-            </ScrollArea>
-          )}
+            ) : (
+              <ScrollArea className="flex-1 px-6 py-4">
+                <div className="space-y-4 max-w-2xl mx-auto">
+                  {userBets.map((bet) => (
+                    <div key={bet.id} className="cursor-pointer" onClick={() => setSelectedBetToShare(bet)}>
+                      <ShareableBetCard
+                        bet={{
+                          id: bet.id,
+                          sport: bet.sport,
+                          event_name: bet.event_name,
+                          market: bet.market,
+                          selection: bet.selection,
+                          odds: bet.odds,
+                          stake_units: bet.stake_units,
+                          notes: bet.notes,
+                          status: bet.status as 'win' | 'loss' | 'push' | 'pending'
+                        }}
+                        username={userProfile?.display_name || userProfile?.username || 'You'}
+                        avatarUrl={userProfile?.avatar_url || undefined}
+                        fadeScore={userProfile?.fade_score || 5.0}
+                        last10Record={{ wins: 0, losses: 0 }}
+                        winPercentageData={[]}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </ScrollArea>
+            )}
+          </div>
         </DialogContent>
       </Dialog>
     </>
