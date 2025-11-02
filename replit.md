@@ -64,8 +64,17 @@ All Call-to-Action (CTA) elements meet WCAG AA contrast standards.
     - PNG generation utility in `client/src/lib/cardImageGenerator.ts` handles capture, upload, and database updates
 - **Feed**: `FeedContent` displays friends' bets in a story format.
 - **Bet Management**: `BetsPage` for upload, creation, and tracking. Games tab is now the first/default tab, ordered as: Games, All Bets, My Bets, Friends.
+- **Analytics Dashboard**: Dedicated `AnalyticsPage` displaying comprehensive betting statistics:
+  - FADE Score hero card with fire/ice theme and tier ranking
+  - ROI calculator with circular progress visualization (resolved bets only)
+  - Win/Loss/Push record with win rate percentage
+  - Net profit/loss tracking
+  - Average bet size and average win amount
+  - Win rate progression chart (last 30 bets)
+  - Performance breakdown by sport with win rates
+  - Mobile-optimized with ScrollArea for full analytics view
 - **Profile**: `ProfileView` shows username, total_bets, wins, losses, Latest 10 Picks (W-L-P), and FADE Score. The FADE Score is a recency-weighted blend of edge, execution, discipline, and consistency, calculated from betting performance.
-- **Navigation**: Three-tab `BottomNav` (Feed, Bets, Profile).
+- **Navigation**: Three-tab `BottomNav` (Bets, Analytics, Profile).
 
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is deliberately lean to focus on validating the core sharing and engagement loop.
