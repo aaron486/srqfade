@@ -113,7 +113,7 @@ const Dashboard = () => {
       
       {/* App Header with Logo */}
       <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
-        <div className="flex items-center justify-between h-14 px-4">
+        <div className="flex items-center justify-between min-h-16 py-2 px-4">
           <img 
             src={fadeLogo} 
             alt="FADE" 
