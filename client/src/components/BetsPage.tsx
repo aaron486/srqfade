@@ -1313,7 +1313,7 @@ export const BetsPage = () => {
                           const stakeAmount = 1;
                           
                           return (
-                            <Accordion type="single" collapsible className="w-full">
+                            <Accordion type="single" collapsible defaultValue="moneyline" className="w-full">
                               <AccordionItem value="moneyline" className="border-none">
                                 <AccordionTrigger className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 hover:from-slate-800/70 hover:to-slate-900/70 rounded-2xl px-5 py-3 border border-border/30 backdrop-blur-sm">
                                   <div className="flex items-center justify-between w-full pr-2">
