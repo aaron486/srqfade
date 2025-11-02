@@ -907,7 +907,7 @@ export const ShareableBetCard = ({
                 
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-black text-foreground bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                    <h3 className="text-sm font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-[#22c55f]">
                       Last 10 Bets
                     </h3>
                     <p className="text-xs text-muted-foreground font-medium">{actualLast10.wins}W - {actualLast10.losses}L Record</p>
@@ -1033,7 +1033,7 @@ export const ShareableBetCard = ({
               <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
                 <CollapsibleTrigger asChild>
                   <button 
-                    className="w-full relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/20 via-primary/10 to-accent/10 border border-primary/30 p-3 hover-elevate transition-all"
+                    className="w-full relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 to-green-500/5 border border-green-500/30 p-3 hover-elevate transition-all"
                     data-testid="button-fade-score-info"
                   >
                     <div className="flex items-center justify-between">
@@ -1043,7 +1043,7 @@ export const ShareableBetCard = ({
                           <Info className="w-3 h-3 text-muted-foreground" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <p className="text-3xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                          <p className="text-3xl font-black text-green-500">
                             {formatFadeScore(fadeScore || 5.0)}
                           </p>
                           <Badge variant="outline" className={`${getFadeRanking(fadeScore || 5.0).color} bg-background/50`}>
@@ -1073,12 +1073,12 @@ export const ShareableBetCard = ({
                             strokeWidth="5"
                             fill="none"
                             strokeDasharray={`${((fadeScore || 5.0) / 10.0) * 175.93} 175.93`}
-                            className="text-primary"
+                            className="text-green-500"
                             strokeLinecap="round"
                           />
                         </svg>
                         <div className="absolute inset-0 flex items-center justify-center">
-                          <TrendingUp className="w-6 h-6 text-primary" />
+                          <TrendingUp className="w-6 h-6 text-green-500" />
                         </div>
                       </div>
                     </div>
