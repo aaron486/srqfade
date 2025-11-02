@@ -250,7 +250,7 @@ const BetStoriesBar = () => {
                   <Plus className="w-3 h-3 text-primary-foreground" />
                 </div>
               </div>
-              <span className="text-xs font-medium">Upload Ber</span>
+              <span className="text-xs font-medium">Upload Bet</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
