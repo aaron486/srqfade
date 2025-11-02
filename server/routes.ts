@@ -363,6 +363,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let totalUsers = null;
       let averageBetSize = null;
       let averageWinAmount = null;
+      let totalWagered = null;
+      let totalWon = null;
+      let totalROI = null;
       
       if (profile?.fade_score !== undefined) {
         const { count } = await supabase
@@ -380,7 +383,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalUsers = totalCount ?? null;
       }
 
-      // Calculate average bet size and average win amount from user's bets
+      // Calculate betting statistics from user's bets
       if (profile) {
         const { data: userBets } = await supabase
           .from('bets')
@@ -388,11 +391,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           .eq('user_id', bet.user_id);
         
         if (userBets && userBets.length > 0) {
+          // Calculate total wagered
+          totalWagered = userBets.reduce((sum, b) => sum + (b.stake_units || 0), 0);
+          
           // Calculate average bet size
-          const totalStake = userBets.reduce((sum, b) => sum + (b.stake_units || 0), 0);
-          averageBetSize = totalStake / userBets.length;
+          averageBetSize = totalWagered / userBets.length;
 
-          // Calculate average win amount from winning bets
+          // Calculate total won from winning bets
           const wonBets = userBets.filter(b => b.status === 'win');
           if (wonBets.length > 0) {
             const totalWinnings = wonBets.reduce((sum, b) => {
@@ -402,6 +407,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
               return sum + payout;
             }, 0);
             averageWinAmount = totalWinnings / wonBets.length;
+            totalWon = totalWagered + totalWinnings;
+          } else {
+            totalWon = totalWagered;
+          }
+
+          // Calculate ROI
+          if (totalWagered > 0) {
+            totalROI = ((totalWon - totalWagered) / totalWagered) * 100;
           }
         }
       }
@@ -413,7 +426,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           user_rank: userRank,
           total_users: totalUsers,
           average_bet_size: averageBetSize,
-          average_win_amount: averageWinAmount
+          average_win_amount: averageWinAmount,
+          total_wagered: totalWagered,
+          total_won: totalWon,
+          total_roi: totalROI
         } : {
           user_id: bet.user_id,
           username: null,
@@ -427,7 +443,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           user_rank: null,
           total_users: null,
           average_bet_size: null,
-          average_win_amount: null
+          average_win_amount: null,
+          total_wagered: null,
+          total_won: null,
+          total_roi: null
         }
       });
 

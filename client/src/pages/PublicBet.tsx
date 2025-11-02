@@ -35,6 +35,9 @@ interface PublicBetData {
     total_users?: number | null;
     average_bet_size?: number | null;
     average_win_amount?: number | null;
+    total_wagered?: number | null;
+    total_won?: number | null;
+    total_roi?: number | null;
   };
 }
 
@@ -104,6 +107,11 @@ export default function PublicBet() {
     losses: user.losses || 0
   };
 
+  // Handlers for TAIL/FADE - redirect to auth/signup
+  const handleTailOrFade = () => {
+    navigate('/auth');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
       {/* Header */}
@@ -129,7 +137,7 @@ export default function PublicBet() {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="space-y-6">
-          {/* ShareableBetCard - shows green/red halos for won/lost bets */}
+          {/* ShareableBetCard - shows all pages including analytics */}
           <ShareableBetCard 
             bet={{
               id: bet.id,
@@ -152,6 +160,11 @@ export default function PublicBet() {
             last10Record={last10Record}
             averageBetSize={user.average_bet_size || undefined}
             averageWinAmount={user.average_win_amount || undefined}
+            totalWagered={user.total_wagered || undefined}
+            totalWon={user.total_won || undefined}
+            totalROI={user.total_roi || undefined}
+            onTail={handleTailOrFade}
+            onFade={handleTailOrFade}
           />
 
           {/* CTA */}
