@@ -915,12 +915,12 @@ export const ShareableBetCard = ({
               {/* Betting Stats - Two Column Grid */}
               <div className="grid grid-cols-2 gap-3">
                 {/* Average Bet Size */}
-                <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-accent/15 to-accent/5 border border-accent/30 p-2.5">
+                <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 to-green-500/5 border border-green-500/30 p-2.5">
                   <div className="flex items-center gap-1.5 mb-1">
-                    <DollarSign className="w-3.5 h-3.5 text-accent" />
+                    <DollarSign className="w-3.5 h-3.5 text-green-500" />
                     <p className="text-[10px] text-muted-foreground uppercase tracking-wide font-semibold">Avg Bet</p>
                   </div>
-                  <p className="text-2xl font-black text-accent">
+                  <p className="text-2xl font-black text-green-500">
                     ${averageBetSize?.toFixed(0) || bet.stake_units.toFixed(0)}
                   </p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
