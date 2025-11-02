@@ -103,6 +103,9 @@ The FADE Score is a 1.0-10.0 ranking system that measures betting performance th
 - Form the foundation of a user's verified track record
 - Represent real betting performance, not hypothetical picks
 - **Database Field**: `bet_type: 'real'`
+- **Business Rules**:
+  - ✅ ONLY Real Bets count toward total $ profit/loss calculations
+  - ✅ ONLY Real Bets can be exported as shareable bet cards with PNG generation
 
 **B. Tail/Fade Actions (Social Predictions)**
 - Represent a user's social engagement and predictive instinct
@@ -111,6 +114,10 @@ The FADE Score is a 1.0-10.0 ranking system that measures betting performance th
 - Over time, consistent accuracy in these decisions builds a user's credibility and standing
 - **Lighter weight** in FADE Score calculation compared to real bets
 - **Database Field**: `bet_type: 'tail' | 'fade'`
+- **Business Rules**:
+  - ❌ Do NOT count toward total $ profit/loss
+  - ❌ Cannot be exported as shareable bet cards
+  - ✅ Tracked via `parent_bet_id` linking to the original bet
 
 ### Required Database Fields
 To support full FADE Score calculation, the following fields are tracked:

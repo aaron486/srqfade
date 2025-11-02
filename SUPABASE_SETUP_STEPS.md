@@ -241,6 +241,38 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 ---
 
+## Step 11: Add Bet Type and Parent Bet Tracking (NEW)
+
+This migration adds support for differentiating **Real Bets** from **Tail/Fade Actions**.
+
+```sql
+-- Add bet_type column to differentiate real bets from social predictions
+-- 'real' = Actual wager placed (screenshot/manual upload)
+-- 'tail' = Social prediction agreeing with a friend's pick
+-- 'fade' = Social prediction opposing a friend's pick
+ALTER TABLE bets 
+  ADD COLUMN IF NOT EXISTS bet_type TEXT DEFAULT 'real' NOT NULL;
+
+-- Add parent_bet_id to track which bet was tailed/faded
+-- NULL for real bets, references another bet.id for tail/fade actions
+ALTER TABLE bets 
+  ADD COLUMN IF NOT EXISTS parent_bet_id UUID REFERENCES bets(id) ON DELETE SET NULL;
+
+-- Add index for faster queries on bet_type
+CREATE INDEX IF NOT EXISTS idx_bets_bet_type ON bets(bet_type);
+
+-- Add index for parent bet lookups
+CREATE INDEX IF NOT EXISTS idx_bets_parent_bet_id ON bets(parent_bet_id);
+
+-- Add comment for clarity
+COMMENT ON COLUMN bets.bet_type IS 'Type of betting action: real (actual wager), tail (agree with pick), fade (oppose pick)';
+COMMENT ON COLUMN bets.parent_bet_id IS 'For tail/fade actions, references the original bet being tailed or faded';
+```
+
+**Run this together. Then verify:** Check Table Editor to confirm `bet_type` and `parent_bet_id` columns exist.
+
+---
+
 ## ✅ Verify Everything Works
 
 After running all 10 steps, run this test query:
