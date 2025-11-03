@@ -278,10 +278,11 @@ export const ShareableBetCard = ({
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
     
     if (isIOS) {
-      // On iOS, use sms: protocol
-      window.location.href = `sms:&body=${encodedText}`;
+      // On iOS, use correct sms: protocol format with "?" separator
+      // This opens Messages app with pre-filled text but no recipient selected
+      window.location.href = `sms://&body=${encodedText}`;
     } else {
-      // On Android/Desktop, try sms: protocol
+      // On Android/Desktop, use standard format
       window.open(`sms:?body=${encodedText}`, '_blank');
     }
     
