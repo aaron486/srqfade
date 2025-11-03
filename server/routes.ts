@@ -32,7 +32,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!betId || typeof betId !== 'string' || betId.length > 100) {
         return res.status(400).send('Invalid bet ID');
       }
-      
+
+      // Serve server-rendered HTML with Open Graph tags for all requests
+      // For bots/crawlers: They see the static HTML with Open Graph tags for unfurling
+      // For browsers: JavaScript redirects them to the interactive React app
       // baseUrl comes from trusted environment variables (PUBLIC_BASE_URL, REPL_SLUG, REPL_OWNER)
       // These should never contain user input, but are controlled by the deployment environment
       const baseUrl = process.env.PUBLIC_BASE_URL ?? (
@@ -151,6 +154,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         <head>
           <meta charset="UTF-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          
+          <!-- Redirect browsers to interactive React app (bots ignore this) -->
+          <meta http-equiv="refresh" content="0; url=/bet/${encodeURIComponent(betId)}">
           
           <!-- Open Graph Meta Tags -->
           <meta property="og:type" content="website">
@@ -313,6 +319,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
               Share your picks • Track your edge • Build your FADE Score
             </div>
           </div>
+          
+          <script>
+            // Fallback JavaScript redirect for browsers (meta refresh is primary)
+            // Bots/crawlers won't execute this and will see the server-rendered HTML
+            window.location.replace('/bet/${encodeURIComponent(betId)}');
+          </script>
         </body>
         </html>
       `);

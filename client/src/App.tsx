@@ -22,6 +22,7 @@ function Router() {
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/auth" component={Auth} />
       <Route path="/bet/:betId" component={PublicBet} />
+      <Route path="/c/:betId" component={PublicBet} />
       <Route component={NotFound} />
     </Switch>
   );
