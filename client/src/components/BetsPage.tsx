@@ -1266,8 +1266,7 @@ export const BetsPage = () => {
                   const gameLive = isGameLive(game.commence_time);
                   
                   return (
-                    <Card key={game.id} className={`overflow-hidden transition-all ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
-                      <CardContent className="p-3 sm:p-4 space-y-4 sm:space-y-6">
+                    <Card key={game.id} className={`overflow-hidden transition-all p-3 sm:p-4 space-y-4 sm:space-y-6 ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
                         {/* Moneyline */}
                         {h2hMarket && awayML && homeML && (() => {
                           const favoriteTeam = awayML.price < homeML.price ? game.away_team : game.home_team;
@@ -1750,7 +1749,6 @@ export const BetsPage = () => {
                             via {bookmaker.title}
                           </div>
                         )}
-                      </CardContent>
                     </Card>
                   );
                 })
