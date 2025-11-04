@@ -19,7 +19,7 @@ import fadeLogo from "@assets/Fade Black_1761882235365.png";
 
 const Dashboard = () => {
   const { user, loading, userProfile } = useAuth();
-  const [activeView, setActiveView] = useState('bets');
+  const [activeView, setActiveView] = useState('feed');
   const [showFadeScoreInfo, setShowFadeScoreInfo] = useState(false);
   
   const getFadeTier = (score: number): { tier: string; color: string; percentile: string } => {
@@ -56,6 +56,12 @@ const Dashboard = () => {
 
   const renderView = useMemo(() => {
     switch (activeView) {
+      case 'feed':
+        return (
+          <div className="h-full overflow-y-auto">
+            <FeedContent />
+          </div>
+        );
       case 'profile':
         return (
           <div className="h-full overflow-y-auto">
@@ -76,8 +82,8 @@ const Dashboard = () => {
         );
       default:
         return (
-          <div className="h-full overflow-hidden">
-            <BetsPage />
+          <div className="h-full overflow-y-auto">
+            <FeedContent />
           </div>
         );
     }

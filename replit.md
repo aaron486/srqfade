@@ -38,7 +38,7 @@ The platform features a DraftKings Dark theme with a "Fire to Ice" color scheme,
 - **Bet Management**: `BetsPage` (Games, My Bets, Friends tabs) with live game indicators and editable stake amounts. The Games tab features a full-screen swipeable card interface (Tinder-style) where users make quick betting decisions with one bet type per card (Moneyline, Spread, or Totals). Auto-advances to the next card after TAIL/FADE actions with 500ms delay and toast feedback.
 - **Analytics Dashboard**: `AnalyticsPage` displays FADE Score, ROI, win/loss record, net profit/loss, average bet size, win rate progression, and sport breakdown.
 - **Profile**: `ProfileView` shows user stats, FADE Score, and an "Add Friend" feature.
-- **Navigation**: Three-tab `BottomNav` (Bets, Analytics, Profile).
+- **Navigation**: Four-tab `BottomNav` (Feed, Bets, Analytics, Profile). Feed is the default landing view.
 
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is designed to be lean, focusing on validating the social sharing and engagement loop.
