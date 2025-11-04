@@ -2057,9 +2057,9 @@ export const BetsPage = () => {
                         </Button>
                       </div>
                     </CardContent>
-                  </Card>
-                ))
-              )}
+                </Card>
+              ))
+            )}
             </TabsContent>
           </Tabs>
           </div>
