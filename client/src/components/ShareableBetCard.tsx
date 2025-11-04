@@ -770,7 +770,7 @@ export const ShareableBetCard = ({
                 }`}
               >
             <Card 
-              className={`flex flex-col h-full relative overflow-y-auto border-0 bg-black text-white rounded-3xl ${
+              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl ${
                 displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : displayBet.status === 'loss' 
@@ -778,7 +778,7 @@ export const ShareableBetCard = ({
                   : 'shadow-2xl'
               }`}
             >
-              <div className="relative p-6 space-y-5 z-10 flex-1 overflow-y-auto">
+              <div className="relative p-6 space-y-5 z-10 overflow-y-auto">
                 {/* Header: Profile + Logo */}
                 <div className="flex items-center gap-4">
                   <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
@@ -1049,8 +1049,9 @@ export const ShareableBetCard = ({
           })}
 
           {/* Analytics Page - Final page after all bets */}
-          <div className="w-full flex-shrink-0 px-4">
-            <Card className="p-4 space-y-4 bg-gradient-to-br from-card via-card to-card/95">
+          <div className="w-full h-full flex-shrink-0 p-2 sm:p-4">
+            <Card className="flex flex-col h-full border-0 bg-gradient-to-br from-card via-card to-card/95">
+              <div className="p-4 space-y-4 overflow-y-auto">
               {/* ROI Calculator - Dynamic Visual */}
               <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 via-card to-green-500/5 p-4 border border-green-500/30">
                 {/* Decorative glow effects */}
@@ -1408,13 +1409,15 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
               </div>
+              </div>
             </Card>
           </div>
 
           {/* Page 3: Share Options - ONLY for Real Bets */}
           {isRealBet && (
-            <div className="w-full flex-shrink-0 px-4">
-              <Card className="p-6 space-y-6">
+            <div className="w-full h-full flex-shrink-0 p-2 sm:p-4">
+              <Card className="flex flex-col h-full border-0">
+                <div className="p-6 space-y-6 overflow-y-auto">
                 <div className="text-center space-y-2">
                   <Share2 className="w-12 h-12 mx-auto text-primary" />
                   <h3 className="text-xl font-bold">Share Your Pick</h3>
@@ -1530,6 +1533,7 @@ export const ShareableBetCard = ({
                   </a>
                 </div>
               )}
+                </div>
             </Card>
           </div>
           )}
