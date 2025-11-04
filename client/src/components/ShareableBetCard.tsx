@@ -222,6 +222,64 @@ export const ShareableBetCard = ({
     return '🎯'; // Default for general sports betting
   };
 
+  // Generate AI-style bettor profile description
+  const generateBettorProfile = () => {
+    const score = fadeScore || 5.0;
+    const tier = getFadeRanking(score);
+    const winRate = last10Record ? (last10Record.wins / (last10Record.wins + last10Record.losses) * 100) : 50;
+    const percentile = overallRank && totalUsers 
+      ? Math.ceil((overallRank / totalUsers) * 100)
+      : Math.ceil(Math.max(0, Math.min(100, (10 - Math.min(10, Math.max(1, score))) * 10)));
+    
+    // Determine betting style based on FADE score and performance
+    let bettingStyle = '';
+    if (score >= 8.6) {
+      bettingStyle = 'elite sharp bettor with exceptional market timing';
+    } else if (score >= 7.0) {
+      bettingStyle = 'disciplined value hunter who consistently finds +EV spots';
+    } else if (score >= 5.5) {
+      bettingStyle = 'developing bettor showing solid fundamentals';
+    } else {
+      bettingStyle = 'active participant building their betting resume';
+    }
+
+    // Build strengths description
+    let strengths = [];
+    if (mostSuccessfulSport) {
+      const sportName = abbreviateSport(mostSuccessfulSport);
+      strengths.push(`${sportName} specialist`);
+    }
+    if (winRate >= 60) {
+      strengths.push('high win-rate consistency');
+    } else if (winRate >= 50) {
+      strengths.push('balanced risk-reward approach');
+    }
+    if (totalROI && totalROI > 10) {
+      strengths.push('strong ROI management');
+    }
+
+    // Build niche/specialty
+    let specialty = '';
+    if (favoriteTeam) {
+      specialty = `Known for ${favoriteTeam} insights. `;
+    } else if (mostSuccessfulSport) {
+      specialty = `Specializes in ${abbreviateSport(mostSuccessfulSport)} markets. `;
+    }
+
+    // Performance indicator
+    let performance = '';
+    if (last10Record) {
+      const streak = last10Record.wins >= 7 ? '🔥 Hot streak' : last10Record.losses >= 7 ? 'Rebuilding' : 'Steady performer';
+      performance = `${streak} (${last10Record.wins}-${last10Record.losses} L10). `;
+    }
+
+    // Construct the profile
+    return {
+      title: tier.tier.toUpperCase(),
+      description: `${specialty}${performance}A ${bettingStyle}${strengths.length > 0 ? ` with ${strengths.join(', ')}` : ''}. Currently ranked in the top ${percentile}% of all bettors.`
+    };
+  };
+
   // Generate mock sport record if not provided
   const actualSportRecord = sportRecord || {
     sport: abbreviateSport(bet.sport),
@@ -837,22 +895,21 @@ export const ShareableBetCard = ({
                         {/* Divider */}
                         <div className="w-px h-16 bg-white/20" />
                         
-                        {/* User Info */}
+                        {/* AI Bettor Profile */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
-                            {mostSuccessfulSport ? `${abbreviateSport(mostSuccessfulSport)} Expert` : favoriteTeam || `${abbreviateSport(displayBet.sport)} Expert`}
-                          </p>
-                          <p className="text-xs text-white/70 mt-2">
-                            You are in the top {overallRank && totalUsers 
-                              ? Math.ceil((overallRank / totalUsers) * 100)
-                              : Math.ceil(Math.max(0, Math.min(100, (10 - Math.min(10, Math.max(1, fadeScore || 5.0))) * 10)))
-                            }% of all bettors
-                          </p>
-                          {mostSuccessfulSport && (
-                            <p className="text-xs text-white/50 mt-1">
-                              Best at {abbreviateSport(mostSuccessfulSport)}
-                            </p>
-                          )}
+                          {(() => {
+                            const profile = generateBettorProfile();
+                            return (
+                              <>
+                                <p className="text-sm font-bold text-white uppercase tracking-wider mb-2">
+                                  {profile.title}
+                                </p>
+                                <p className="text-xs text-white/70 leading-relaxed">
+                                  {profile.description}
+                                </p>
+                              </>
+                            );
+                          })()}
                         </div>
                       </div>
                     </div>

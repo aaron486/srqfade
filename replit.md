@@ -3,6 +3,28 @@
 ## Overview
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
+## Recent Changes (November 2025)
+- **AI-Generated Bettor Profile**: FADE Score cards now display intelligent, personalized descriptions of betting performance
+  - `generateBettorProfile()` function analyzes multiple data points to create narrative profiles
+  - Classifies betting style based on FADE Score (elite sharp, value hunter, developing bettor, etc.)
+  - Highlights strengths: sport specialization, win-rate consistency, ROI management
+  - Shows niches and favorite teams when available
+  - Analyzes performance trends from last 10 bets (hot streak, rebuilding, steady)
+  - Displays percentile ranking among all bettors
+  - Example: "Specializes in NBA markets. 🔥 Hot streak (7-3 L10). A disciplined value hunter who consistently finds +EV spots with NBA specialist, high win-rate consistency. Currently ranked in the top 15% of all bettors."
+  - Replaces static "{Sport} Expert" text with dynamic, context-aware descriptions
+- **Full-Screen Shareable Bet Slip Layout**: Shareable bet cards now fill the entire viewport with optimized flex column structure and scrollable content
+  - PublicBet page uses `flex flex-col` layout with `min-h-screen` root container
+  - Main section uses `flex-1 overflow-hidden w-full` to fill remaining viewport after header
+  - ShareableBetCard uses nested flex column structure for proper height propagation
+  - Navigation controls marked `flex-shrink-0` to prevent shrinking
+  - Carousel section uses `flex-1` to fill remaining space after navigation
+  - Removed width constraints (max-w) for true edge-to-edge display
+  - Overflow handling moved to Card content area only (scrolls when needed)
+  - Mobile-optimized padding: `p-2` on mobile, `sm:p-4` on tablet+
+  - "View Next Bet" button glow effects removed for cleaner appearance
+  - Analytics and Share pages also use full-height scrollable layout
+
 ## User Preferences
 I prefer simple language and clear, concise explanations.
 I want iterative development, focusing on one feature at a time.
