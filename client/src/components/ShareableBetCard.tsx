@@ -71,8 +71,8 @@ interface ShareableBetCardProps {
   sportRecord?: { sport: string; wins: number; losses: number; pushes: number };
   initialPage?: number;
   initialMoreInfoOpen?: boolean;
-  onTail?: () => void;
-  onFade?: () => void;
+  onTail?: (bet?: ShareableBetCardProps['bet']) => void;
+  onFade?: (bet?: ShareableBetCardProps['bet']) => void;
 }
 
 export const ShareableBetCard = ({ 
@@ -115,8 +115,13 @@ export const ShareableBetCard = ({
   // Use the bets array if provided, otherwise fallback to single bet
   const betsList = bets && bets.length > 0 ? bets : [bet];
   const totalBets = betsList.length;
-  // currentPage now represents: 0 to (totalBets-1) = individual bets, totalBets = analytics page
-  const totalPages = totalBets + 1; // All bets + 1 analytics page
+  
+  // Auto-generate card image for new real bets without an image
+  // ONLY Real Bets can have shareable card images generated
+  const isRealBet = !bet.bet_type || bet.bet_type === 'real';
+  
+  // currentPage represents: 0 to (totalBets-1) = individual bets, totalBets = analytics page, totalBets+1 = share page (if real bet)
+  const totalPages = totalBets + 1 + (isRealBet ? 1 : 0); // All bets + analytics + share (if real)
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -125,10 +130,8 @@ export const ShareableBetCard = ({
   
   // Get the current bet being displayed
   const currentBet = currentPage < totalBets ? betsList[currentPage] : bet;
-
-  // Auto-generate card image for new real bets without an image
-  // ONLY Real Bets can have shareable card images generated
-  const isRealBet = !bet.bet_type || bet.bet_type === 'real';
+  
+  // Auto-generate card image for the first bet
   useAutoGenerateCardImage({
     betId: bet.id,
     userId: user?.id,
@@ -158,9 +161,9 @@ export const ShareableBetCard = ({
     return 100 - impliedWinProbability;
   };
 
-  const calculatePayout = () => {
-    const stake = bet.stake_units;
-    const odds = bet.odds;
+  const calculatePayout = (betData: typeof currentBet) => {
+    const stake = betData.stake_units;
+    const odds = betData.odds;
     
     if (odds > 0) {
       return stake * (odds / 100);
@@ -169,8 +172,8 @@ export const ShareableBetCard = ({
     }
   };
 
-  const potentialProfit = calculatePayout();
-  const totalReturn = bet.stake_units + potentialProfit;
+  const potentialProfit = calculatePayout(currentBet);
+  const totalReturn = currentBet.stake_units + potentialProfit;
 
   const marketLabels: Record<string, string> = {
     'ML': 'Moneyline',
@@ -181,10 +184,10 @@ export const ShareableBetCard = ({
     'Parlay': 'Parlay'
   };
 
-  const getBetUrl = () => {
-    if (!bet.id) return '';
+  const getBetUrl = (betData: typeof currentBet = currentBet) => {
+    if (!betData.id) return '';
     const baseUrl = window.location.origin;
-    return `${baseUrl}/c/${bet.id}`;
+    return `${baseUrl}/c/${betData.id}`;
   };
 
   const abbreviateSport = (sport: string) => {
@@ -227,15 +230,15 @@ export const ShareableBetCard = ({
     pushes: 1
   };
 
-  const getBetText = () => {
-    const betUrl = getBetUrl();
+  const getBetText = (betData: typeof currentBet = currentBet) => {
+    const betUrl = getBetUrl(betData);
     const urlText = betUrl ? `\n\n${betUrl}` : '';
-    return `🎯 ${username || 'Someone'} just logged a bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\n\nOdds: ${formatOdds(bet.odds)} | Stake: ${bet.stake_units}u${bet.notes ? `\n\n💭 ${bet.notes}` : ''}${urlText}\n\nJoin me on FADE - Bet Together 🚀`;
+    return `🎯 ${username || 'Someone'} just logged a bet on FADE!\n\n${betData.sport} • ${betData.event_name}\n${marketLabels[betData.market] || betData.market}: ${betData.selection}\n\nOdds: ${formatOdds(betData.odds)} | Stake: ${betData.stake_units}u${betData.notes ? `\n\n💭 ${betData.notes}` : ''}${urlText}\n\nJoin me on FADE - Bet Together 🚀`;
   };
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(getBetText());
+      await navigator.clipboard.writeText(getBetText(currentBet));
       toast({
         title: "Copied!",
         description: "Bet details copied to clipboard",
@@ -250,7 +253,7 @@ export const ShareableBetCard = ({
   };
 
   const handleShare = async () => {
-    const betUrl = getBetUrl();
+    const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
       toast({
         title: "Unable to Share",
@@ -264,7 +267,7 @@ export const ShareableBetCard = ({
       try {
         await navigator.share({
           title: `${username}'s Bet on FADE`,
-          text: `🎯 ${bet.sport} • ${bet.selection}\n${marketLabels[bet.market] || bet.market}: ${formatOdds(bet.odds)}`,
+          text: `🎯 ${currentBet.sport} • ${currentBet.selection}\n${marketLabels[currentBet.market] || currentBet.market}: ${formatOdds(currentBet.odds)}`,
           url: betUrl,
         });
         toast({
@@ -282,7 +285,7 @@ export const ShareableBetCard = ({
   };
 
   const handleSMS = () => {
-    const betUrl = getBetUrl();
+    const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
       toast({
         title: "Unable to Share",
@@ -293,7 +296,7 @@ export const ShareableBetCard = ({
     }
 
     // Enhanced iMessage sharing with better mobile support
-    const shareText = `🎯 Check out my bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${bet.selection}\n\n${betUrl}`;
+    const shareText = `🎯 Check out my bet on FADE!\n\n${currentBet.sport} • ${currentBet.event_name}\n${currentBet.selection}\n\n${betUrl}`;
     const encodedText = encodeURIComponent(shareText);
     
     // Try to detect iOS for better iMessage integration
@@ -315,7 +318,7 @@ export const ShareableBetCard = ({
   };
 
   const handleInstagram = async () => {
-    const betUrl = getBetUrl();
+    const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
       toast({
         title: "Unable to Share",
@@ -330,7 +333,7 @@ export const ShareableBetCard = ({
       try {
         await navigator.share({
           title: `${username}'s Bet on FADE`,
-          text: `🎯 ${bet.sport} • ${bet.selection}`,
+          text: `🎯 ${currentBet.sport} • ${currentBet.selection}`,
           url: betUrl,
         });
         toast({
@@ -355,7 +358,7 @@ export const ShareableBetCard = ({
   };
 
   const handleTwitter = () => {
-    const betUrl = getBetUrl();
+    const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
       toast({
         title: "Unable to Share",
@@ -366,7 +369,7 @@ export const ShareableBetCard = ({
     }
     
     // Enhanced Twitter/X sharing
-    const tweetText = `🎯 Just logged this bet on FADE!\n\n${bet.sport} • ${bet.event_name}\n${marketLabels[bet.market] || bet.market}: ${bet.selection}\nOdds: ${formatOdds(bet.odds)}\n\nCheck it out:`;
+    const tweetText = `🎯 Just logged this bet on FADE!\n\n${currentBet.sport} • ${currentBet.event_name}\n${marketLabels[currentBet.market] || currentBet.market}: ${currentBet.selection}\nOdds: ${formatOdds(currentBet.odds)}\n\nCheck it out:`;
     
     // Try Twitter app URL scheme on mobile
     const isMobile = /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -474,7 +477,7 @@ export const ShareableBetCard = ({
   };
 
   const handleDiscord = async () => {
-    const betUrl = getBetUrl();
+    const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
       toast({
         title: "Unable to Share",
@@ -484,7 +487,7 @@ export const ShareableBetCard = ({
       return;
     }
     
-    const discordMessage = `🎯 **Check out my bet on FADE!**\n\n**${bet.sport}** • ${bet.event_name}\n**${marketLabels[bet.market] || bet.market}**: ${bet.selection}\n**Odds**: ${formatOdds(bet.odds)} | **Stake**: $${bet.stake_units}\n\n${betUrl}`;
+    const discordMessage = `🎯 **Check out my bet on FADE!**\n\n**${currentBet.sport}** • ${currentBet.event_name}\n**${marketLabels[currentBet.market] || currentBet.market}**: ${currentBet.selection}\n**Odds**: ${formatOdds(currentBet.odds)} | **Stake**: $${currentBet.stake_units}\n\n${betUrl}`;
     
     // Try Web Share API first (works on mobile)
     if (navigator.share) {
@@ -530,7 +533,7 @@ export const ShareableBetCard = ({
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
 
-    if (isLeftSwipe && currentPage < 2) {
+    if (isLeftSwipe && currentPage < totalPages - 1) {
       setCurrentPage(currentPage + 1);
     }
     if (isRightSwipe && currentPage > 0) {
@@ -671,38 +674,24 @@ export const ShareableBetCard = ({
   return (
     <div 
       className={`w-full ${
-        bet.status === 'win' 
+        currentBet.status === 'win' 
           ? 'animate-bg-pulse-green' 
-          : bet.status === 'loss' 
+          : currentBet.status === 'loss' 
           ? 'animate-bg-pulse-red'
           : ''
       }`}
     >
       <div className="space-y-4 w-full max-w-md mx-auto">
-        {/* Enhanced Page Navigation */}
+        {/* Enhanced Page Navigation with Bet Counter */}
         <div className="space-y-3">
-          {/* Page Labels with Icons */}
-          <div className="flex justify-center gap-2">
-            {[
-              { label: 'Bet Card', Icon: Target },
-              { label: 'Analytics', Icon: BarChart3 },
-              { label: 'Share', Icon: Share2 }
-            ].map((page, idx) => (
-              <button
-                key={idx}
-                onClick={() => setCurrentPage(idx)}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all ${
-                  currentPage === idx 
-                    ? 'bg-primary text-primary-foreground shadow-lg scale-105' 
-                    : 'bg-muted/50 text-muted-foreground hover-elevate'
-                }`}
-                data-testid={`page-tab-${idx}`}
-              >
-                <page.Icon className="w-3.5 h-3.5" />
-                <span>{page.label}</span>
-              </button>
-            ))}
-          </div>
+          {/* Bet Counter - shown when viewing bet pages */}
+          {currentPage < totalBets && (
+            <div className="text-center">
+              <Badge variant="outline" className="bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 text-white border-0 text-sm font-black px-4 py-1.5">
+                Bet {currentPage + 1} of {totalBets}
+              </Badge>
+            </div>
+          )}
           
           {/* Arrow Navigation */}
           <div className="flex items-center justify-between gap-4">
@@ -721,24 +710,25 @@ export const ShareableBetCard = ({
             </button>
             
             {/* Page Indicators (dots) */}
-            <div className="flex gap-2">
-              {[0, 1, 2].map((page) => (
+            <div className="flex gap-2 overflow-x-auto max-w-[200px] hide-scrollbar">
+              {Array.from({ length: totalPages }).map((_, page) => (
                 <button
                   key={page}
                   onClick={() => setCurrentPage(page)}
-                  className={`h-2.5 rounded-full transition-all ${
+                  className={`h-2.5 rounded-full transition-all flex-shrink-0 ${
                     currentPage === page ? 'w-10 bg-primary' : 'w-2.5 bg-muted hover:bg-muted-foreground/50'
                   }`}
                   data-testid={`page-indicator-${page}`}
+                  title={page < totalBets ? `Bet ${page + 1}` : 'Analytics'}
                 />
               ))}
             </div>
             
             <button
-              onClick={() => setCurrentPage(Math.min(2, currentPage + 1))}
-              disabled={currentPage === 2}
+              onClick={() => setCurrentPage(Math.min(totalPages - 1, currentPage + 1))}
+              disabled={currentPage === totalPages - 1}
               className={`flex items-center gap-1 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                currentPage === 2
+                currentPage === totalPages - 1
                   ? 'opacity-30 cursor-not-allowed'
                   : 'bg-primary/10 text-primary hover-elevate active-elevate-2'
               }`}
@@ -762,22 +752,28 @@ export const ShareableBetCard = ({
           className="flex transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${currentPage * 100}%)` }}
         >
-          {/* Page 1: Premium Bet Card */}
-          <div 
-            ref={cardRef}
-            className={`w-full flex-shrink-0 p-8 rounded-3xl max-h-[600px] overflow-y-auto ${
-              bet.status === 'win' 
-                ? 'animate-bg-pulse-green' 
-                : bet.status === 'loss' 
-                ? 'animate-bg-pulse-red'
-                : ''
-            }`}
-          >
+          {/* Render all bet card pages */}
+          {betsList.map((_, betIndex) => {
+            const displayBet = betsList[betIndex];
+            const isCurrentPage = currentPage === betIndex;
+            
+            return (
+              <div 
+                key={displayBet.id || betIndex}
+                ref={betIndex === 0 && currentPage === 0 ? cardRef : undefined}
+                className={`w-full flex-shrink-0 p-8 rounded-3xl max-h-[600px] overflow-y-auto ${
+                  displayBet.status === 'win' 
+                    ? 'animate-bg-pulse-green' 
+                    : displayBet.status === 'loss' 
+                    ? 'animate-bg-pulse-red'
+                    : ''
+                }`}
+              >
             <Card 
               className={`relative overflow-hidden border-0 bg-black text-white rounded-3xl ${
-                bet.status === 'win' 
+                displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
-                  : bet.status === 'loss' 
+                  : displayBet.status === 'loss' 
                   ? 'ring-4 ring-red-500 shadow-[0_0_60px_20px_rgba(239,68,68,0.8)] animate-pulse-red'
                   : 'shadow-2xl'
               }`}
@@ -844,7 +840,7 @@ export const ShareableBetCard = ({
                         {/* User Info */}
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-bold text-white uppercase tracking-wider truncate">
-                            {mostSuccessfulSport ? `${abbreviateSport(mostSuccessfulSport)} Expert` : favoriteTeam || `${abbreviateSport(bet.sport)} Expert`}
+                            {mostSuccessfulSport ? `${abbreviateSport(mostSuccessfulSport)} Expert` : favoriteTeam || `${abbreviateSport(displayBet.sport)} Expert`}
                           </p>
                           <p className="text-xs text-white/70 mt-2">
                             You are in the top {overallRank && totalUsers 
@@ -870,14 +866,14 @@ export const ShareableBetCard = ({
                     <div className="flex-1">
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Bet Type</p>
                       <h3 className="text-xl font-bold text-white uppercase tracking-wide">
-                        {marketLabels[bet.market] || bet.market}
+                        {marketLabels[displayBet.market] || displayBet.market}
                       </h3>
                     </div>
                     <div className="text-right">
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Odds</p>
                       <div className="flex items-center justify-end">
                         <p className="text-3xl font-black text-primary">
-                          {formatOdds(bet.odds)}
+                          {formatOdds(displayBet.odds)}
                         </p>
                       </div>
                     </div>
@@ -889,14 +885,14 @@ export const ShareableBetCard = ({
                   {/* Team/Selection */}
                   <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
                     <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
-                      {getSportEmoji(bet.sport)}
+                      {getSportEmoji(displayBet.sport)}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-lg font-bold text-white mb-0.5">
-                        {bet.selection}
+                        {displayBet.selection}
                       </p>
                       <p className="text-xs text-white/50 uppercase tracking-wide">
-                        {marketLabels[bet.market] || bet.market}
+                        {marketLabels[displayBet.market] || displayBet.market}
                       </p>
                     </div>
                   </div>
@@ -905,7 +901,7 @@ export const ShareableBetCard = ({
                   <div className="px-3">
                     <p className="text-xs text-white/50 uppercase tracking-wide mb-1">Event</p>
                     <p className="text-sm text-white/80 font-medium">
-                      {bet.event_name}
+                      {displayBet.event_name}
                     </p>
                   </div>
 
@@ -917,7 +913,7 @@ export const ShareableBetCard = ({
                     <div>
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Stake</p>
                       <p className="text-2xl font-bold text-white">
-                        ${bet.stake_units}
+                        ${displayBet.stake_units}
                       </p>
                     </div>
                     
@@ -928,7 +924,12 @@ export const ShareableBetCard = ({
                     <div className="text-right">
                       <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Return</p>
                       <p className="text-2xl font-bold text-white">
-                        ${totalReturn.toFixed(0)}
+                        ${(() => {
+                          const stake = displayBet.stake_units;
+                          const odds = displayBet.odds;
+                          const profit = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
+                          return (stake + profit).toFixed(0);
+                        })()}
                       </p>
                     </div>
                   </div>
@@ -937,7 +938,7 @@ export const ShareableBetCard = ({
                 {/* Action Buttons: FADE + TAIL */}
                 <div className="grid grid-cols-2 gap-3">
                   <Button
-                    onClick={onFade}
+                    onClick={() => onFade?.(currentBet)}
                     disabled={!onFade}
                     size="lg"
                     className="w-full h-16 bg-blue-500 hover:bg-blue-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-blue-500/50 drop-shadow-[0_0_15px_rgba(59,130,246,0.6)]"
@@ -946,7 +947,7 @@ export const ShareableBetCard = ({
                     FADE
                   </Button>
                   <Button
-                    onClick={onTail}
+                    onClick={() => onTail?.(currentBet)}
                     disabled={!onTail}
                     size="lg"
                     className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
@@ -1006,7 +1007,7 @@ export const ShareableBetCard = ({
                         <p className="text-xs text-white/80 font-semibold uppercase tracking-wide">Event Synopsis</p>
                       </div>
                       <p className="text-sm text-white/90 leading-relaxed">
-                        {betSynopsis || `${bet.event_name} - This ${bet.market} bet on ${bet.selection} at ${formatOdds(bet.odds)} odds represents ${bet.odds > 0 ? 'an underdog' : 'a favorite'} play. ${bet.notes ? `Reasoning: ${bet.notes}` : 'Analysis based on recent form and matchup dynamics.'}`}
+                        {betSynopsis || `${displayBet.event_name} - This ${displayBet.market} bet on ${displayBet.selection} at ${formatOdds(displayBet.odds)} odds represents ${displayBet.odds > 0 ? 'an underdog' : 'a favorite'} play. ${displayBet.notes ? `Reasoning: ${displayBet.notes}` : 'Analysis based on recent form and matchup dynamics.'}`}
                       </p>
                       
                       <div className="h-px bg-white/10 my-3" />
@@ -1014,11 +1015,15 @@ export const ShareableBetCard = ({
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <p className="text-xs text-white/60 mb-1">FADE %</p>
-                          <p className="text-lg font-bold text-accent">{calculateFadePercentage(bet.odds).toFixed(1)}%</p>
+                          <p className="text-lg font-bold text-accent">{calculateFadePercentage(displayBet.odds).toFixed(1)}%</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-white/60 mb-1">To Win</p>
-                          <p className="text-lg font-bold text-green-500">+${potentialProfit.toFixed(0)}</p>
+                          <p className="text-lg font-bold text-green-500">+${(() => {
+                            const stake = displayBet.stake_units;
+                            const odds = displayBet.odds;
+                            return odds > 0 ? (stake * (odds / 100)).toFixed(0) : (stake * (100 / Math.abs(odds))).toFixed(0);
+                          })()}</p>
                         </div>
                       </div>
                     </div>
@@ -1027,8 +1032,10 @@ export const ShareableBetCard = ({
               </div>
             </Card>
           </div>
+            );
+          })}
 
-          {/* Page 2: Analytics & Leaderboard */}
+          {/* Analytics Page - Final page after all bets */}
           <div className="w-full flex-shrink-0 px-4">
             <Card className="p-4 space-y-4 bg-gradient-to-br from-card via-card to-card/95">
               {/* ROI Calculator - Dynamic Visual */}
