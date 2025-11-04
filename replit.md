@@ -4,6 +4,17 @@
 FADE is a social-first sports betting platform designed to test the hypothesis that users will share bet cards within their group chats. The platform, currently at v0.0 ("The Core Loop"), focuses exclusively on proving user engagement through sharing and interaction with friends' betting picks.
 
 ## Recent Changes (November 2025)
+- **Swipeable Bet Carousel (Live Betting Resume)**: Shareable bet cards now display a user's last 10 bets in an interactive carousel
+  - Shared bet appears first, followed by 9 most recent bets (DESC by created_at)
+  - Swipe left/right or use navigation arrows to browse through all bets
+  - Dynamic "Bet X of Y" counter shows current position in carousel
+  - Each bet card displays its own data: odds, stake, payout, event details
+  - All share handlers (copy, SMS, Instagram, X, Discord) generate correct URLs for the currently displayed bet
+  - Payout calculations update dynamically based on carousel position
+  - TAIL/FADE buttons pass the current bet data to handlers
+  - Backend `/api/bets/public/:betId` endpoint fetches and returns user's last 10 bets
+  - Carousel pages: Individual bets (0 to N-1), Analytics page (N), Share page (N+1, if real bet)
+  - Acts as a "live betting resume" showcasing recent activity and performance
 - **Interactive Shareable Web Links**: Transformed `/c/:betId` from static server-rendered HTML into a fully interactive experience
   - Server route now uses meta refresh to redirect browsers to the React app at `/bet/:betId` for full interactivity
   - Bots/crawlers still see server-rendered HTML with Open Graph tags for rich link unfurling in iMessage, Slack, Discord, X
