@@ -14,10 +14,10 @@ export default {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        condensed: ["var(--font-condensed)"],
         mono: ["var(--font-mono)"],
         display: ["var(--font-display)"],
-        logo: ['Bebas Neue', 'sans-serif'],
+        logo: ['Proxima Nova Condensed', 'sans-serif'],
       },
       borderRadius: {
         lg: ".5625rem",
@@ -79,6 +79,11 @@ export default {
           foreground: "hsl(var(--sidebar-accent-foreground) / <alpha-value>)",
         },
         fade: {
+          black: "hsl(var(--fade-black) / <alpha-value>)",
+          white: "hsl(var(--fade-white) / <alpha-value>)",
+          fire: "hsl(var(--fade-fire) / <alpha-value>)",
+          ice: "hsl(var(--fade-ice) / <alpha-value>)",
+          gray: "hsl(var(--fade-gray) / <alpha-value>)",
           win: "hsl(var(--fade-win) / <alpha-value>)",
           loss: "hsl(var(--fade-loss) / <alpha-value>)",
           neutral: "hsl(var(--fade-neutral) / <alpha-value>)",

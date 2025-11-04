@@ -4,6 +4,14 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **FADE Brand Guidelines Implementation** (November 4, 2025): Official brand standards applied across the platform
+  - **Color Palette**: Updated to official FADE colors: #000000 (Black), #FFFFFF (White), #FF0C00 (Fire Red), #0060FF (Ice Blue), #4D4D4D (Gray)
+  - **Typography**: Implemented Proxima Nova and Proxima Nova Condensed as official brand fonts
+  - **Fire to Ice Gradient**: Refined to use exact brand colors (#FF0C00 → #0060FF) instead of approximate shades
+  - **Pure Black Background**: Changed from dark gray (#1a1a1a) to pure black (#000000) for official dark mode
+  - **Color Variables**: Added `--fade-black`, `--fade-white`, `--fade-fire`, `--fade-ice`, `--fade-gray` CSS variables
+  - **Tailwind Classes**: New utility classes: `text-fade-fire`, `text-fade-ice`, `bg-fade-fire`, `bg-fade-ice`, `font-condensed`
+  - **Backward Compatibility**: Legacy `--fade-win`, `--fade-loss` variables maintained for existing components
 - **AI-Generated Bettor Profile**: FADE Score cards now display intelligent, personalized descriptions of betting performance
   - `generateBettorProfile()` function analyzes multiple data points to create narrative profiles
   - Classifies betting style based on FADE Score (elite sharp, value hunter, developing bettor, etc.)
@@ -37,7 +45,7 @@ Do not make changes to the existing `client/public/sw.js` file.
 FADE is a Progressive Web App (PWA) built with a fullstack JavaScript architecture, emphasizing mobile-first development and a lean core to validate its primary hypothesis.
 
 ### UI/UX Decisions
-The platform features a DraftKings Dark theme with a "Fire to Ice" color scheme, using Freezing Blue for wins and Fire Red for losses. Glassmorphism is applied to UI elements, complemented by live-pulse animations, story-ring-active gradients, and neon glows for interactive components. The FADE logo is prominently displayed across all pages. All Call-to-Action (CTA) elements adhere to WCAG AA contrast standards. Shareable bet cards are designed for full-screen display with a swipeable carousel for recent bets.
+The platform features official FADE brand guidelines (Established 2025) with a pure black (#000000) background and a "Fire to Ice" gradient color scheme using official brand colors: Fire Red (#FF0C00) for losses and Ice Blue (#0060FF) for wins. Typography uses Proxima Nova and Proxima Nova Condensed. Glassmorphism is applied to UI elements, complemented by live-pulse animations, story-ring-active gradients, and neon glows for interactive components. The FADE logo is prominently displayed across all pages. All Call-to-Action (CTA) elements adhere to WCAG AA contrast standards. Shareable bet cards are designed for full-screen display with a swipeable carousel for recent bets.
 
 ### Technical Implementations
 - **Frontend**: React 18 + TypeScript.

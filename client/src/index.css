@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* FADE Sports Betting Platform Design System - DraftKings Dark */
+/* FADE Brand Guidelines - Established 2025 */
+/* Official Color Palette: #000000, #FFFFFF, #FF0C00, #0060FF, #4D4D4D */
+/* Official Fonts: Proxima Nova, Proxima Nova Condensed */
 
 @layer base {
   :root {
@@ -24,77 +26,82 @@
     --popover-foreground: 0 0% 0%;
     --popover-border: 0 0% 90%;
 
-    /* Ice Blue primary */
-    --primary: 96 85.19% 73.53%;
-    --primary-foreground: 0 0% 0%;
+    /* FADE Ice Blue (#0060FF) */
+    --primary: 217 100% 50%;
+    --primary-foreground: 0 0% 100%;
 
     --secondary: 0 0% 0%;
     --secondary-foreground: 0 0% 100%;
 
     --muted: 0 0% 96.08%;
-    --muted-foreground: 0 0% 52.94%;
+    --muted-foreground: 0 0% 30.2%;
 
-    /* Fire Red accent */
-    --accent: 254.21 100% 92.55%;
-    --accent-foreground: 0 0% 0%;
+    /* FADE Fire Red (#FF0C00) */
+    --accent: 4 100% 50%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 2.04 74.62% 61.37%;
+    --destructive: 4 100% 50%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 96.47%;
     --input: 0 0% 0%;
-    --ring: 0 0% 0%;
+    --ring: 217 100% 50%;
 
     --sidebar: 180 6.6667% 97.0588%;
-    --sidebar-foreground: 210 25% 7.8431%;
-    --sidebar-border: 205.0000 25.0000% 90.5882%;
-    --sidebar-primary: 203.8863 88.2845% 53.1373%;
+    --sidebar-foreground: 0 0% 0%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-primary: 217 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 211.5789 51.3514% 92.7451%;
-    --sidebar-accent-foreground: 203.8863 88.2845% 53.1373%;
-    --sidebar-ring: 202.8169 89.1213% 53.1373%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 217 100% 50%;
+    --sidebar-ring: 217 100% 50%;
 
     --radius: 0rem;
     
-    /* Custom FADE variables - DraftKings Dark theme */
-    --fade-win: 213 91% 68%;
-    --fade-loss: 16 100% 50%;
-    --fade-neutral: 0 0% 62%;
-    --fade-gold: 45 93% 58%;
+    /* FADE Official Brand Colors */
+    --fade-black: 0 0% 0%;           /* #000000 */
+    --fade-white: 0 0% 100%;         /* #FFFFFF */
+    --fade-fire: 4 100% 50%;         /* #FF0C00 - Fire Red */
+    --fade-ice: 217 100% 50%;        /* #0060FF - Ice Blue */
+    --fade-gray: 0 0% 30.2%;         /* #4D4D4D - Mid Gray */
+    
+    /* Legacy FADE variables for backward compatibility */
+    --fade-win: 217 100% 50%;        /* Ice Blue for wins */
+    --fade-loss: 4 100% 50%;         /* Fire Red for losses */
+    --fade-neutral: 0 0% 30.2%;      /* Gray for neutral */
+    --fade-gold: 45 93% 58%;         /* Gold accent */
     
     /* Glassmorphism */
     --glass-border: rgba(255, 255, 255, 0.1);
     --glass-bg: rgba(255, 255, 255, 0.08);
     --glass-bg-strong: rgba(255, 255, 255, 0.12);
 
-    --font-sans: 'Space Grotesk', sans-serif;
-    --font-serif: 'Geist', sans-serif;
-    --font-mono: 'Geist Mono', monospace;
-    --font-display: Outfit, Inter, sans-serif;
+    /* FADE Official Fonts */
+    --font-sans: 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-condensed: 'Proxima Nova Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
+    --font-display: 'Proxima Nova Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
     /* Automatically computed borders */
     --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --chart-1: hsl(203.8863 88.2845% 53.1373%);
+    
+    --shadow: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 1px 2px -1px hsl(217 100% 50% / 0.00);
+    --chart-1: hsl(217 100% 50%);
     --chart-2: hsl(159.7826 100% 36.0784%);
     --chart-3: hsl(42.0290 92.8251% 56.2745%);
     --chart-4: hsl(147.1429 78.5047% 41.9608%);
     --chart-5: hsl(341.4894 75.2000% 50.9804%);
     --spacing: 0.25rem;
-    --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-lg: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 4px 6px -1px hsl(217 100% 50% / 0.00);
+    --shadow-md: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 2px 4px -1px hsl(217 100% 50% / 0.00);
+    --shadow-sm: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 1px 2px -1px hsl(217 100% 50% / 0.00);
+    --shadow-xl: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 8px 10px -1px hsl(217 100% 50% / 0.00);
+    --shadow-xs: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
+    --shadow-2xl: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
+    --shadow-2xs: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
     --tracking-normal: 0em;
   }
 
@@ -105,86 +112,93 @@
     --elevate-1: rgba(255,255,255, .04);
     --elevate-2: rgba(255,255,255, .09);
 
-    /* DraftKings Dark mode - Deep blacks with neon accents */
-    --background: 0 0% 0%;
-    --foreground: 200 6.6667% 91.1765%;
+    /* FADE Dark Mode - Pure Black Background */
+    --background: 0 0% 0%;           /* #000000 - Official FADE Black */
+    --foreground: 0 0% 100%;         /* #FFFFFF - Official FADE White */
 
-    --card: 228 9.8039% 10%;
-    --card-foreground: 0 0% 85.0980%;
-    --card-border: 0 0% 20%;
+    --card: 0 0% 8%;                 /* Subtle elevation from pure black */
+    --card-foreground: 0 0% 100%;
+    --card-border: 0 0% 15%;
 
     --popover: 0 0% 0%;
-    --popover-foreground: 200 6.6667% 91.1765%;
-    --popover-border: 0 0% 20%;
+    --popover-foreground: 0 0% 100%;
+    --popover-border: 0 0% 15%;
 
-    /* Ice Blue primary (#60A5FA) */
-    --primary: 203.7736 87.6033% 52.5490%;
+    /* FADE Ice Blue (#0060FF) */
+    --primary: 217 100% 50%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 195.0000 15.3846% 94.9020%;
-    --secondary-foreground: 210 25% 7.8431%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 0%;
 
-    --muted: 0 0% 9.4118%;
-    --muted-foreground: 210 3.3898% 46.2745%;
+    --muted: 0 0% 8%;
+    --muted-foreground: 0 0% 30.2%;  /* #4D4D4D - Official FADE Gray */
 
-    /* Fire Red accent (#FF4500) */
-    --accent: 205.7143 70% 7.8431%;
-    --accent-foreground: 203.7736 87.6033% 52.5490%;
+    /* FADE Fire Red (#FF0C00) */
+    --accent: 4 100% 50%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 356.3033 90.5579% 54.3137%;
+    --destructive: 4 100% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 210 5.2632% 14.9020%;
-    --input: 207.6923 27.6596% 18.4314%;
-    --ring: 202.8169 89.1213% 53.1373%;
+    --border: 0 0% 15%;
+    --input: 0 0% 15%;
+    --ring: 217 100% 50%;
 
-    --sidebar: 228 9.8039% 10%;
-    --sidebar-foreground: 0 0% 85.0980%;
-    --sidebar-border: 205.7143 15.7895% 26.0784%;
-    --sidebar-primary: 202.8169 89.1213% 53.1373%;
+    --sidebar: 0 0% 8%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 15%;
+    --sidebar-primary: 217 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 205.7143 70% 7.8431%;
-    --sidebar-accent-foreground: 203.7736 87.6033% 52.5490%;
-    --sidebar-ring: 202.8169 89.1213% 53.1373%;
+    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent-foreground: 217 100% 50%;
+    --sidebar-ring: 217 100% 50%;
 
-    /* FADE DraftKings Dark theme colors */
-    --fade-win: 213 91% 68%;
-    --fade-loss: 16 100% 50%;
-    --fade-neutral: 0 0% 62%;
-    --fade-gold: 45 93% 58%;
+    /* FADE Official Brand Colors */
+    --fade-black: 0 0% 0%;           /* #000000 */
+    --fade-white: 0 0% 100%;         /* #FFFFFF */
+    --fade-fire: 4 100% 50%;         /* #FF0C00 - Fire Red */
+    --fade-ice: 217 100% 50%;        /* #0060FF - Ice Blue */
+    --fade-gray: 0 0% 30.2%;         /* #4D4D4D - Mid Gray */
+    
+    /* Legacy FADE variables for backward compatibility */
+    --fade-win: 217 100% 50%;        /* Ice Blue for wins */
+    --fade-loss: 4 100% 50%;         /* Fire Red for losses */
+    --fade-neutral: 0 0% 30.2%;      /* Gray for neutral */
+    --fade-gold: 45 93% 58%;         /* Gold accent */
     
     /* Glassmorphism overlays */
     --glass-border: rgba(255, 255, 255, 0.1);
-    --glass-bg: rgba(255, 255, 255, 0.08);
-    --glass-bg-strong: rgba(255, 255, 255, 0.12);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-bg-strong: rgba(255, 255, 255, 0.08);
 
     /* Automatically computed borders */
     --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --primary-border: hsl(from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --secondary-border: hsl(from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --accent-border: hsl(from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
     --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --destructive-border: hsl(from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha);
-    --font-sans: Open Sans, sans-serif;
-    --chart-1: hsl(203.8863 88.2845% 53.1373%);
+    
+    /* FADE Official Fonts */
+    --font-sans: 'Proxima Nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-condensed: 'Proxima Nova Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
+    --font-display: 'Proxima Nova Condensed', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    
+    --chart-1: hsl(217 100% 50%);
     --chart-2: hsl(159.7826 100% 36.0784%);
     --chart-3: hsl(42.0290 92.8251% 56.2745%);
     --chart-4: hsl(147.1429 78.5047% 41.9608%);
     --chart-5: hsl(341.4894 75.2000% 50.9804%);
-    --radius: 1.3rem;
-    --shadow: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --radius: 0.5rem;
+    --shadow: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 1px 2px -1px hsl(217 100% 50% / 0.00);
     --spacing: 0.25rem;
-    --font-mono: Menlo, monospace;
-    --shadow-lg: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 4px 6px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-md: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 2px 4px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-sm: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 1px 2px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00), 0px 8px 10px -1px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --font-serif: Georgia, serif;
-    --shadow-2xl: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
-    --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0.00);
+    --shadow-lg: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 4px 6px -1px hsl(217 100% 50% / 0.00);
+    --shadow-md: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 2px 4px -1px hsl(217 100% 50% / 0.00);
+    --shadow-sm: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 1px 2px -1px hsl(217 100% 50% / 0.00);
+    --shadow-xl: 0px 2px 0px 0px hsl(217 100% 50% / 0.00), 0px 8px 10px -1px hsl(217 100% 50% / 0.00);
+    --shadow-xs: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
+    --shadow-2xl: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
+    --shadow-2xs: 0px 2px 0px 0px hsl(217 100% 50% / 0.00);
     --tracking-normal: 0em;
   }
 
@@ -209,7 +223,7 @@
 }
 
 @layer components {
-  /* DraftKings Dark glassmorphism */
+  /* FADE glassmorphism using official colors */
   .glass-card {
     background: var(--glass-bg);
     backdrop-filter: blur(24px);
@@ -226,49 +240,46 @@
   }
   
   .glass-nav {
-    background: rgba(26, 26, 26, 0.8);
+    background: rgba(0, 0, 0, 0.8);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--glass-border);
   }
   
-  /* Fire to Ice gradient system - Core brand identity */
+  /* FADE Fire to Ice gradient - Official brand colors #FF0C00 → #0060FF */
   .fade-gradient-bg {
     background: linear-gradient(135deg, 
-      rgba(239, 68, 68, 0.1) 0%,     /* Fire Red */
-      rgba(147, 51, 234, 0.1) 50%,   /* Purple */
-      rgba(96, 165, 250, 0.1) 100%   /* Ice Blue */
+      rgba(255, 12, 0, 0.1) 0%,      /* #FF0C00 - Official Fire Red */
+      rgba(0, 96, 255, 0.1) 100%     /* #0060FF - Official Ice Blue */
     );
   }
   
   .fade-gradient-bg-strong {
     background: linear-gradient(135deg, 
-      rgba(239, 68, 68, 0.15) 0%, 
-      rgba(147, 51, 234, 0.15) 50%, 
-      rgba(96, 165, 250, 0.15) 100%
+      rgba(255, 12, 0, 0.15) 0%,     /* #FF0C00 */
+      rgba(0, 96, 255, 0.15) 100%    /* #0060FF */
     );
   }
   
   .fade-gradient-border {
     border-image: linear-gradient(135deg, 
-      rgba(239, 68, 68, 0.3) 0%, 
-      rgba(147, 51, 234, 0.3) 50%, 
-      rgba(96, 165, 250, 0.3) 100%
+      rgba(255, 12, 0, 0.3) 0%,      /* #FF0C00 */
+      rgba(0, 96, 255, 0.3) 100%     /* #0060FF */
     ) 1;
   }
   
   /* Legacy support */
   .fade-gradient {
-    background: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--primary)) 100%);
+    background: linear-gradient(135deg, hsl(var(--fade-fire)) 0%, hsl(var(--fade-ice)) 100%);
   }
   
-  /* Neon glows for DraftKings Dark */
+  /* Neon glows using official FADE colors */
   .glow-fire {
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+    box-shadow: 0 0 20px rgba(255, 12, 0, 0.5);  /* #FF0C00 */
   }
   
   .glow-ice {
-    box-shadow: 0 0 20px rgba(96, 165, 250, 0.5);
+    box-shadow: 0 0 20px rgba(0, 96, 255, 0.5);  /* #0060FF */
   }
   
   .glow-gold {
@@ -276,15 +287,14 @@
   }
   
   .glow-fade {
-    box-shadow: 0 0 30px rgba(239, 68, 68, 0.3), 0 0 20px rgba(96, 165, 250, 0.3);
+    box-shadow: 0 0 30px rgba(255, 12, 0, 0.3), 0 0 20px rgba(0, 96, 255, 0.3);
   }
   
-  /* Gradient text */
+  /* Gradient text with official FADE colors */
   .fade-text-gradient {
     background: linear-gradient(135deg, 
-      rgb(248, 113, 113) 0%,    /* Fire Red */
-      rgb(192, 132, 252) 50%,   /* Purple */
-      rgb(96, 165, 250) 100%    /* Ice Blue */
+      rgb(255, 12, 0) 0%,      /* #FF0C00 - Fire Red */
+      rgb(0, 96, 255) 100%     /* #0060FF - Ice Blue */
     );
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -299,21 +309,21 @@
   @keyframes live-pulse {
     0%, 100% {
       opacity: 1;
-      box-shadow: 0 0 0 0 hsl(var(--accent) / 0.7);
+      box-shadow: 0 0 0 0 hsl(var(--fade-fire) / 0.7);
     }
     50% {
       opacity: 0.9;
-      box-shadow: 0 0 0 8px hsl(var(--accent) / 0);
+      box-shadow: 0 0 0 8px hsl(var(--fade-fire) / 0);
     }
   }
   
-  /* Story ring gradient animation */
+  /* Story ring gradient animation - Fire to Ice */
   .story-ring-active {
     background: conic-gradient(
       from 0deg,
-      hsl(var(--accent)),
-      hsl(var(--primary)),
-      hsl(var(--accent))
+      hsl(var(--fade-fire)),
+      hsl(var(--fade-ice)),
+      hsl(var(--fade-fire))
     );
     animation: ring-rotate 3s linear infinite;
   }
@@ -402,22 +412,22 @@
     inset: -1px;
   }
 
-  /* Pulsing animations for win/loss bet cards */
-  @keyframes pulse-green-glow {
+  /* Pulsing animations for win/loss bet cards - Using official FADE colors */
+  @keyframes pulse-ice-glow {
     0%, 100% {
-      box-shadow: 0 0 60px 20px rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 60px 20px rgba(0, 96, 255, 0.8);   /* #0060FF */
     }
     50% {
-      box-shadow: 0 0 80px 30px rgba(34, 197, 94, 1);
+      box-shadow: 0 0 80px 30px rgba(0, 96, 255, 1);
     }
   }
 
-  @keyframes pulse-red-glow {
+  @keyframes pulse-fire-glow {
     0%, 100% {
-      box-shadow: 0 0 60px 20px rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 60px 20px rgba(255, 12, 0, 0.8);   /* #FF0C00 */
     }
     50% {
-      box-shadow: 0 0 80px 30px rgba(239, 68, 68, 1);
+      box-shadow: 0 0 80px 30px rgba(255, 12, 0, 1);
     }
   }
 
@@ -430,32 +440,36 @@
     }
   }
 
-  .animate-pulse-green {
-    animation: pulse-green-glow 2s ease-in-out infinite;
+  .animate-pulse-green,
+  .animate-pulse-ice {
+    animation: pulse-ice-glow 2s ease-in-out infinite;
     position: relative;
   }
 
-  .animate-pulse-green::before {
+  .animate-pulse-green::before,
+  .animate-pulse-ice::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(0, 96, 255, 0.2);  /* #0060FF */
     border-radius: inherit;
     pointer-events: none;
     animation: pulse-overlay 2s ease-in-out infinite;
     z-index: 1;
   }
 
-  .animate-pulse-red {
-    animation: pulse-red-glow 2s ease-in-out infinite;
+  .animate-pulse-red,
+  .animate-pulse-fire {
+    animation: pulse-fire-glow 2s ease-in-out infinite;
     position: relative;
   }
 
-  .animate-pulse-red::before {
+  .animate-pulse-red::before,
+  .animate-pulse-fire::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: rgba(239, 68, 68, 0.2);
+    background: rgba(255, 12, 0, 0.2);  /* #FF0C00 */
     border-radius: inherit;
     pointer-events: none;
     animation: pulse-overlay 2s ease-in-out infinite;
@@ -465,19 +479,19 @@
   /* Background pulsing animations for entire viewport */
   @keyframes bg-pulse-green {
     0%, 100% {
-      background-color: rgba(34, 197, 94, 0.15);
+      background-color: rgba(0, 96, 255, 0.15);  /* #0060FF */
     }
     50% {
-      background-color: rgba(34, 197, 94, 0.35);
+      background-color: rgba(0, 96, 255, 0.35);
     }
   }
 
   @keyframes bg-pulse-red {
     0%, 100% {
-      background-color: rgba(239, 68, 68, 0.15);
+      background-color: rgba(255, 12, 0, 0.15);  /* #FF0C00 */
     }
     50% {
-      background-color: rgba(239, 68, 68, 0.35);
+      background-color: rgba(255, 12, 0, 0.35);
     }
   }
 
