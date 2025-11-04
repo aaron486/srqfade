@@ -35,7 +35,6 @@ import { BetForm } from '@/components/BetForm';
 import BetConfirmation from '@/components/BetConfirmation';
 import BetImageUpload from '@/components/BetImageUpload';
 import { ShareableBetCard } from '@/components/ShareableBetCard';
-import { SwipeableBetCards } from '@/components/SwipeableBetCards';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 
 interface Game {
@@ -536,126 +535,6 @@ export const BetsPage = () => {
     }
   };
 
-  const transformGamesToBetCards = () => {
-    const betCards: any[] = [];
-    
-    // Sort games to show live games first
-    const sortedGames = [...games].sort((a, b) => {
-      const aLive = isGameLive(a.commence_time);
-      const bLive = isGameLive(b.commence_time);
-      if (aLive && !bLive) return -1;
-      if (!aLive && bLive) return 1;
-      return new Date(a.commence_time).getTime() - new Date(b.commence_time).getTime();
-    });
-
-    sortedGames.forEach((game) => {
-      const bookmaker = game.bookmakers?.[0];
-      const h2hMarket = bookmaker?.markets?.find(m => m.key === 'h2h');
-      const spreadsMarket = bookmaker?.markets?.find(m => m.key === 'spreads');
-      const totalsMarket = bookmaker?.markets?.find(m => m.key === 'totals');
-      
-      const homeML = h2hMarket?.outcomes?.find(o => o.name === game.home_team);
-      const awayML = h2hMarket?.outcomes?.find(o => o.name === game.away_team);
-      const homeSpread = spreadsMarket?.outcomes?.find(o => o.name === game.home_team);
-      const awaySpread = spreadsMarket?.outcomes?.find(o => o.name === game.away_team);
-      const over = totalsMarket?.outcomes?.find(o => o.name === 'Over');
-      const under = totalsMarket?.outcomes?.find(o => o.name === 'Under');
-      const gameLive = isGameLive(game.commence_time);
-
-      // Moneyline Card
-      if (h2hMarket && awayML && homeML) {
-        const favoriteTeam = awayML.price < homeML.price ? game.away_team : game.home_team;
-        const favoriteOdds = awayML.price < homeML.price ? awayML.price : homeML.price;
-        const underdogTeam = awayML.price < homeML.price ? game.home_team : game.away_team;
-        const underdogOdds = awayML.price < homeML.price ? homeML.price : awayML.price;
-
-        betCards.push({
-          id: `${game.id}-ml`,
-          gameId: game.id,
-          sport: game.sport_key,
-          sportTitle: game.sport_title,
-          awayTeam: game.away_team,
-          homeTeam: game.home_team,
-          commenceTime: game.commence_time,
-          betType: 'Moneyline',
-          selection: favoriteTeam,
-          odds: favoriteOdds,
-          description: `Favored to win straight up at ${formatOdds(favoriteOdds)}`,
-          alternateSelection: underdogTeam,
-          alternateOdds: underdogOdds,
-          isLive: gameLive,
-          scores: game.scores,
-          teamLogo: `https://a.espncdn.com/combiner/i?img=/i/teamlogos/${game.sport_title === 'NFL' ? 'nfl' : game.sport_title === 'NBA' ? 'nba' : game.sport_title === 'NHL' ? 'nhl' : 'mlb'}/500/${favoriteTeam.replace(/\s+/g, '_')}.png&w=80&h=80&transparent=true`
-        });
-      }
-
-      // Spread Card - Only create if both sides exist with valid points
-      if (spreadsMarket && awaySpread && homeSpread && 
-          typeof awaySpread.point === 'number' && typeof homeSpread.point === 'number') {
-        const isAwayUnderdog = awaySpread.point > 0;
-        const underdogTeam = isAwayUnderdog ? game.away_team : game.home_team;
-        const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
-        const favoriteSpread = isAwayUnderdog ? homeSpread : awaySpread;
-        const favoriteTeam = isAwayUnderdog ? game.home_team : game.away_team;
-        const underdogPoint = underdogSpread.point!; // Type assertion safe due to check above
-        const favoritePoint = favoriteSpread.point!; // Type assertion safe due to check above
-        const spreadText = underdogPoint > 0 ? `+${underdogPoint}` : underdogPoint;
-        const favoriteSpreadText = favoritePoint > 0 ? `+${favoritePoint}` : favoritePoint;
-
-        betCards.push({
-          id: `${game.id}-spread`,
-          gameId: game.id,
-          sport: game.sport_key,
-          sportTitle: game.sport_title,
-          awayTeam: game.away_team,
-          homeTeam: game.home_team,
-          commenceTime: game.commence_time,
-          betType: 'Spread',
-          selection: `${underdogTeam} ${spreadText}`,
-          odds: underdogSpread.price,
-          description: `Getting ${Math.abs(underdogPoint)} points to stay competitive`,
-          alternateSelection: `${favoriteTeam} ${favoriteSpreadText}`,
-          alternateOdds: favoriteSpread.price,
-          point: underdogPoint,
-          isLive: gameLive,
-          scores: game.scores,
-          teamLogo: `https://a.espncdn.com/combiner/i?img=/i/teamlogos/${game.sport_title === 'NFL' ? 'nfl' : game.sport_title === 'NBA' ? 'nba' : game.sport_title === 'NHL' ? 'nhl' : 'mlb'}/500/${underdogTeam.replace(/\s+/g, '_')}.png&w=80&h=80&transparent=true`
-        });
-      }
-
-      // Total Card - Only create if both over and under exist
-      if (totalsMarket && over && under && over.point != null && under.point != null) {
-        const primaryBet = over;
-        const primaryBetType = 'OVER';
-        const primaryPoint = primaryBet.point;
-        const primaryOdds = primaryBet.price;
-        const alternateBet = under;
-        const alternateBetType = 'UNDER';
-
-        betCards.push({
-          id: `${game.id}-total`,
-          gameId: game.id,
-          sport: game.sport_key,
-          sportTitle: game.sport_title,
-          awayTeam: game.away_team,
-          homeTeam: game.home_team,
-          commenceTime: game.commence_time,
-          betType: 'Total',
-          selection: `${primaryBetType} ${primaryPoint}`,
-          odds: primaryOdds,
-          description: `Combined score expected to go over the line`,
-          alternateSelection: `${alternateBetType} ${alternateBet.point}`,
-          alternateOdds: alternateBet.price,
-          point: primaryPoint,
-          isLive: gameLive,
-          scores: game.scores,
-        });
-      }
-    });
-
-    return betCards;
-  };
-
   const handleQuickBet = async (game: Game, selection: string, odds: number, market: string) => {
     if (!user) {
       toast({
@@ -726,102 +605,6 @@ export const BetsPage = () => {
         description: error?.message || 'Failed to place bet. Please try again.',
         variant: 'destructive',
       });
-    }
-  };
-
-  const handleSwipeableTail = async (card: any, stake: number) => {
-    if (!user) {
-      toast({
-        title: 'Sign in required',
-        description: 'You need to be signed in to place bets',
-        variant: 'destructive',
-      });
-      throw new Error('Not signed in');
-    }
-
-    try {
-      const { data: newBet, error } = await supabase
-        .from('bets')
-        .insert([
-          {
-            user_id: user.id,
-            sport: card.sportTitle,
-            event_name: `${card.awayTeam} @ ${card.homeTeam}`,
-            market: card.betType,
-            selection: card.selection,
-            odds: card.odds,
-            stake_units: stake,
-            notes: `Tailed from swipeable cards`,
-            bet_type: 'real',
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      toast({
-        title: 'TAIL Placed! 🔥',
-        description: `$${stake} on ${card.selection}`,
-      });
-
-      loadUserBets();
-      loadAllBets();
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error?.message || 'Failed to place bet',
-        variant: 'destructive',
-      });
-      throw error;
-    }
-  };
-
-  const handleSwipeableFade = async (card: any, stake: number) => {
-    if (!user) {
-      toast({
-        title: 'Sign in required',
-        description: 'You need to be signed in to place bets',
-        variant: 'destructive',
-      });
-      throw new Error('Not signed in');
-    }
-
-    try {
-      const { data: newBet, error } = await supabase
-        .from('bets')
-        .insert([
-          {
-            user_id: user.id,
-            sport: card.sportTitle,
-            event_name: `${card.awayTeam} @ ${card.homeTeam}`,
-            market: card.betType,
-            selection: card.alternateSelection,
-            odds: card.alternateOdds,
-            stake_units: stake,
-            notes: `Faded from swipeable cards`,
-            bet_type: 'real',
-          },
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-
-      toast({
-        title: 'FADE Placed! ❄️',
-        description: `$${stake} on ${card.alternateSelection}`,
-      });
-
-      loadUserBets();
-      loadAllBets();
-    } catch (error: any) {
-      toast({
-        title: 'Error',
-        description: error?.message || 'Failed to place bet',
-        variant: 'destructive',
-      });
-      throw error;
     }
   };
 
@@ -1156,7 +939,7 @@ export const BetsPage = () => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-background relative">
+    <div className="h-full flex flex-col bg-background">
       {/* Content */}
       <div className="relative overflow-hidden flex-1">
         <ScrollArea className="h-full">
@@ -1182,16 +965,7 @@ export const BetsPage = () => {
             </Card>
           )}
 
-          <Tabs defaultValue="games" className="w-full" onValueChange={(value) => {
-            // Track which tab is active for conditional rendering
-            if (typeof window !== 'undefined') {
-              const gamesTab = document.querySelector('[data-state="active"][value="games"]');
-              const gamesContent = document.getElementById('games-tab-content');
-              if (gamesContent) {
-                gamesContent.style.display = value === 'games' ? 'block' : 'none';
-              }
-            }
-          }}>
+          <Tabs defaultValue="games" className="w-full">
             <TabsList className="grid w-full grid-cols-3 bg-gradient-to-r from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20">
               <TabsTrigger 
                 value="games"
@@ -1452,14 +1226,24 @@ export const BetsPage = () => {
               )}
             </TabsContent>
 
-            {/* Available Games Tab - Placeholder to keep tab working */}
-            <TabsContent value="games" className="mt-0">
-              {/* Content rendered in absolute positioned div below */}
-            </TabsContent>
-
-            {/* Old Games Tab Content - REMOVED AND REPLACED WITH SWIPEABLE CARDS */}
-            <TabsContent value="games-old-hidden" className="space-y-3 mt-4 hidden">
-              {(
+            {/* Available Games Tab */}
+            <TabsContent value="games" className="space-y-3 mt-4">
+              {loading ? (
+                <div className="text-center py-8">
+                  <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-muted-foreground" />
+                  <p className="text-muted-foreground">Loading games...</p>
+                </div>
+              ) : games.length === 0 ? (
+                <Card>
+                  <CardContent className="py-8 text-center">
+                    <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-muted-foreground">No games available</p>
+                    <Button onClick={loadGames} variant="outline" size="sm" className="mt-4">
+                      Refresh
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
                 // Sort games to show live games first
                 [...games].sort((a, b) => {
                   const aLive = isGameLive(a.commence_time);
@@ -2027,102 +1811,13 @@ export const BetsPage = () => {
                         </Button>
                       </div>
                     </CardContent>
-                </Card>
-              ))
-            )}
+                  </Card>
+                ))
+              )}
             </TabsContent>
           </Tabs>
           </div>
         </ScrollArea>
-      </div>
-      
-      {/* Full-Screen Games Tab Content - Rendered outside ScrollArea */}
-      <div 
-        id="games-tab-content"
-        className="absolute inset-0 bg-background z-50"
-        style={{ display: 'none' }}
-      >
-        <div className="h-full flex flex-col">
-          {/* Tab Header */}
-          <div className="flex-shrink-0 p-4 pb-0">
-            <div className="grid grid-cols-3 gap-2 bg-gradient-to-r from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20 rounded-lg p-1">
-              <button 
-                onClick={() => {
-                  document.querySelector<HTMLButtonElement>('[value="games"]')?.click();
-                }}
-                className="font-bold bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20 text-white px-4 py-2 rounded"
-              >
-                <div className="flex items-center gap-1 justify-center">
-                  Games {games.filter(g => isGameLive(g.commence_time)).length > 0 && (
-                    <span className="ml-1 text-red-500 flex items-center gap-1">
-                      ({games.filter(g => isGameLive(g.commence_time)).length} <Circle className="w-2 h-2 fill-red-500" />)
-                    </span>
-                  )}
-                </div>
-              </button>
-              <button 
-                onClick={() => {
-                  document.querySelector<HTMLButtonElement>('[value="my-bets"]')?.click();
-                }}
-                className="font-bold text-muted-foreground px-4 py-2 rounded"
-              >
-                My Bets ({userBets.length})
-              </button>
-              <button 
-                onClick={() => {
-                  document.querySelector<HTMLButtonElement>('[value="friends"]')?.click();
-                }}
-                className="font-bold text-muted-foreground px-4 py-2 rounded"
-              >
-                Friends ({friendPicks.length})
-              </button>
-            </div>
-          </div>
-          
-          {/* Swipeable Cards */}
-          <div className="flex-1 overflow-hidden">
-            {loading ? (
-              <div className="flex flex-col items-center justify-center h-full">
-                <RefreshCw className="w-8 h-8 animate-spin mb-2 text-muted-foreground" />
-                <p className="text-muted-foreground">Loading games...</p>
-              </div>
-            ) : games.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full">
-                <Card className="max-w-md w-full mx-4">
-                  <CardContent className="py-8 text-center">
-                    <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground mb-2">No games available</p>
-                    <p className="text-sm text-muted-foreground mb-4">Check back soon for upcoming games</p>
-                    <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-games">
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                      Refresh
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            ) : transformGamesToBetCards().length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full">
-                <Card className="max-w-md w-full mx-4">
-                  <CardContent className="py-8 text-center">
-                    <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground mb-2">No betting markets available</p>
-                    <p className="text-sm text-muted-foreground mb-4">Odds are being updated</p>
-                    <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-markets">
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                      Refresh
-                    </Button>
-                  </CardContent>
-                </Card>
-              </div>
-            ) : (
-              <SwipeableBetCards
-                betCards={transformGamesToBetCards()}
-                onTail={handleSwipeableTail}
-                onFade={handleSwipeableFade}
-              />
-            )}
-          </div>
-        </div>
       </div>
 
       {/* Bet Confirmation Dialog */}

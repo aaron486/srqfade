@@ -32,13 +32,13 @@ The platform features a DraftKings Dark theme with a "Fire to Ice" color scheme,
 - **Authentication**: Apple/Google OAuth via Supabase Auth, including a 21+ age gate.
 - **Bet Upload**: Screenshot upload with OCR auto-fill using OpenAI Vision API.
 - **Bet Stories**: Instagram-style `BetStoryViewer`.
-- **Interaction**: "Tail" and "Fade" buttons for copying or countering picks.
+- **Interaction**: "Tail" and "Fade" buttons for copying or countering picks, with quick betting functionality in the Games tab.
 - **Sharing**: `ShareableBetCard` with user identity, FADE Score badge, dynamic sport icons, last 10 record, win percentage graph, payout calculator, TAIL/FADE actions, and multiple share options (Copy link, SMS, Discord, Instagram, X). Card images are generated as PNGs for rich link unfurling.
 - **Feed**: `FeedContent` displays friends' bets in a story format.
-- **Bet Management**: `BetsPage` (Games, My Bets, Friends tabs) with live game indicators and editable stake amounts. The Games tab features a full-screen swipeable card interface (Tinder-style) where users make quick betting decisions with one bet type per card (Moneyline, Spread, or Totals). Auto-advances to the next card after TAIL/FADE actions with 500ms delay and toast feedback.
+- **Bet Management**: `BetsPage` (Games, My Bets, Friends tabs) with live game indicators and editable stake amounts.
 - **Analytics Dashboard**: `AnalyticsPage` displays FADE Score, ROI, win/loss record, net profit/loss, average bet size, win rate progression, and sport breakdown.
 - **Profile**: `ProfileView` shows user stats, FADE Score, and an "Add Friend" feature.
-- **Navigation**: Four-tab `BottomNav` (Feed, Bets, Analytics, Profile). Feed is the default landing view.
+- **Navigation**: Three-tab `BottomNav` (Bets, Analytics, Profile).
 
 ### System Design Choices
 - **Core Hypothesis Testing**: The platform is designed to be lean, focusing on validating the social sharing and engagement loop.
