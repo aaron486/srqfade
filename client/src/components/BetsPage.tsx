@@ -1156,7 +1156,7 @@ export const BetsPage = () => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-background">
+    <div className="h-full flex flex-col bg-background relative">
       {/* Content */}
       <div className="relative overflow-hidden flex-1">
         <ScrollArea className="h-full">
@@ -1182,7 +1182,16 @@ export const BetsPage = () => {
             </Card>
           )}
 
-          <Tabs defaultValue="games" className="w-full">
+          <Tabs defaultValue="games" className="w-full" onValueChange={(value) => {
+            // Track which tab is active for conditional rendering
+            if (typeof window !== 'undefined') {
+              const gamesTab = document.querySelector('[data-state="active"][value="games"]');
+              const gamesContent = document.getElementById('games-tab-content');
+              if (gamesContent) {
+                gamesContent.style.display = value === 'games' ? 'block' : 'none';
+              }
+            }
+          }}>
             <TabsList className="grid w-full grid-cols-3 bg-gradient-to-r from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20">
               <TabsTrigger 
                 value="games"
@@ -1443,48 +1452,9 @@ export const BetsPage = () => {
               )}
             </TabsContent>
 
-            {/* Available Games Tab - Swipeable Bet Cards */}
-            <TabsContent value="games" className="h-[calc(100vh-12rem)] mt-0">
-              {loading ? (
-                <div className="flex flex-col items-center justify-center h-full">
-                  <RefreshCw className="w-8 h-8 animate-spin mb-2 text-muted-foreground" />
-                  <p className="text-muted-foreground">Loading games...</p>
-                </div>
-              ) : games.length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full">
-                  <Card className="max-w-md w-full mx-4">
-                    <CardContent className="py-8 text-center">
-                      <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                      <p className="text-muted-foreground mb-2">No games available</p>
-                      <p className="text-sm text-muted-foreground mb-4">Check back soon for upcoming games</p>
-                      <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-games">
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        Refresh
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
-              ) : transformGamesToBetCards().length === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full">
-                  <Card className="max-w-md w-full mx-4">
-                    <CardContent className="py-8 text-center">
-                      <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                      <p className="text-muted-foreground mb-2">No betting markets available</p>
-                      <p className="text-sm text-muted-foreground mb-4">Odds are being updated</p>
-                      <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-markets">
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        Refresh
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
-              ) : (
-                <SwipeableBetCards
-                  betCards={transformGamesToBetCards()}
-                  onTail={handleSwipeableTail}
-                  onFade={handleSwipeableFade}
-                />
-              )}
+            {/* Available Games Tab - Placeholder to keep tab working */}
+            <TabsContent value="games" className="mt-0">
+              {/* Content rendered in absolute positioned div below */}
             </TabsContent>
 
             {/* Old Games Tab Content - REMOVED AND REPLACED WITH SWIPEABLE CARDS */}
@@ -2064,6 +2034,95 @@ export const BetsPage = () => {
           </Tabs>
           </div>
         </ScrollArea>
+      </div>
+      
+      {/* Full-Screen Games Tab Content - Rendered outside ScrollArea */}
+      <div 
+        id="games-tab-content"
+        className="absolute inset-0 bg-background z-50"
+        style={{ display: 'none' }}
+      >
+        <div className="h-full flex flex-col">
+          {/* Tab Header */}
+          <div className="flex-shrink-0 p-4 pb-0">
+            <div className="grid grid-cols-3 gap-2 bg-gradient-to-r from-red-500/10 via-purple-500/10 to-blue-500/10 border border-white/20 rounded-lg p-1">
+              <button 
+                onClick={() => {
+                  document.querySelector<HTMLButtonElement>('[value="games"]')?.click();
+                }}
+                className="font-bold bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20 text-white px-4 py-2 rounded"
+              >
+                <div className="flex items-center gap-1 justify-center">
+                  Games {games.filter(g => isGameLive(g.commence_time)).length > 0 && (
+                    <span className="ml-1 text-red-500 flex items-center gap-1">
+                      ({games.filter(g => isGameLive(g.commence_time)).length} <Circle className="w-2 h-2 fill-red-500" />)
+                    </span>
+                  )}
+                </div>
+              </button>
+              <button 
+                onClick={() => {
+                  document.querySelector<HTMLButtonElement>('[value="my-bets"]')?.click();
+                }}
+                className="font-bold text-muted-foreground px-4 py-2 rounded"
+              >
+                My Bets ({userBets.length})
+              </button>
+              <button 
+                onClick={() => {
+                  document.querySelector<HTMLButtonElement>('[value="friends"]')?.click();
+                }}
+                className="font-bold text-muted-foreground px-4 py-2 rounded"
+              >
+                Friends ({friendPicks.length})
+              </button>
+            </div>
+          </div>
+          
+          {/* Swipeable Cards */}
+          <div className="flex-1 overflow-hidden">
+            {loading ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                <RefreshCw className="w-8 h-8 animate-spin mb-2 text-muted-foreground" />
+                <p className="text-muted-foreground">Loading games...</p>
+              </div>
+            ) : games.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                <Card className="max-w-md w-full mx-4">
+                  <CardContent className="py-8 text-center">
+                    <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-muted-foreground mb-2">No games available</p>
+                    <p className="text-sm text-muted-foreground mb-4">Check back soon for upcoming games</p>
+                    <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-games">
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Refresh
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : transformGamesToBetCards().length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full">
+                <Card className="max-w-md w-full mx-4">
+                  <CardContent className="py-8 text-center">
+                    <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
+                    <p className="text-muted-foreground mb-2">No betting markets available</p>
+                    <p className="text-sm text-muted-foreground mb-4">Odds are being updated</p>
+                    <Button onClick={loadGames} variant="outline" size="sm" data-testid="button-refresh-markets">
+                      <RefreshCw className="w-4 h-4 mr-2" />
+                      Refresh
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              <SwipeableBetCards
+                betCards={transformGamesToBetCards()}
+                onTail={handleSwipeableTail}
+                onFade={handleSwipeableFade}
+              />
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Bet Confirmation Dialog */}
