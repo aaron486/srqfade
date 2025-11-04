@@ -8,6 +8,7 @@ FADE is a social-first sports betting platform designed to test the hypothesis t
   - Shared bet appears first, followed by 9 most recent bets (DESC by created_at)
   - Swipe left/right or use navigation arrows to browse through all bets
   - Dynamic "Bet X of Y" counter shows current position in carousel
+  - **"View Next Bet" CTA Button**: Prominent fire-to-ice gradient button below FADE/TAIL actions for easy navigation to next bet (only visible when next bet exists)
   - Each bet card displays its own data: odds, stake, payout, event details
   - All share handlers (copy, SMS, Instagram, X, Discord) generate correct URLs for the currently displayed bet
   - Payout calculations update dynamically based on carousel position

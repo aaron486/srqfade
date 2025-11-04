@@ -957,6 +957,19 @@ export const ShareableBetCard = ({
                   </Button>
                 </div>
 
+                {/* Next Bet Button - Only show when there's a next bet */}
+                {currentPage < totalBets - 1 && (
+                  <Button
+                    onClick={() => setCurrentPage(currentPage + 1)}
+                    size="lg"
+                    className="w-full h-14 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-wider rounded-xl shadow-lg shadow-purple-500/50 drop-shadow-[0_0_15px_rgba(168,85,247,0.6)]"
+                    data-testid="button-view-next-bet"
+                  >
+                    <span>View Next Bet</span>
+                    <ChevronRight className="w-5 h-5 ml-2" />
+                  </Button>
+                )}
+
                 {/* Bet Synopsis & Stats Collapsible */}
                 <Collapsible open={moreInfoOpen} onOpenChange={setMoreInfoOpen}>
                   <CollapsibleTrigger asChild>
