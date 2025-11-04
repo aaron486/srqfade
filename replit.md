@@ -4,8 +4,14 @@
 FADE is a social-first sports betting platform designed to test the hypothesis that users will share bet cards within their group chats. The platform, currently at v0.0 ("The Core Loop"), focuses exclusively on proving user engagement through sharing and interaction with friends' betting picks.
 
 ## Recent Changes (November 2025)
-- **Mobile Responsive Optimization**: All bet types (Moneyline, Spread, Totals) in Games tab now fully optimized for mobile with responsive text sizing, spacing, and touch targets using `sm:` breakpoint pattern
+- **Interactive Shareable Web Links**: Transformed `/c/:betId` from static server-rendered HTML into a fully interactive experience
+  - Server route now uses meta refresh to redirect browsers to the React app at `/bet/:betId` for full interactivity
+  - Bots/crawlers still see server-rendered HTML with Open Graph tags for rich link unfurling in iMessage, Slack, Discord, X
+  - Both `/bet/:betId` and `/c/:betId` routes now render the interactive PublicBet component
+  - Users can TAIL or FADE bets directly from shareable links (redirects to auth if not logged in)
+  - Full ShareableBetCard display with bet details, user stats, FADE Score, and social actions
 - **iMessage Share Fix**: Corrected iOS SMS URL format from `sms:&body=` to `sms://&body=` to properly open Messages app with pre-filled text but no pre-selected contact
+- **Mobile Responsive Optimization**: All bet types (Moneyline, Spread, Totals) in Games tab fully optimized for mobile with responsive text sizing, spacing, and touch targets
 - **FADE Branding Documentation**: Created comprehensive branding guidelines including Fire-to-Ice gradient system, color palette, logo specifications, and mobile responsive patterns
 
 ## User Preferences
