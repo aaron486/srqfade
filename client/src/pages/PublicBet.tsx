@@ -126,10 +126,10 @@ export default function PublicBet() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5">
+    <div className="min-h-screen flex flex-col bg-gradient-to-br from-background via-background to-primary/5">
       {/* Header */}
-      <header className="border-b border-border/50 backdrop-blur-sm bg-background/50 sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-4 py-4 flex items-center justify-between">
+      <header className="border-b border-border/50 backdrop-blur-sm bg-background/50 sticky top-0 z-10 flex-shrink-0">
+        <div className="px-4 py-4 flex items-center justify-between">
           <img 
             src={fadeLogo} 
             alt="FADE" 
@@ -148,9 +148,8 @@ export default function PublicBet() {
         </div>
       </header>
 
-      <main className="max-w-2xl mx-auto px-4 py-8">
-        <div className="space-y-6">
-          {/* ShareableBetCard - now shows last 10 bets in a swipeable carousel */}
+      <main className="flex-1 overflow-hidden w-full">
+        <div className="h-full w-full">
           <ShareableBetCard 
             bet={{
               id: bet.id,
@@ -193,27 +192,6 @@ export default function PublicBet() {
             onTail={handleTailOrFade}
             onFade={handleTailOrFade}
           />
-
-          {/* CTA */}
-          <Card className="p-6 text-center space-y-4 bg-gradient-to-br from-primary/5 to-accent/5">
-            <div>
-              <h3 className="text-xl font-bold mb-2">
-                Want to share your bets too?
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                Join FADE and bet together with friends
-              </p>
-            </div>
-            <Button 
-              onClick={() => navigate('/auth')} 
-              size="lg"
-              className="w-full group"
-              data-testid="button-signup"
-            >
-              Get Started
-              <ArrowRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-            </Button>
-          </Card>
         </div>
       </main>
     </div>

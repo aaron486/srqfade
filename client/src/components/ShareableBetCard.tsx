@@ -673,7 +673,7 @@ export const ShareableBetCard = ({
 
   return (
     <div 
-      className={`w-full ${
+      className={`w-full h-full ${
         currentBet.status === 'win' 
           ? 'animate-bg-pulse-green' 
           : currentBet.status === 'loss' 
@@ -681,9 +681,9 @@ export const ShareableBetCard = ({
           : ''
       }`}
     >
-      <div className="space-y-4 w-full max-w-md mx-auto">
+      <div className="flex flex-col h-full">
         {/* Enhanced Page Navigation with Bet Counter */}
-        <div className="space-y-3">
+        <div className="space-y-3 flex-shrink-0 px-2 pt-2">
           {/* Bet Counter - shown when viewing bet pages */}
           {currentPage < totalBets && (
             <div className="text-center">
@@ -743,13 +743,13 @@ export const ShareableBetCard = ({
       {/* Swipeable Container */}
       <div 
         ref={containerRef}
-        className="relative overflow-hidden"
+        className="flex-1 relative overflow-hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         <div 
-          className="flex transition-transform duration-300 ease-out"
+          className="flex h-full transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${currentPage * 100}%)` }}
         >
           {/* Render all bet card pages */}
@@ -761,7 +761,7 @@ export const ShareableBetCard = ({
               <div 
                 key={displayBet.id || betIndex}
                 ref={betIndex === 0 && currentPage === 0 ? cardRef : undefined}
-                className={`w-full flex-shrink-0 p-8 rounded-3xl max-h-[600px] overflow-y-auto ${
+                className={`w-full h-full flex-shrink-0 p-2 sm:p-4 ${
                   displayBet.status === 'win' 
                     ? 'animate-bg-pulse-green' 
                     : displayBet.status === 'loss' 
@@ -770,7 +770,7 @@ export const ShareableBetCard = ({
                 }`}
               >
             <Card 
-              className={`relative overflow-hidden border-0 bg-black text-white rounded-3xl ${
+              className={`flex flex-col h-full relative overflow-y-auto border-0 bg-black text-white rounded-3xl ${
                 displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : displayBet.status === 'loss' 
@@ -778,7 +778,7 @@ export const ShareableBetCard = ({
                   : 'shadow-2xl'
               }`}
             >
-              <div className="relative p-6 space-y-5 z-10">
+              <div className="relative p-6 space-y-5 z-10 flex-1 overflow-y-auto">
                 {/* Header: Profile + Logo */}
                 <div className="flex items-center gap-4">
                   <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
@@ -962,7 +962,7 @@ export const ShareableBetCard = ({
                   <Button
                     onClick={() => setCurrentPage(currentPage + 1)}
                     size="lg"
-                    className="w-full h-14 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-wider rounded-xl shadow-lg shadow-purple-500/50 drop-shadow-[0_0_15px_rgba(168,85,247,0.6)]"
+                    className="w-full h-14 bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 hover:from-red-600 hover:via-purple-600 hover:to-blue-600 text-white font-black text-lg tracking-wider rounded-xl"
                     data-testid="button-view-next-bet"
                   >
                     <span>View Next Bet</span>
