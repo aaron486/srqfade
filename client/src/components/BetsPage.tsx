@@ -307,6 +307,7 @@ export const BetsPage = () => {
   const { user, userProfile } = useAuth();
   const { toast } = useToast();
   const [games, setGames] = useState<Game[]>([]);
+  const [currentGameIndex, setCurrentGameIndex] = useState(0);
   const [friendPicks, setFriendPicks] = useState<FriendPick[]>([]);
   const [userBets, setUserBets] = useState<UserBet[]>([]);
   const [allBets, setAllBets] = useState<UserBet[]>([]);
@@ -1243,15 +1244,18 @@ export const BetsPage = () => {
                     </Button>
                   </CardContent>
                 </Card>
-              ) : (
+              ) : (() => {
                 // Sort games to show live games first
-                [...games].sort((a, b) => {
+                const sortedGames = [...games].sort((a, b) => {
                   const aLive = isGameLive(a.commence_time);
                   const bLive = isGameLive(b.commence_time);
                   if (aLive && !bLive) return -1;
                   if (!aLive && bLive) return 1;
                   return new Date(a.commence_time).getTime() - new Date(b.commence_time).getTime();
-                }).map((game) => {
+                });
+                
+                // Get the current game
+                const game = sortedGames[currentGameIndex];
                   const bookmaker = game.bookmakers?.[0];
                   const h2hMarket = bookmaker?.markets?.find(m => m.key === 'h2h');
                   const spreadsMarket = bookmaker?.markets?.find(m => m.key === 'spreads');
@@ -1266,6 +1270,7 @@ export const BetsPage = () => {
                   const gameLive = isGameLive(game.commence_time);
                   
                   return (
+                    <>
                     <Card key={game.id} className={`overflow-hidden transition-all p-3 sm:p-4 space-y-4 sm:space-y-6 ${gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}`}>
                         {/* Moneyline */}
                         {h2hMarket && awayML && homeML && (() => {
@@ -1750,9 +1755,33 @@ export const BetsPage = () => {
                           </div>
                         )}
                     </Card>
-                  );
-                })
-              )}
+                    
+                    <div className="flex items-center justify-between gap-2 pt-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentGameIndex(Math.max(0, currentGameIndex - 1))}
+                        disabled={currentGameIndex === 0}
+                        data-testid="button-prev-game"
+                      >
+                        Previous Game
+                      </Button>
+                      <div className="text-xs text-muted-foreground">
+                        Game {currentGameIndex + 1} of {sortedGames.length}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentGameIndex(Math.min(sortedGames.length - 1, currentGameIndex + 1))}
+                        disabled={currentGameIndex === sortedGames.length - 1}
+                        data-testid="button-next-game"
+                      >
+                        Next Game
+                      </Button>
+                    </div>
+                  </>
+                );
+              })()}
             </TabsContent>
 
             {/* Friend Picks Tab */}
