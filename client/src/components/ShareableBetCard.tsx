@@ -35,6 +35,18 @@ interface ShareableBetCardProps {
     status?: 'pending' | 'win' | 'loss' | 'push';
     bet_type?: 'real' | 'tail' | 'fade';
   };
+  bets?: Array<{
+    id?: string;
+    sport: string;
+    event_name: string;
+    market: string;
+    selection: string;
+    odds: number;
+    stake_units: number;
+    notes?: string;
+    card_image_url?: string | null;
+    status?: 'pending' | 'win' | 'loss' | 'push';
+  }>;
   username?: string;
   avatarUrl?: string;
   fadeScore?: number;
@@ -65,6 +77,7 @@ interface ShareableBetCardProps {
 
 export const ShareableBetCard = ({ 
   bet, 
+  bets,
   username, 
   avatarUrl, 
   fadeScore = 5.0, 
@@ -98,11 +111,20 @@ export const ShareableBetCard = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [moreInfoOpen, setMoreInfoOpen] = useState(initialMoreInfoOpen);
   const [fadeScoreInfoOpen, setFadeScoreInfoOpen] = useState(false);
+  
+  // Use the bets array if provided, otherwise fallback to single bet
+  const betsList = bets && bets.length > 0 ? bets : [bet];
+  const totalBets = betsList.length;
+  // currentPage now represents: 0 to (totalBets-1) = individual bets, totalBets = analytics page
+  const totalPages = totalBets + 1; // All bets + 1 analytics page
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
   const [isGeneratingImage, setIsGeneratingImage] = useState(false);
   const [generationStatus, setGenerationStatus] = useState<string>('');
+  
+  // Get the current bet being displayed
+  const currentBet = currentPage < totalBets ? betsList[currentPage] : bet;
 
   // Auto-generate card image for new real bets without an image
   // ONLY Real Bets can have shareable card images generated

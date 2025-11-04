@@ -370,6 +370,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Error fetching profile:', profileError);
       }
 
+      // Fetch user's last 10 bets for the dynamic bet carousel
+      // This creates a "live betting resume" showing recent activity
+      const { data: last10Bets, error: last10Error } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('user_id', bet.user_id)
+        .eq('bet_type', 'real') // Only show real bets, not tail/fade actions
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (last10Error) {
+        console.error('Error fetching last 10 bets:', last10Error);
+      }
+
+      // Reorder bets so the shared bet appears first, then the rest
+      let orderedBets = last10Bets || [];
+      if (orderedBets.length > 0) {
+        // Remove the shared bet from the array if it exists
+        orderedBets = orderedBets.filter(b => b.id !== betId);
+        // Add the shared bet at the beginning
+        orderedBets.unshift(bet);
+        // Keep only 10 bets total
+        orderedBets = orderedBets.slice(0, 10);
+      } else {
+        // If no other bets, just show the shared bet
+        orderedBets = [bet];
+      }
+
       // Calculate user's rank and total users based on fade_score
       let userRank = null;
       let totalUsers = null;
@@ -435,6 +463,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         bet,
+        bets: orderedBets, // Array of last 10 bets with shared bet first
         user: profile ? {
           ...profile,
           user_rank: userRank,

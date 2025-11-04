@@ -21,6 +21,19 @@ interface PublicBetData {
     placed_at: string;
     image_url?: string | null;
   };
+  bets: Array<{
+    id: string;
+    sport: string;
+    event_name: string;
+    market: string;
+    selection: string;
+    odds: number;
+    stake_units: number;
+    notes?: string | null;
+    status: string;
+    created_at: string;
+    card_image_url?: string | null;
+  }>;
   user: {
     user_id: string;
     username?: string | null;
@@ -98,7 +111,7 @@ export default function PublicBet() {
     );
   }
 
-  const { bet, user } = data;
+  const { bet, bets, user } = data;
   const displayName = user.display_name || user.username || 'Anonymous';
 
   // Calculate last 10 record from user stats
@@ -137,7 +150,7 @@ export default function PublicBet() {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="space-y-6">
-          {/* ShareableBetCard - shows Analytics page by default on public links */}
+          {/* ShareableBetCard - now shows last 10 bets in a swipeable carousel */}
           <ShareableBetCard 
             bet={{
               id: bet.id,
@@ -150,6 +163,18 @@ export default function PublicBet() {
               notes: bet.notes || undefined,
               status: bet.status as 'pending' | 'win' | 'loss' | 'push'
             }}
+            bets={bets?.map(b => ({
+              id: b.id,
+              sport: b.sport,
+              event_name: b.event_name,
+              market: b.market,
+              selection: b.selection,
+              odds: b.odds,
+              stake_units: b.stake_units,
+              notes: b.notes || undefined,
+              status: b.status as 'pending' | 'win' | 'loss' | 'push',
+              card_image_url: b.card_image_url || undefined
+            }))}
             username={displayName}
             avatarUrl={user.avatar_url || undefined}
             fadeScore={user.fade_score}
@@ -163,8 +188,8 @@ export default function PublicBet() {
             totalWagered={user.total_wagered || undefined}
             totalWon={user.total_won || undefined}
             totalROI={user.total_roi || undefined}
-            initialPage={1}
-            initialMoreInfoOpen={true}
+            initialPage={0}
+            initialMoreInfoOpen={false}
             onTail={handleTailOrFade}
             onFade={handleTailOrFade}
           />
