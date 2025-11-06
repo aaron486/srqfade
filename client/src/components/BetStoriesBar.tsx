@@ -291,12 +291,12 @@ const BetStoriesBar = () => {
               className="flex flex-col items-center gap-2 flex-shrink-0"
               data-testid="button-add-story"
             >
-              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-red-500/20 via-purple-500/20 to-blue-500/20 border-2 border-dashed border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-red-500/30 hover:via-purple-500/30 hover:to-blue-500/30 transition-all">
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 border-2 border-dashed border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/30 hover:to-fade-ice/30 transition-all">
                 <div className="flex flex-col items-center gap-0.5">
                   <Upload className="w-5 h-5 text-primary" />
                   <Receipt className="w-4 h-4 text-primary/70" />
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-red-500 to-blue-500 rounded-full flex items-center justify-center shadow-lg">
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-fade-fire to-fade-ice rounded-full flex items-center justify-center shadow-lg">
                   <Plus className="w-3.5 h-3.5 text-white" />
                 </div>
               </div>
@@ -312,13 +312,13 @@ const BetStoriesBar = () => {
               className="flex flex-col items-center gap-2 flex-shrink-0"
               data-testid="button-share-pick"
             >
-              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-red-500 via-purple-500 to-blue-500 border-2 border-primary backdrop-blur-sm flex items-center justify-center hover:from-red-600 hover:via-purple-600 hover:to-blue-600 transition-all shadow-lg">
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire to-fade-ice border-2 border-primary backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/90 hover:to-fade-ice/90 transition-all shadow-lg">
                 <Share2 className="w-6 h-6 text-white" />
                 <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-lg">
                   <Receipt className="w-3.5 h-3.5 text-primary" />
                 </div>
               </div>
-              <span className="text-xs font-bold bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">Share Pick</span>
+              <span className="text-xs font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">Share Pick</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}
@@ -329,12 +329,14 @@ const BetStoriesBar = () => {
                 className="flex flex-col items-center gap-2 flex-shrink-0"
               >
                 <div className="relative">
-                  <Avatar className="w-16 h-16 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                    <AvatarImage src={userStory.avatarUrl} />
-                    <AvatarFallback>{userStory.userName[0]}</AvatarFallback>
-                  </Avatar>
+                  <div className="p-[2px] rounded-full bg-gradient-to-r from-fade-fire to-fade-ice">
+                    <Avatar className="w-16 h-16 ring-2 ring-background">
+                      <AvatarImage src={userStory.avatarUrl} />
+                      <AvatarFallback>{userStory.userName[0]}</AvatarFallback>
+                    </Avatar>
+                  </div>
                   {userStory.stories.length > 1 && (
-                    <div className="absolute -bottom-1 -right-1 bg-primary text-primary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    <div className="absolute -bottom-1 -right-1 bg-gradient-to-r from-fade-fire to-fade-ice text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                       {userStory.stories.length}
                     </div>
                   )}
