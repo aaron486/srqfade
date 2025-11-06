@@ -253,6 +253,12 @@ export const AnalyticsPage = () => {
           className="relative overflow-hidden bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-2 border-white/20 backdrop-blur-sm glow-fade"
         >
           <CardContent className="relative p-8">
+            {/* Section Title */}
+            <div className="text-center mb-6">
+              <h2 className="text-2xl font-black tracking-tight mb-1">Performance Overview</h2>
+              <p className="text-xs text-muted-foreground">Your betting activity across all categories</p>
+            </div>
+
             <div className="flex items-center justify-center gap-6">
               {/* Real Bets Ring (Left) */}
               <div className="flex flex-col items-center">
@@ -286,7 +292,10 @@ export const AnalyticsPage = () => {
                     </p>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2 uppercase tracking-wide">Real Bets</p>
+                <div className="mt-2 text-center">
+                  <p className="text-xs font-bold text-green-500 uppercase tracking-wide">Real Money</p>
+                  <p className="text-[10px] text-muted-foreground">Win Rate</p>
+                </div>
               </div>
 
               {/* FADE Score Ring (Center - Largest) */}
@@ -331,12 +340,15 @@ export const AnalyticsPage = () => {
                     </p>
                   </div>
                 </div>
-                <Badge 
-                  variant="outline" 
-                  className={`mt-3 ${scoreColors.text} border-current bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10`}
-                >
-                  {tier.tier} • {tier.description}
-                </Badge>
+                <div className="mt-3 text-center">
+                  <p className="text-sm font-black fade-text-gradient uppercase tracking-wide">FADE Score</p>
+                  <Badge 
+                    variant="outline" 
+                    className={`mt-1 ${scoreColors.text} border-current bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10`}
+                  >
+                    {tier.tier} • {tier.description}
+                  </Badge>
+                </div>
               </div>
 
               {/* Social Predictions Ring (Right) */}
@@ -372,7 +384,10 @@ export const AnalyticsPage = () => {
                     </p>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2 uppercase tracking-wide">Social</p>
+                <div className="mt-2 text-center">
+                  <p className="text-xs font-bold text-primary uppercase tracking-wide">Social Picks</p>
+                  <p className="text-[10px] text-muted-foreground">Avg Win Rate</p>
+                </div>
               </div>
             </div>
           </CardContent>
