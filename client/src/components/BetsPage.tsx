@@ -808,10 +808,9 @@ export const BetsPage = () => {
     return <Circle {...iconProps} />;
   };
 
-  // Get team logo with fallback to sport icon
+  // Get team logo URL from ESPN CDN
   const getTeamLogo = (teamName: string, sportTitle: string) => {
     const sport = sportTitle.toLowerCase();
-    const [imageError, setImageError] = useState(false);
     
     // Team name to abbreviation mapping
     const teamAbbreviations: Record<string, string> = {
@@ -849,26 +848,24 @@ export const BetsPage = () => {
     else if (sport.includes('hockey') || sport.includes('nhl')) league = 'nhl';
     else if (sport.includes('soccer') || sport.includes('mls')) league = 'soccer';
     
-    const logoUrl = `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
+    return `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
+  };
+
+  // Team Logo with Sport Icon fallback component
+  const TeamLogoWithFallback = ({ teamName, sportTitle }: { teamName: string; sportTitle: string }) => {
+    const [showFallback, setShowFallback] = useState(false);
+    
+    if (showFallback) {
+      return <div className="w-6 h-6">{getSportIcon(sportTitle)}</div>;
+    }
     
     return (
-      <>
-        <img 
-          src={logoUrl}
-          alt={teamName}
-          className="w-6 h-6 object-contain"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-            const sportIcon = e.currentTarget.nextElementSibling;
-            if (sportIcon) {
-              (sportIcon as HTMLElement).style.display = 'block';
-            }
-          }}
-        />
-        <div className="w-6 h-6 hidden">
-          {getSportIcon(sportTitle)}
-        </div>
-      </>
+      <img 
+        src={getTeamLogo(teamName, sportTitle)}
+        alt={teamName}
+        className="w-6 h-6 object-contain"
+        onError={() => setShowFallback(true)}
+      />
     );
   };
 
