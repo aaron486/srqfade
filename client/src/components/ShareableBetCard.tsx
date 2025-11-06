@@ -17,6 +17,7 @@ import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
 import { useAutoGenerateCardImage } from '@/hooks/useAutoGenerateCardImage';
+import { calculateProbabilityOfSuccess, calculateConfidenceScore, getProbabilityColor, getConfidenceLabel } from '@/lib/probabilityCalculator';
 
 interface WinPercentageData {
   month: string;
@@ -1060,16 +1061,49 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* Action Buttons: FADE + TAIL */}
+                {/* Probability Display + TAIL Action Button */}
                 <div className="grid grid-cols-2 gap-3">
-                  <Button
-                    onClick={() => onFade?.(currentBet)}
-                    disabled={!onFade}
-                    className="w-full h-16 p-0 overflow-hidden rounded-xl"
-                    data-testid="button-fade"
-                  >
-                    <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
-                  </Button>
+                  {/* Probability of Success Display */}
+                  {(() => {
+                    // Calculate user's total wins and bets from last10Record or defaults
+                    const userWins = actualLast10.wins;
+                    const userTotalBets = actualLast10.wins + actualLast10.losses;
+                    
+                    // Calculate probability and confidence
+                    const probability = calculateProbabilityOfSuccess(displayBet.odds, userWins, userTotalBets);
+                    const confidence = calculateConfidenceScore(probability, userTotalBets);
+                    const colors = getProbabilityColor(probability);
+                    const confidenceLabel = getConfidenceLabel(confidence);
+                    
+                    return (
+                      <div 
+                        className={`relative overflow-hidden rounded-xl border-2 ${colors.border} ${colors.bg} p-3 ${colors.glow} shadow-lg`}
+                        data-testid="probability-display"
+                      >
+                        <div className="text-center space-y-1">
+                          <p className="text-[10px] text-white/70 uppercase tracking-wider font-bold">
+                            Probability to Cash
+                          </p>
+                          <p className={`text-4xl font-black ${colors.text} drop-shadow-lg`}>
+                            {Math.round(probability * 100)}%
+                          </p>
+                          <div className="flex items-center justify-center gap-1.5 mt-2">
+                            <div className={`h-1.5 w-full rounded-full bg-white/20`}>
+                              <div 
+                                className={`h-full rounded-full ${colors.text === 'text-green-500' ? 'bg-green-500' : colors.text === 'text-yellow-500' ? 'bg-yellow-500' : 'bg-red-500'}`}
+                                style={{ width: `${confidence}%` }}
+                              />
+                            </div>
+                          </div>
+                          <p className="text-[9px] text-white/60 uppercase tracking-wide">
+                            {confidenceLabel} Confidence ({confidence}%)
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                  
+                  {/* TAIL Action Button */}
                   <Button
                     onClick={() => onTail?.(currentBet)}
                     disabled={!onTail}
