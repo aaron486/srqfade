@@ -3,6 +3,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Plus, Upload, Receipt, Share2, Edit } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import BetStoryViewer from './BetStoryViewer';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import BetImageUpload from './BetImageUpload';
@@ -55,6 +56,7 @@ const BetStoriesBar = () => {
   const [userBets, setUserBets] = useState<any[]>([]);
   const [selectedBetToShare, setSelectedBetToShare] = useState<any>(null);
   const [extractedBet, setExtractedBet] = useState<any>(null);
+  const [showAddBetMenu, setShowAddBetMenu] = useState(false);
   const { toast } = useToast();
 
   const loadStories = async () => {
@@ -272,35 +274,62 @@ const BetStoriesBar = () => {
       <div className="py-3">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="flex gap-4 px-2">
-            {/* Upload Bet Button */}
-            <button
-              onClick={() => setShowUpload(true)}
-              className="flex flex-col items-center gap-2 flex-shrink-0"
-              data-testid="button-add-story"
-            >
-              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 border-2 border-dashed border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/30 hover:to-fade-ice/30 transition-all">
-                <div className="flex flex-col items-center gap-0.5">
-                  <Upload className="w-5 h-5 text-primary" />
-                  <Receipt className="w-4 h-4 text-primary/70" />
+            {/* Add Bet Button - Combined Upload & Manual Entry */}
+            <Popover open={showAddBetMenu} onOpenChange={setShowAddBetMenu}>
+              <PopoverTrigger asChild>
+                <button
+                  className="flex flex-col items-center gap-2 flex-shrink-0"
+                  data-testid="button-add-bet"
+                >
+                  <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 border-2 border-dashed border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/30 hover:to-fade-ice/30 transition-all">
+                    <div className="flex flex-col items-center gap-0.5">
+                      <Upload className="w-5 h-5 text-primary" />
+                      <Receipt className="w-4 h-4 text-primary/70" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-fade-fire to-fade-ice rounded-full flex items-center justify-center shadow-lg">
+                      <Plus className="w-3.5 h-3.5 text-white" />
+                    </div>
+                  </div>
+                  <span className="text-xs font-bold text-primary">Add Bet</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-56 p-2" align="start">
+                <div className="space-y-1">
+                  <button
+                    onClick={() => {
+                      setShowAddBetMenu(false);
+                      setShowUpload(true);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover-elevate transition-all text-left"
+                    data-testid="button-upload-bet-slip"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 flex items-center justify-center">
+                      <Upload className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-foreground">Upload Bet Slip</p>
+                      <p className="text-xs text-muted-foreground">Screenshot OCR</p>
+                    </div>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowAddBetMenu(false);
+                      setShowManualEntry(true);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg hover-elevate transition-all text-left"
+                    data-testid="button-manual-entry-option"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 flex items-center justify-center">
+                      <Edit className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-foreground">Manual Entry</p>
+                      <p className="text-xs text-muted-foreground">Type bet details</p>
+                    </div>
+                  </button>
                 </div>
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-gradient-to-r from-fade-fire to-fade-ice rounded-full flex items-center justify-center shadow-lg">
-                  <Plus className="w-3.5 h-3.5 text-white" />
-                </div>
-              </div>
-              <span className="text-xs font-bold text-primary">Upload Bet</span>
-            </button>
-
-            {/* Manual Entry Button */}
-            <button
-              onClick={() => setShowManualEntry(true)}
-              className="flex flex-col items-center gap-2 flex-shrink-0"
-              data-testid="button-manual-entry"
-            >
-              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 border-2 border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/30 hover:to-fade-ice/30 transition-all">
-                <Edit className="w-6 h-6 text-primary" />
-              </div>
-              <span className="text-xs font-bold text-primary">Manual</span>
-            </button>
+              </PopoverContent>
+            </Popover>
 
             {/* User Stories - Grouped by user like Instagram */}
             {userStories.map((userStory, index) => (
