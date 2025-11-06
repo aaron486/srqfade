@@ -32,7 +32,9 @@ import {
   BarChart3,
   Footprints,
   Circle,
-  Disc
+  Disc,
+  ChevronDown,
+  ChevronUp
 } from 'lucide-react';
 import { BetForm } from '@/components/BetForm';
 import BetConfirmation from '@/components/BetConfirmation';
@@ -319,6 +321,7 @@ export const BetsPage = () => {
   const [showImageUpload, setShowImageUpload] = useState(false);
   const [updatingBetId, setUpdatingBetId] = useState<string | null>(null);
   const [sharingBet, setSharingBet] = useState<UserBet | null>(null);
+  const [expandedMarkets, setExpandedMarkets] = useState<Record<string, boolean>>({});
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
     event_name: string;
@@ -1409,17 +1412,27 @@ export const BetsPage = () => {
                             const oppositeBetType = over ? 'Under' : 'Over';
                             const oppositePoint = oppositeBet?.point || 0;
                             const oppositeOdds = oppositeBet?.price || 0;
+                            const marketKey = `${game.id}-totals`;
+                            const isExpanded = expandedMarkets[marketKey] ?? false;
                             
                             return (
                               <div className="pt-3 border-t">
-                                <div className="flex items-center justify-between mb-3">
+                                <button
+                                  className="w-full flex items-center justify-between mb-3 hover-elevate active-elevate-2 p-2 -m-2 rounded-md"
+                                  onClick={() => setExpandedMarkets(prev => ({ ...prev, [marketKey]: !prev[marketKey] }))}
+                                  data-testid={`button-toggle-totals-${game.id}`}
+                                >
                                   <div className="flex items-center gap-2">
                                     <Badge variant="outline" className="font-bold">TOTAL</Badge>
                                     <span className="text-sm font-semibold text-muted-foreground">{primaryBetType} {primaryPoint}</span>
                                   </div>
-                                  <span className="text-xl font-black text-fade-fire">{formatOdds(primaryOdds)}</span>
-                                </div>
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xl font-black text-fade-fire">{formatOdds(primaryOdds)}</span>
+                                    {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                                  </div>
+                                </button>
                                 
+                                {isExpanded && (
                                 <div className="p-3 rounded-lg bg-muted/50">
                                   <div className="flex items-center gap-2 mb-2">
                                     <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
@@ -1482,6 +1495,7 @@ export const BetsPage = () => {
                                     }}
                                   />
                                 </div>
+                                )}
                               </div>
                             );
                           })()}
