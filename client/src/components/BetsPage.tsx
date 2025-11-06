@@ -605,6 +605,12 @@ export const BetsPage = () => {
       // Reload bets to show the new one
       loadUserBets();
       loadAllBets();
+
+      // Navigate to next game if not on the last one
+      const totalGames = games.length;
+      if (currentGameIndex < totalGames - 1) {
+        setCurrentGameIndex(currentGameIndex + 1);
+      }
     } catch (error: any) {
       console.error('[BetsPage] Error creating quick bet:', error);
       toast({
