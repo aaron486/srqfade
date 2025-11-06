@@ -4,13 +4,14 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
-- **Likelihood to Cash** (November 6, 2025): Shareable bet cards now display dynamic probability metrics
+- **Likelihood to Cash** (November 6, 2025): Shareable bet cards now display dynamic probability metrics with AI-generated synopsis
   - **Smart Probability Calculator**: Blends sportsbook odds (market probability) with user's historical win rate
   - **Adaptive Weighting**: System learns to trust user skill more as sample size grows (0-10 bets: 80-90% market weight, 50+ bets: 30-50% market weight)
   - **Confidence Score**: 0-100 rating based on sample size and edge clarity (distance from 50%)
-  - **Color-Coded Display**: Green (65%+), Blue (55-65%), Yellow (45-55%), Red (<45%)
-  - **Detailed Breakdown**: Shows market probability, user win rate, and total bet history
+  - **FADE Brand Colors**: Fire-to-Ice gradient (from-fade-fire to-fade-ice) with fire red border and glow
+  - **Intelligent Synopsis**: AI-generated written explanation incorporating user's betting history, market context, and why this pick is likely/unlikely to cash
   - **Target Icon**: Uses Lucide React Target icon (no emoji) matching FADE brand guidelines
+  - **Gradient Percentage**: Large percentage display with Fire-to-Ice gradient text effect
   - **Same Layout**: Maintains animated border, gradient overlay, and pulsing effect from original FADE Score box
   - **Real-Time Calculation**: Updates dynamically for each bet based on current odds and user performance
 - **Analytics Page Ring Design** (November 6, 2025): Completely redesigned with Apple Watch-inspired circular progress rings

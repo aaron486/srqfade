@@ -139,3 +139,77 @@ export function getConfidenceLabel(confidence: number): string {
   if (confidence >= 20) return 'Low';
   return 'Very Low';
 }
+
+/**
+ * Generate a written synopsis about why this pick is likely/unlikely to cash
+ */
+export function generateLikelihoodSynopsis(
+  likelihood: LikelihoodResult,
+  odds: number,
+  sport: string
+): string {
+  const { probability, marketProbability, userWinRate, sampleSize } = likelihood;
+  
+  // Determine if user is above/below market expectations
+  const userVsMarket = userWinRate - marketProbability;
+  const isAboveMarket = userVsMarket > 5;
+  const isBelowMarket = userVsMarket < -5;
+  
+  // Determine if this is an underdog or favorite
+  const isUnderdog = odds > 0;
+  const isFavorite = odds < 0;
+  
+  // Build the synopsis parts
+  let synopsis = '';
+  
+  // Part 1: Market context
+  if (probability >= 65) {
+    synopsis += `Strong pick with a ${probability}% chance to cash. `;
+  } else if (probability >= 55) {
+    synopsis += `Solid pick with a ${probability}% edge. `;
+  } else if (probability >= 45) {
+    synopsis += `Coin flip territory at ${probability}%. `;
+  } else {
+    synopsis += `Risky play at ${probability}% probability. `;
+  }
+  
+  // Part 2: User's track record
+  if (sampleSize === 0) {
+    synopsis += 'New to betting - market odds are your guide here. ';
+  } else if (sampleSize < 10) {
+    synopsis += `Early in their betting journey (${sampleSize} bet${sampleSize === 1 ? '' : 's'}), showing a ${userWinRate.toFixed(1)}% win rate. `;
+  } else if (sampleSize < 50) {
+    if (isAboveMarket) {
+      synopsis += `Building a solid track record with ${userWinRate.toFixed(1)}% wins across ${sampleSize} bets - outperforming market expectations. `;
+    } else if (isBelowMarket) {
+      synopsis += `Still finding their edge with ${userWinRate.toFixed(1)}% wins over ${sampleSize} bets. `;
+    } else {
+      synopsis += `Tracking close to market with ${userWinRate.toFixed(1)}% wins over ${sampleSize} bets. `;
+    }
+  } else {
+    if (isAboveMarket) {
+      synopsis += `Proven sharp bettor with ${userWinRate.toFixed(1)}% wins across ${sampleSize} bets - consistently beating the market. `;
+    } else if (isBelowMarket) {
+      synopsis += `${sampleSize} bets showing ${userWinRate.toFixed(1)}% wins - below market average but gaining experience. `;
+    } else {
+      synopsis += `Experienced bettor with ${userWinRate.toFixed(1)}% wins over ${sampleSize} bets - right in line with market expectations. `;
+    }
+  }
+  
+  // Part 3: The verdict
+  if (probability >= 65) {
+    synopsis += 'High confidence play.';
+  } else if (probability >= 55) {
+    if (isAboveMarket) {
+      synopsis += 'Their edge shines through on this one.';
+    } else {
+      synopsis += 'Market likes this pick.';
+    }
+  } else if (probability >= 45) {
+    synopsis += 'Proceed with caution - this could go either way.';
+  } else {
+    synopsis += 'Contrarian play - market suggests fading.';
+  }
+  
+  return synopsis;
+}

@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
-import { calculateLikelihoodToCash, getLikelihoodColors, getConfidenceLabel } from '@/lib/likelihoodToCash';
+import { calculateLikelihoodToCash, getLikelihoodColors, getConfidenceLabel, generateLikelihoodSynopsis } from '@/lib/likelihoodToCash';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
@@ -926,35 +926,35 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* Likelihood to Cash - Dynamic Probability */}
+                {/* Likelihood to Cash - FADE Brand Colors */}
                 {(() => {
                   // Calculate likelihood based on odds and user's track record
                   const totalBets = (last10Record?.wins || 0) + (last10Record?.losses || 0);
                   const totalWins = last10Record?.wins || 0;
                   const likelihood = calculateLikelihoodToCash(displayBet.odds, totalWins, totalBets);
-                  const colors = getLikelihoodColors(likelihood.probability);
                   const confidenceLabel = getConfidenceLabel(likelihood.confidence);
+                  const synopsis = generateLikelihoodSynopsis(likelihood, displayBet.odds, displayBet.sport);
                   
                   return (
                     <div 
-                      className={`relative overflow-hidden p-4 rounded-xl border ${colors.border} animate-pulse`}
+                      className="relative overflow-hidden p-4 rounded-xl border border-fade-fire/60 animate-pulse"
                       style={{ 
-                        boxShadow: `0 0 30px ${colors.glow}`
+                        boxShadow: '0 0 30px rgba(255, 12, 0, 0.3)'
                       }}
                     >
-                      {/* Gradient overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-r ${colors.gradient} opacity-10`} />
+                      {/* FADE Brand Gradient overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-fade-fire/10 to-fade-ice/10" />
                       
                       <div className="relative flex items-center gap-4">
                         {/* Probability Display */}
                         <div className="flex-shrink-0">
                           <div className="text-center">
                             <p className="text-xs text-white/60 uppercase tracking-wider mb-1">Likelihood to Cash</p>
-                            <div className={`text-4xl font-black ${colors.text} flex items-center gap-2`}>
-                              <Target className="w-8 h-8" />
+                            <div className="text-4xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent flex items-center gap-2">
+                              <Target className="w-8 h-8 text-fade-ice" />
                               <span>{likelihood.probability}%</span>
                             </div>
-                            <Badge variant="outline" className={`mt-1.5 ${colors.text} border-current`}>
+                            <Badge variant="outline" className="mt-1.5 text-fade-ice border-fade-ice">
                               {confidenceLabel} Confidence
                             </Badge>
                           </div>
@@ -963,16 +963,11 @@ export const ShareableBetCard = ({
                         {/* Divider */}
                         <div className="w-px h-16 bg-white/20" />
                         
-                        {/* Breakdown Details */}
-                        <div className="flex-1 min-w-0 space-y-2">
-                          <div>
-                            <p className="text-xs text-white/50 uppercase tracking-wide">Market Probability</p>
-                            <p className="text-sm font-bold text-white">{likelihood.marketProbability}%</p>
-                          </div>
-                          <div>
-                            <p className="text-xs text-white/50 uppercase tracking-wide">Your Win Rate</p>
-                            <p className="text-sm font-bold text-white">{likelihood.userWinRate}% ({likelihood.sampleSize} bets)</p>
-                          </div>
+                        {/* Written Synopsis */}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs text-white/70 leading-relaxed">
+                            {synopsis}
+                          </p>
                         </div>
                       </div>
                     </div>
