@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
+import { calculateLikelihoodToCash, getLikelihoodColors, getConfidenceLabel } from '@/lib/likelihoodToCash';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
@@ -925,37 +926,36 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* FADE Score Ranking - Fire to Ice Theme */}
-                {fadeScore !== undefined && (() => {
-                  const scoreColors = getFadeScoreColors(fadeScore);
-                  const tier = getFadeRanking(fadeScore);
-                  const animationClass = getFadeScoreAnimationClass(fadeScore);
-                  
-                  // Icon component mapping - Fire vs Ice
-                  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake : Flame;
+                {/* Likelihood to Cash - Dynamic Probability */}
+                {(() => {
+                  // Calculate likelihood based on odds and user's track record
+                  const totalBets = (last10Record?.wins || 0) + (last10Record?.losses || 0);
+                  const totalWins = last10Record?.wins || 0;
+                  const likelihood = calculateLikelihoodToCash(displayBet.odds, totalWins, totalBets);
+                  const colors = getLikelihoodColors(likelihood.probability);
+                  const confidenceLabel = getConfidenceLabel(likelihood.confidence);
                   
                   return (
                     <div 
-                      className={`relative overflow-hidden p-4 rounded-xl border ${scoreColors.border} ${animationClass}`}
+                      className={`relative overflow-hidden p-4 rounded-xl border ${colors.border} animate-pulse`}
                       style={{ 
-                        background: scoreColors.background,
-                        boxShadow: scoreColors.glow
+                        boxShadow: `0 0 30px ${colors.glow}`
                       }}
                     >
                       {/* Gradient overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-r ${scoreColors.gradient} opacity-10`} />
+                      <div className={`absolute inset-0 bg-gradient-to-r ${colors.gradient} opacity-10`} />
                       
                       <div className="relative flex items-center gap-4">
-                        {/* Score Display */}
+                        {/* Probability Display */}
                         <div className="flex-shrink-0">
                           <div className="text-center">
-                            <p className="text-xs text-white/60 uppercase tracking-wider mb-1">FADE Score</p>
-                            <div className={`text-4xl font-black ${scoreColors.text} flex items-center gap-2`}>
-                              <IconComponent className="w-8 h-8" />
-                              <span>{formatFadeScore(fadeScore)}</span>
+                            <p className="text-xs text-white/60 uppercase tracking-wider mb-1">Likelihood to Cash</p>
+                            <div className={`text-4xl font-black ${colors.text} flex items-center gap-2`}>
+                              <Target className="w-8 h-8" />
+                              <span>{likelihood.probability}%</span>
                             </div>
-                            <Badge variant="outline" className={`mt-1.5 ${scoreColors.text} border-current`}>
-                              {tier.tier}
+                            <Badge variant="outline" className={`mt-1.5 ${colors.text} border-current`}>
+                              {confidenceLabel} Confidence
                             </Badge>
                           </div>
                         </div>
@@ -963,21 +963,16 @@ export const ShareableBetCard = ({
                         {/* Divider */}
                         <div className="w-px h-16 bg-white/20" />
                         
-                        {/* AI Bettor Profile */}
-                        <div className="flex-1 min-w-0">
-                          {(() => {
-                            const profile = generateBettorProfile();
-                            return (
-                              <>
-                                <p className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                                  {profile.title}
-                                </p>
-                                <p className="text-xs text-white/70 leading-relaxed">
-                                  {profile.description}
-                                </p>
-                              </>
-                            );
-                          })()}
+                        {/* Breakdown Details */}
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div>
+                            <p className="text-xs text-white/50 uppercase tracking-wide">Market Probability</p>
+                            <p className="text-sm font-bold text-white">{likelihood.marketProbability}%</p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-white/50 uppercase tracking-wide">Your Win Rate</p>
+                            <p className="text-sm font-bold text-white">{likelihood.userWinRate}% ({likelihood.sampleSize} bets)</p>
+                          </div>
                         </div>
                       </div>
                     </div>
