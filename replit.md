@@ -4,6 +4,16 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Analytics Page Ring Design** (November 6, 2025): Completely redesigned with Apple Watch-inspired circular progress rings
+  - **Three-Ring Hero Card**: Shows FADE Score (center/largest), Real Bets (left), and Social Predictions (right)
+  - **FADE Score Ring**: 192px diameter with fire-to-ice gradient (Red → Gold → Blue), displays score out of 10.0
+  - **Real Bets Ring**: 128px green ring showing Real Money Bets win rate percentage
+  - **Social Predictions Ring**: 128px fire red ring showing combined TAIL/FADE average win rate
+  - **Bet Type Performance**: Three-column breakdown (Real, TAIL, FADE) with detailed stats for each
+  - **Performance by Sport**: Grid of circular rings for each sport with color-coded win rates (Green 55%+, Fire Red 45-55%, Red <45%)
+  - **Sport Cards**: Each sport shows circular progress ring, total bets, W/L breakdown, and performance badge
+  - **Visual Hierarchy**: Circular rings provide at-a-glance insights matching modern fitness tracker aesthetics
+  - **Profile Simplification**: Removed redundant "Overall Stats" and "Average EV" cards, keeping essential FADE Score and friend features
 - **Games Tab Redesign** (November 6, 2025): Simplified layout with unified bet card design
   - **Unified Bet Card**: All game info, spread, and totals consolidated into one cohesive card
   - **Card Structure**: Game header + LIVE score → Spread section → Totals section → Bookmaker info

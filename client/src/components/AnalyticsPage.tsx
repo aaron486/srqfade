@@ -948,36 +948,109 @@ export const AnalyticsPage = () => {
           </Card>
         )}
 
-        {/* Performance by Sport */}
+        {/* Performance by Sport - Ring Design */}
         {sportStats.length > 0 && (
-          <Card>
+          <Card className="relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 right-0 w-48 h-48 bg-fade-fire/5 rounded-full blur-3xl" />
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-primary" />
                 Performance by Sport
               </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Win rate breakdown across different sports
+              </p>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {sportStats.map((stat) => (
-                <div key={stat.sport} className="p-3 bg-muted/50 rounded-lg">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="font-semibold">{stat.sport}</p>
-                    <Badge variant={stat.winRate >= 55 ? 'default' : 'secondary'}>
-                      {stat.winRate.toFixed(1)}%
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-4 text-sm">
-                    <span className="text-green-500 font-bold">{stat.wins}W</span>
-                    <span className="text-red-500 font-bold">{stat.losses}L</span>
-                    {stat.pushes > 0 && (
-                      <span className="text-muted-foreground font-bold">{stat.pushes}P</span>
-                    )}
-                    <span className="text-muted-foreground ml-auto">
-                      {stat.totalBets} bets
-                    </span>
-                  </div>
-                </div>
-              ))}
+            <CardContent className="relative">
+              <div className="grid grid-cols-2 gap-4">
+                {sportStats.map((stat) => {
+                  // Determine ring color based on win rate
+                  const ringColor = stat.winRate >= 55 ? 'text-green-500' : stat.winRate >= 45 ? 'text-fade-fire' : 'text-red-500';
+                  const bgColor = stat.winRate >= 55 ? 'from-green-500/10 to-green-600/5' : stat.winRate >= 45 ? 'from-fade-fire/10 to-fade-fire/5' : 'from-red-500/10 to-red-600/5';
+                  const borderColor = stat.winRate >= 55 ? 'border-green-500/30' : stat.winRate >= 45 ? 'border-fade-fire/30' : 'border-red-500/30';
+                  
+                  return (
+                    <div 
+                      key={stat.sport} 
+                      className={`relative overflow-hidden rounded-xl border-2 ${borderColor} bg-gradient-to-br ${bgColor} p-4`}
+                    >
+                      <div className="absolute top-0 right-0 w-16 h-16 bg-current/10 rounded-full blur-xl" />
+                      <div className="relative flex flex-col items-center space-y-3">
+                        {/* Sport Name */}
+                        <h3 className="text-sm font-black uppercase tracking-wide">{stat.sport}</h3>
+                        
+                        {/* Circular Ring */}
+                        <div className="relative">
+                          <svg className="w-28 h-28 transform -rotate-90">
+                            <circle
+                              cx="56"
+                              cy="56"
+                              r="48"
+                              stroke="currentColor"
+                              strokeWidth="8"
+                              fill="none"
+                              className="text-muted/10"
+                            />
+                            <circle
+                              cx="56"
+                              cy="56"
+                              r="48"
+                              stroke="currentColor"
+                              strokeWidth="8"
+                              fill="none"
+                              strokeDasharray={`${(stat.winRate / 100) * 302} 302`}
+                              className={ringColor}
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center">
+                            <p className={`text-2xl font-black ${ringColor}`}>
+                              {stat.winRate.toFixed(0)}%
+                            </p>
+                            <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
+                          </div>
+                        </div>
+
+                        {/* Stats */}
+                        <div className="w-full space-y-2 text-xs">
+                          <div className="flex justify-between">
+                            <span className="text-muted-foreground">Total:</span>
+                            <span className="font-bold">{stat.totalBets}</span>
+                          </div>
+                          <div className="h-px bg-border" />
+                          <div className="flex justify-between">
+                            <span className="text-green-500">Wins:</span>
+                            <span className="font-bold text-green-500">{stat.wins}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-red-500">Losses:</span>
+                            <span className="font-bold text-red-500">{stat.losses}</span>
+                          </div>
+                          {stat.pushes > 0 && (
+                            <div className="flex justify-between">
+                              <span className="text-muted-foreground">Pushes:</span>
+                              <span className="font-bold text-muted-foreground">{stat.pushes}</span>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Performance Badge */}
+                        <Badge 
+                          variant="outline"
+                          className={`w-full justify-center ${
+                            stat.winRate >= 55 ? 'text-green-500 border-green-500/50' : 
+                            stat.winRate >= 45 ? 'text-fade-fire border-fade-fire/50' : 
+                            'text-red-500 border-red-500/50'
+                          }`}
+                        >
+                          {stat.winRate >= 55 ? 'Profitable' : stat.winRate >= 45 ? 'Break Even' : 'Unprofitable'}
+                        </Badge>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
         )}
