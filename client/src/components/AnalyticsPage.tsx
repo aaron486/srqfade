@@ -99,7 +99,6 @@ export const AnalyticsPage = () => {
         .from('bets')
         .select('*')
         .eq('user_id', user.id)
-        .eq('bet_type', 'real')
         .order('placed_at', { ascending: false });
 
       if (error) throw error;
@@ -146,16 +145,39 @@ export const AnalyticsPage = () => {
     setSportStats(statsArray);
   };
 
-  // Calculate metrics
+  // Separate bets by type
+  const realBets = bets.filter((b) => b.bet_type === 'real');
+  const tailBets = bets.filter((b) => b.bet_type === 'tail');
+  const fadeBets = bets.filter((b) => b.bet_type === 'fade');
+
+  // Calculate metrics for ALL bets
   const resolvedBets = bets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
   const wins = resolvedBets.filter((b) => b.status === 'won').length;
   const losses = resolvedBets.filter((b) => b.status === 'lost').length;
   const pushes = resolvedBets.filter((b) => b.status === 'push').length;
   const winRate = wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0;
 
-  // Calculate ROI - ONLY from resolved bets
-  const totalWagered = resolvedBets.reduce((sum, bet) => sum + bet.stake_units, 0);
-  const totalWon = resolvedBets.reduce((sum, bet) => {
+  // Calculate metrics for TAIL bets
+  const resolvedTailBets = tailBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
+  const tailWins = resolvedTailBets.filter((b) => b.status === 'won').length;
+  const tailLosses = resolvedTailBets.filter((b) => b.status === 'lost').length;
+  const tailWinRate = tailWins + tailLosses > 0 ? (tailWins / (tailWins + tailLosses)) * 100 : 0;
+
+  // Calculate metrics for FADE bets
+  const resolvedFadeBets = fadeBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
+  const fadeWins = resolvedFadeBets.filter((b) => b.status === 'won').length;
+  const fadeLosses = resolvedFadeBets.filter((b) => b.status === 'lost').length;
+  const fadeWinRate = fadeWins + fadeLosses > 0 ? (fadeWins / (fadeWins + fadeLosses)) * 100 : 0;
+
+  // Calculate metrics for REAL bets only
+  const resolvedRealBets = realBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
+  const realWins = resolvedRealBets.filter((b) => b.status === 'won').length;
+  const realLosses = resolvedRealBets.filter((b) => b.status === 'lost').length;
+  const realWinRate = realWins + realLosses > 0 ? (realWins / (realWins + realLosses)) * 100 : 0;
+
+  // Calculate ROI - ONLY from resolved REAL bets (tail/fade don't count towards profit/loss)
+  const totalWagered = resolvedRealBets.reduce((sum, bet) => sum + bet.stake_units, 0);
+  const totalWon = resolvedRealBets.reduce((sum, bet) => {
     if (bet.status === 'won') {
       const profit = bet.odds > 0 
         ? (bet.odds / 100) * bet.stake_units 
@@ -338,37 +360,233 @@ export const AnalyticsPage = () => {
           </CardContent>
         </Card>
 
-        {/* Win/Loss Record */}
+        {/* FADE vs TAIL Performance Comparison */}
+        {(tailBets.length > 0 || fadeBets.length > 0) && (
+          <Card className="relative overflow-hidden">
+            <div className="absolute top-0 left-0 w-64 h-64 bg-fade-fire/5 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 right-0 w-64 h-64 bg-fade-ice/5 rounded-full blur-3xl" />
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                Social Betting Performance
+              </CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Track your FADE vs TAIL prediction accuracy
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-6 relative">
+              {/* Visual Comparison */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* TAIL Stats */}
+                <div className="relative overflow-hidden rounded-2xl border-2 border-fade-fire/30 bg-gradient-to-br from-fade-fire/10 to-fade-fire/5 p-4">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-fade-fire/20 rounded-full blur-2xl" />
+                  <div className="relative">
+                    <div className="flex items-center gap-2 mb-3">
+                      <TrendingUp className="w-5 h-5 text-fade-fire" />
+                      <h3 className="text-lg font-black text-fade-fire">TAIL</h3>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-4">Agree with picks</p>
+                    
+                    {/* Circular Progress for TAIL */}
+                    <div className="flex flex-col items-center mb-4">
+                      <div className="relative">
+                        <svg className="w-24 h-24 transform -rotate-90">
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            className="text-fade-fire/20"
+                          />
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            strokeDasharray={`${(tailWinRate / 100) * 264} 264`}
+                            className="text-fade-fire"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <p className="text-xl font-black text-fade-fire">
+                            {tailWinRate.toFixed(0)}%
+                          </p>
+                          <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* TAIL Stats */}
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Total:</span>
+                        <span className="font-bold">{tailBets.length}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-green-500">Wins:</span>
+                        <span className="font-bold text-green-500">{tailWins}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-red-500">Losses:</span>
+                        <span className="font-bold text-red-500">{tailLosses}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* FADE Stats */}
+                <div className="relative overflow-hidden rounded-2xl border-2 border-fade-ice/30 bg-gradient-to-br from-fade-ice/10 to-fade-ice/5 p-4">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-fade-ice/20 rounded-full blur-2xl" />
+                  <div className="relative">
+                    <div className="flex items-center gap-2 mb-3">
+                      <TrendingDown className="w-5 h-5 text-fade-ice" />
+                      <h3 className="text-lg font-black text-fade-ice">FADE</h3>
+                    </div>
+                    <p className="text-xs text-muted-foreground mb-4">Bet opposite</p>
+                    
+                    {/* Circular Progress for FADE */}
+                    <div className="flex flex-col items-center mb-4">
+                      <div className="relative">
+                        <svg className="w-24 h-24 transform -rotate-90">
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            className="text-fade-ice/20"
+                          />
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            stroke="currentColor"
+                            strokeWidth="6"
+                            fill="none"
+                            strokeDasharray={`${(fadeWinRate / 100) * 264} 264`}
+                            className="text-fade-ice"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center">
+                          <p className="text-xl font-black text-fade-ice">
+                            {fadeWinRate.toFixed(0)}%
+                          </p>
+                          <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* FADE Stats */}
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Total:</span>
+                        <span className="font-bold">{fadeBets.length}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-green-500">Wins:</span>
+                        <span className="font-bold text-green-500">{fadeWins}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-red-500">Losses:</span>
+                        <span className="font-bold text-red-500">{fadeLosses}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Winner Badge */}
+              {(tailWins + tailLosses > 0 || fadeWins + fadeLosses > 0) && (
+                <div className="p-4 rounded-xl bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold">Better Strategy:</span>
+                    {tailWinRate > fadeWinRate ? (
+                      <Badge className="bg-fade-fire text-white border-fade-fire/50">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        TAIL (+{(tailWinRate - fadeWinRate).toFixed(1)}%)
+                      </Badge>
+                    ) : tailWinRate < fadeWinRate ? (
+                      <Badge className="bg-fade-ice text-white border-fade-ice/50">
+                        <TrendingDown className="w-3 h-3 mr-1" />
+                        FADE (+{(fadeWinRate - tailWinRate).toFixed(1)}%)
+                      </Badge>
+                    ) : (
+                      <Badge variant="outline">
+                        Even Split
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Insight */}
+              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                <p className="text-xs text-muted-foreground">
+                  <Info className="w-3 h-3 inline mr-1" />
+                  Social predictions don't affect your profit/loss but contribute to your FADE Score
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
+        {/* Real Bets Only - Win/Loss Record */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Target className="w-5 h-5 text-primary" />
-              Overall Record
+              <DollarSign className="w-5 h-5 text-green-500" />
+              Real Money Bets
             </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Only verified wagers (excludes social predictions)
+            </p>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-4 bg-green-500/10 rounded-xl border border-green-500/30">
                 <Trophy className="w-6 h-6 mx-auto mb-2 text-green-500" />
-                <p className="text-3xl font-black text-green-500">{wins}</p>
+                <p className="text-3xl font-black text-green-500">{realWins}</p>
                 <p className="text-xs text-muted-foreground uppercase">Wins</p>
               </div>
               <div className="text-center p-4 bg-red-500/10 rounded-xl border border-red-500/30">
                 <TrendingDown className="w-6 h-6 mx-auto mb-2 text-red-500" />
-                <p className="text-3xl font-black text-red-500">{losses}</p>
+                <p className="text-3xl font-black text-red-500">{realLosses}</p>
                 <p className="text-xs text-muted-foreground uppercase">Losses</p>
               </div>
               <div className="text-center p-4 bg-muted/50 rounded-xl border border-border">
                 <Activity className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-3xl font-black">{pushes}</p>
+                <p className="text-3xl font-black">{realBets.filter(b => b.status === 'push').length}</p>
                 <p className="text-xs text-muted-foreground uppercase">Pushes</p>
               </div>
             </div>
 
-            <div className="p-4 bg-primary/10 rounded-xl border border-primary/30">
+            <div className="p-4 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-xl border border-green-500/30">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Win Rate</p>
-                <p className="text-2xl font-black text-primary">{winRate.toFixed(1)}%</p>
+                <p className="text-sm font-semibold">Real Bets Win Rate</p>
+                <p className="text-2xl font-black text-green-500">{realWinRate.toFixed(1)}%</p>
+              </div>
+            </div>
+
+            {/* Total Bets Breakdown */}
+            <div className="grid grid-cols-3 gap-2 p-3 bg-muted/50 rounded-lg">
+              <div className="text-center">
+                <p className="text-lg font-black">{realBets.length}</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Real</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-black text-fade-fire">{tailBets.length}</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Tail</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-black text-fade-ice">{fadeBets.length}</p>
+                <p className="text-[10px] text-muted-foreground uppercase">Fade</p>
               </div>
             </div>
           </CardContent>
