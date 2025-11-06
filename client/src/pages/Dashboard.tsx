@@ -156,8 +156,10 @@ const Dashboard = () => {
       
       {/* Top Bars - Stories - Hidden for profile and analytics views */}
       {activeView !== 'profile' && activeView !== 'analytics' && (
-        <div className="flex-shrink-0">
-          <BetStoriesBar />
+        <div className="flex-shrink-0 bg-gradient-to-r from-fade-fire to-fade-ice p-[2px]">
+          <div className="bg-background">
+            <BetStoriesBar />
+          </div>
         </div>
       )}
 
