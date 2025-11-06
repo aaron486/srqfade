@@ -943,40 +943,6 @@ export const ShareableBetCard = ({
                         boxShadow: scoreColors.glow
                       }}
                     >
-                      {/* Probability of Success - Data-Driven Prediction */}
-                      {(() => {
-                        // Calculate user's historical performance from all bets
-                        const userWins = betsList.filter(b => b.status === 'win').length;
-                        const userTotalBets = betsList.filter(b => b.status !== undefined && b.status !== 'pending').length;
-                        const probAnalysis = analyzeBetProbability(displayBet.odds, userWins, userTotalBets);
-                        
-                        return (
-                          <div className="absolute top-2 right-2 z-10">
-                            <div className={`rounded-lg p-2 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border} backdrop-blur-sm`}>
-                              <div className="flex items-center gap-2">
-                                <div className="text-center">
-                                  <p className={`text-2xl font-black ${probAnalysis.colors.text}`}>
-                                    {probAnalysis.predictedProbability}%
-                                  </p>
-                                  <p className="text-[8px] text-white/60 uppercase tracking-wider">
-                                    Success Rate
-                                  </p>
-                                </div>
-                                <div className="w-px h-10 bg-white/20" />
-                                <div className="text-center">
-                                  <p className="text-lg font-bold text-white/90">
-                                    {probAnalysis.confidence}
-                                  </p>
-                                  <p className="text-[8px] text-white/60 uppercase tracking-wider">
-                                    Confidence
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                      
                       <div className="relative flex items-center gap-4">
                         {/* Score Display */}
                         <div className="flex-shrink-0">
@@ -1018,23 +984,45 @@ export const ShareableBetCard = ({
 
                 {/* Bet Details Card - Unified */}
                 <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5 space-y-4">
-                  {/* Top Row: Bet Type + Odds */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Bet Type</p>
-                      <h3 className="text-xl font-bold text-white uppercase tracking-wide">
-                        {marketLabels[displayBet.market] || displayBet.market}
-                      </h3>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Odds</p>
-                      <div className="flex items-center justify-end">
-                        <p className="text-3xl font-black text-primary">
-                          {formatOdds(displayBet.odds)}
-                        </p>
+                  {/* Top Row: Probability of Success + Odds */}
+                  {(() => {
+                    // Calculate user's historical performance from all bets
+                    const userWins = betsList.filter(b => b.status === 'win').length;
+                    const userTotalBets = betsList.filter(b => b.status !== undefined && b.status !== 'pending').length;
+                    const probAnalysis = analyzeBetProbability(displayBet.odds, userWins, userTotalBets);
+                    
+                    return (
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex-1">
+                          <div className={`rounded-lg p-3 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border}`}>
+                            <div className="flex items-center gap-3">
+                              <div className="text-center">
+                                <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Success Rate</p>
+                                <p className={`text-3xl font-black ${probAnalysis.colors.text}`}>
+                                  {probAnalysis.predictedProbability}%
+                                </p>
+                              </div>
+                              <div className="w-px h-12 bg-white/20" />
+                              <div className="text-center">
+                                <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Confidence</p>
+                                <p className="text-2xl font-bold text-white/90">
+                                  {probAnalysis.confidence}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Odds</p>
+                          <div className="flex items-center justify-end">
+                            <p className="text-3xl font-black text-primary">
+                              {formatOdds(displayBet.odds)}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })()}
 
                   {/* Divider */}
                   <div className="h-px bg-white/10" />
