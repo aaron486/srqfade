@@ -6,6 +6,7 @@ import tailButtonUrl from '@assets/Firefly_make this say tail 526738_17620737755
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BetAnalyticsCard } from '@/components/BetAnalyticsCard';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -1378,6 +1379,20 @@ export const BetsPage = () => {
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
+                                  
+                                  {/* AI Analytics Card */}
+                                  <BetAnalyticsCard
+                                    gameId={game.id}
+                                    sport={game.sport_title}
+                                    homeTeam={game.home_team}
+                                    awayTeam={game.away_team}
+                                    market={{
+                                      type: 'spread',
+                                      selection: `${underdogTeam} ${spreadText}`,
+                                      odds: underdogSpread?.price || 0,
+                                      point: underdogSpread?.point
+                                    }}
+                                  />
                                 </div>
                               </div>
                             );
@@ -1452,6 +1467,20 @@ export const BetsPage = () => {
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
+                                  
+                                  {/* AI Analytics Card */}
+                                  <BetAnalyticsCard
+                                    gameId={`${game.id}-totals`}
+                                    sport={game.sport_title}
+                                    homeTeam={game.home_team}
+                                    awayTeam={game.away_team}
+                                    market={{
+                                      type: 'totals',
+                                      selection: `${primaryBetType} ${primaryPoint}`,
+                                      odds: primaryOdds,
+                                      point: primaryPoint
+                                    }}
+                                  />
                                 </div>
                               </div>
                             );

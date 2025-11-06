@@ -15,6 +15,15 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Mobile-Optimized**: Scrollable single-card layout perfect for mobile betting
   - **Consistent Design**: Matches the My Bets tab's card-based approach for visual consistency
   - **Custom Button Assets**: Uses branded FADE (blue gradient) and TAIL (red gradient) button images for consistent brand identity
+  - **AI Bet Analytics**: Tappable analytics card attached to each market providing:
+    - AI-powered bet analysis using OpenAI GPT-4o
+    - Recommendation badges: VALUE BET (ice blue), FAIR ODDS (yellow), HIGH RISK (fire red)
+    - Confidence percentage and risk level assessment
+    - Key factors influencing the bet (max 3 points)
+    - Quick take summary and value assessment
+    - "The Moment" design concept: hero typography for picks, bold accent colors, prominent display
+    - Expand/collapse functionality for seamless UX
+    - Smart error handling with clear user feedback
 - **FADE Brand Guidelines Implementation** (November 4, 2025): Official brand standards applied across the platform
   - **Color Palette**: Updated to official FADE colors: #000000 (Black), #FFFFFF (White), #FF0C00 (Fire Red), #0060FF (Ice Blue), #4D4D4D (Gray)
   - **Typography**: Implemented Proxima Nova and Proxima Nova Condensed as official brand fonts

@@ -634,6 +634,102 @@ Return valid JSON with all fields filled.`;
     }
   });
 
+  // AI-powered bet analysis
+  app.get("/api/analyze-bet", async (req, res) => {
+    try {
+      const { gameId, type, selection, sport, homeTeam, awayTeam, odds, point } = req.query;
+
+      if (!selection || !sport || !homeTeam || !awayTeam) {
+        return res.status(400).json({ error: 'Missing required parameters' });
+      }
+
+      // Validate OpenAI configuration
+      const openaiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+      const openaiApiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+
+      if (!openaiBaseUrl || !openaiApiKey) {
+        console.error('[Bet Analysis] OpenAI configuration missing:', {
+          hasBaseUrl: !!openaiBaseUrl,
+          hasApiKey: !!openaiApiKey
+        });
+        return res.status(503).json({ 
+          error: 'AI service configuration is missing. Please set up OpenAI integration.',
+          details: 'AI_INTEGRATIONS_OPENAI_BASE_URL or AI_INTEGRATIONS_OPENAI_API_KEY not configured'
+        });
+      }
+
+      const openai = new OpenAI({
+        baseURL: openaiBaseUrl,
+        apiKey: openaiApiKey
+      });
+
+      const marketContext = type === 'spread' 
+        ? `spread bet of ${point} points`
+        : type === 'totals' 
+          ? `totals bet (${selection})`
+          : 'bet';
+
+      const prompt = `You are an expert sports betting analyst. Analyze this ${sport} bet and provide a concise, data-driven assessment.
+
+GAME: ${homeTeam} vs ${awayTeam}
+BET: ${selection}
+MARKET: ${marketContext}
+ODDS: ${odds || 'Unknown'}
+
+Provide your analysis in JSON format:
+{
+  "recommendation": "value|fair|avoid",
+  "confidence": 65-95,
+  "keyFactors": ["Factor 1", "Factor 2", "Factor 3"],
+  "riskLevel": "low|medium|high",
+  "summary": "1-2 sentence quick take on this bet",
+  "valueAssessment": "Brief explanation of whether this represents good value based on the odds"
+}
+
+Guidelines:
+- Be honest and realistic - don't hype bets
+- Focus on statistical edges and market inefficiencies
+- Consider recent form, matchups, and situational factors
+- Keep language clear and actionable
+- Base recommendation on odds value, not just who wins
+- Maximum 3 key factors`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are a professional sports betting analyst who provides data-driven, honest assessments. Focus on value and risk management."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 500,
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      
+      if (!content) {
+        throw new Error('No response from OpenAI');
+      }
+
+      const analysis = JSON.parse(content);
+
+      res.json(analysis);
+
+    } catch (error) {
+      console.error('Error analyzing bet:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to analyze bet',
+        details: String(error)
+      });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
