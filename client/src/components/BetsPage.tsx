@@ -1364,6 +1364,16 @@ export const BetsPage = () => {
                                       <Plus className="w-3 h-3" />
                                     </Button>
                                   </div>
+                                  <div className="mt-2 p-2 rounded-md bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-muted-foreground">Potential Payout:</span>
+                                      <span className="font-bold text-fade-ice">${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-xs mt-1">
+                                      <span className="text-muted-foreground">Profit:</span>
+                                      <span className="font-bold text-green-500">+${(calculateReturn(underdogSpread?.price || 0, stakeAmount) - stakeAmount).toFixed(2)}</span>
+                                    </div>
+                                  </div>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
                                       size="lg"
@@ -1461,6 +1471,16 @@ export const BetsPage = () => {
                                     >
                                       <Plus className="w-3 h-3" />
                                     </Button>
+                                  </div>
+                                  <div className="mt-2 p-2 rounded-md bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
+                                    <div className="flex items-center justify-between text-xs">
+                                      <span className="text-muted-foreground">Potential Payout:</span>
+                                      <span className="font-bold text-fade-ice">${calculateReturn(primaryOdds, stakeAmount).toFixed(2)}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between text-xs mt-1">
+                                      <span className="text-muted-foreground">Profit:</span>
+                                      <span className="font-bold text-green-500">+${(calculateReturn(primaryOdds, stakeAmount) - stakeAmount).toFixed(2)}</span>
+                                    </div>
                                   </div>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
