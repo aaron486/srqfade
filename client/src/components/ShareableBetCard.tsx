@@ -936,11 +936,49 @@ export const ShareableBetCard = ({
                     const userTotalBets = betsList.filter(b => b.status !== undefined && b.status !== 'pending').length;
                     const probAnalysis = analyzeBetProbability(displayBet.odds, userWins, userTotalBets);
                     
+                    // Determine glow color and animation based on probability
+                    const getGlowEffects = () => {
+                      const prob = probAnalysis.predictedProbability;
+                      if (prob >= 65) {
+                        return {
+                          glow: '0 0 30px rgba(34, 197, 94, 0.5)',
+                          animation: 'animate-pulse',
+                          gradient: 'from-green-500/20 to-green-500/5'
+                        };
+                      } else if (prob >= 55) {
+                        return {
+                          glow: '0 0 25px rgba(234, 179, 8, 0.4)',
+                          animation: '',
+                          gradient: 'from-yellow-500/20 to-yellow-500/5'
+                        };
+                      } else if (prob >= 45) {
+                        return {
+                          glow: '0 0 20px rgba(249, 115, 22, 0.4)',
+                          animation: '',
+                          gradient: 'from-orange-500/20 to-orange-500/5'
+                        };
+                      } else {
+                        return {
+                          glow: '0 0 20px rgba(239, 68, 68, 0.4)',
+                          animation: '',
+                          gradient: 'from-red-500/20 to-red-500/5'
+                        };
+                      }
+                    };
+                    
+                    const glowEffects = getGlowEffects();
+                    
                     return (
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex-1">
-                          <div className={`rounded-lg p-3 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border}`}>
-                            <div className="flex items-center gap-3">
+                          <div 
+                            className={`relative overflow-hidden rounded-lg p-3 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border} ${glowEffects.animation}`}
+                            style={{ boxShadow: glowEffects.glow }}
+                          >
+                            {/* Gradient overlay */}
+                            <div className={`absolute inset-0 bg-gradient-to-r ${glowEffects.gradient} opacity-10`} />
+                            
+                            <div className="relative flex items-center gap-3">
                               <div className="text-center">
                                 <p className="text-[9px] text-white/60 uppercase tracking-wider mb-0.5">Success Rate</p>
                                 <p className={`text-3xl font-black ${probAnalysis.colors.text}`}>
