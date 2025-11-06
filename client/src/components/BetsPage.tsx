@@ -1269,10 +1269,11 @@ export const BetsPage = () => {
                   
                   return (
                     <div key={game.id} className="space-y-3">
-                      {/* Game Header Card */}
+                      {/* Unified Bet Card */}
                       <Card className={gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}>
-                        <CardContent className="p-4">
-                          <div className="flex items-center justify-between mb-2">
+                        <CardContent className="p-4 space-y-4">
+                          {/* Game Header */}
+                          <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                                 {getSportIcon(game.sport_title)}
@@ -1290,7 +1291,7 @@ export const BetsPage = () => {
                           </div>
                           
                           {gameLive && game.scores && (
-                            <div className="mt-2 p-2 rounded-lg bg-red-500/10 border border-red-500/30">
+                            <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30">
                               <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
                                 <span className="text-lg font-black">
@@ -1299,22 +1300,17 @@ export const BetsPage = () => {
                               </div>
                             </div>
                           )}
-                        </CardContent>
-                      </Card>
 
-                      {/* Spread Market */}
-                      {spreadsMarket && (awaySpread || homeSpread) && (() => {
-                          const isAwayUnderdog = awaySpread && awaySpread.point != null && awaySpread.point > 0;
-                          const underdogTeam = isAwayUnderdog ? game.away_team : game.home_team;
-                          const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
-                          const favoriteSpread = isAwayUnderdog ? homeSpread : awaySpread;
-                          const favoriteTeam = isAwayUnderdog ? game.home_team : game.away_team;
-                          const spreadText = underdogSpread?.point && underdogSpread.point > 0 ? `+${underdogSpread.point}` : underdogSpread?.point;
-                          const stakeAmount = getStakeAmount(game.id, 'spread');
-                          
-                          return (
-                            <Card>
-                              <CardContent className="p-4">
+                          {/* Spread Market */}
+                          {spreadsMarket && (awaySpread || homeSpread) && (() => {
+                            const isAwayUnderdog = awaySpread && awaySpread.point != null && awaySpread.point > 0;
+                            const underdogTeam = isAwayUnderdog ? game.away_team : game.home_team;
+                            const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
+                            const spreadText = underdogSpread?.point && underdogSpread.point > 0 ? `+${underdogSpread.point}` : underdogSpread?.point;
+                            const stakeAmount = getStakeAmount(game.id, 'spread');
+                            
+                            return (
+                              <div className="pt-3 border-t">
                                 <div className="flex items-center justify-between mb-3">
                                   <div className="flex items-center gap-2">
                                     <Badge variant="outline" className="font-bold">SPREAD</Badge>
@@ -1323,70 +1319,65 @@ export const BetsPage = () => {
                                   <span className="text-xl font-black text-fade-ice">{formatOdds(underdogSpread?.price || 0)}</span>
                                 </div>
                                 
-                                <div className="space-y-3">
-                                  {/* Underdog Option */}
-                                  <div className="p-3 rounded-lg bg-muted/50">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
-                                        <img 
-                                          src={getTeamLogo(underdogTeam, game.sport_title)} 
-                                          alt={underdogTeam}
-                                          className="w-6 h-6 object-contain"
-                                          onError={(e) => {
-                                            e.currentTarget.style.display = 'none';
-                                          }}
-                                        />
-                                      </div>
-                                      <span className="font-bold">{underdogTeam} {spreadText}</span>
+                                <div className="p-3 rounded-lg bg-muted/50">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+                                      <img 
+                                        src={getTeamLogo(underdogTeam, game.sport_title)} 
+                                        alt={underdogTeam}
+                                        className="w-6 h-6 object-contain"
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                        }}
+                                      />
                                     </div>
-                                    <p className="text-xs text-muted-foreground">
-                                      Getting {Math.abs(underdogSpread?.point || 0)} points to cover
-                                    </p>
-                                    <div className="mt-3 flex items-center gap-2">
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => updateStakeAmount(game.id, 'spread', Math.max(1, stakeAmount - 1))}
-                                        data-testid={`button-decrease-stake-spread-${game.id}`}
-                                      >
-                                        <Minus className="w-3 h-3" />
-                                      </Button>
-                                      <span className="text-sm font-bold">${stakeAmount}</span>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
-                                        data-testid={`button-increase-stake-spread-${game.id}`}
-                                      >
-                                        <Plus className="w-3 h-3" />
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        className="ml-auto bg-gradient-to-r from-fade-ice to-blue-600"
-                                        onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
-                                        data-testid={`button-bet-spread-${game.id}`}
-                                      >
-                                        Bet to Win ${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(0)}
-                                      </Button>
-                                    </div>
+                                    <span className="font-bold">{underdogTeam} {spreadText}</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground">
+                                    Getting {Math.abs(underdogSpread?.point || 0)} points to cover
+                                  </p>
+                                  <div className="mt-3 flex items-center gap-2">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => updateStakeAmount(game.id, 'spread', Math.max(1, stakeAmount - 1))}
+                                      data-testid={`button-decrease-stake-spread-${game.id}`}
+                                    >
+                                      <Minus className="w-3 h-3" />
+                                    </Button>
+                                    <span className="text-sm font-bold">${stakeAmount}</span>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
+                                      data-testid={`button-increase-stake-spread-${game.id}`}
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      className="ml-auto bg-gradient-to-r from-fade-ice to-blue-600"
+                                      onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
+                                      data-testid={`button-bet-spread-${game.id}`}
+                                    >
+                                      Bet to Win ${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(0)}
+                                    </Button>
                                   </div>
                                 </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })()}
+                              </div>
+                            );
+                          })()}
 
-                        {/* Totals Market */}
-                        {totalsMarket && (over || under) && (() => {
-                          const stakeAmount = getStakeAmount(game.id, 'totals');
-                          const primaryBet = over || under;
-                          const primaryBetType = over ? 'Over' : 'Under';
-                          const primaryPoint = primaryBet?.point || 0;
-                          const primaryOdds = primaryBet?.price || 0;
-                          
-                          return (
-                            <Card>
-                              <CardContent className="p-4">
+                          {/* Totals Market */}
+                          {totalsMarket && (over || under) && (() => {
+                            const stakeAmount = getStakeAmount(game.id, 'totals');
+                            const primaryBet = over || under;
+                            const primaryBetType = over ? 'Over' : 'Under';
+                            const primaryPoint = primaryBet?.point || 0;
+                            const primaryOdds = primaryBet?.price || 0;
+                            
+                            return (
+                              <div className="pt-3 border-t">
                                 <div className="flex items-center justify-between mb-3">
                                   <div className="flex items-center gap-2">
                                     <Badge variant="outline" className="font-bold">TOTAL</Badge>
@@ -1395,56 +1386,56 @@ export const BetsPage = () => {
                                   <span className="text-xl font-black text-fade-fire">{formatOdds(primaryOdds)}</span>
                                 </div>
                                 
-                                <div className="space-y-3">
-                                  <div className="p-3 rounded-lg bg-muted/50">
-                                    <div className="flex items-center gap-2 mb-2">
-                                      <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
-                                        {getSportIcon(game.sport_title)}
-                                      </div>
-                                      <span className="font-bold">{primaryBetType.toUpperCase()} {primaryPoint}</span>
+                                <div className="p-3 rounded-lg bg-muted/50">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
+                                      {getSportIcon(game.sport_title)}
                                     </div>
-                                    <p className="text-xs text-muted-foreground">
-                                      Combined score will go {primaryBetType.toLowerCase()} {primaryPoint} points
-                                    </p>
-                                    <div className="mt-3 flex items-center gap-2">
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => updateStakeAmount(game.id, 'totals', Math.max(1, stakeAmount - 1))}
-                                        data-testid={`button-decrease-stake-totals-${game.id}`}
-                                      >
-                                        <Minus className="w-3 h-3" />
-                                      </Button>
-                                      <span className="text-sm font-bold">${stakeAmount}</span>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
-                                        data-testid={`button-increase-stake-totals-${game.id}`}
-                                      >
-                                        <Plus className="w-3 h-3" />
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        className="ml-auto bg-gradient-to-r from-fade-fire to-red-600"
-                                        onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
-                                        data-testid={`button-bet-totals-${game.id}`}
-                                      >
-                                        Bet to Win ${calculateReturn(primaryOdds, stakeAmount).toFixed(0)}
-                                      </Button>
-                                    </div>
+                                    <span className="font-bold">{primaryBetType.toUpperCase()} {primaryPoint}</span>
+                                  </div>
+                                  <p className="text-xs text-muted-foreground">
+                                    Combined score will go {primaryBetType.toLowerCase()} {primaryPoint} points
+                                  </p>
+                                  <div className="mt-3 flex items-center gap-2">
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => updateStakeAmount(game.id, 'totals', Math.max(1, stakeAmount - 1))}
+                                      data-testid={`button-decrease-stake-totals-${game.id}`}
+                                    >
+                                      <Minus className="w-3 h-3" />
+                                    </Button>
+                                    <span className="text-sm font-bold">${stakeAmount}</span>
+                                    <Button
+                                      size="sm"
+                                      variant="outline"
+                                      onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
+                                      data-testid={`button-increase-stake-totals-${game.id}`}
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      className="ml-auto bg-gradient-to-r from-fade-fire to-red-600"
+                                      onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
+                                      data-testid={`button-bet-totals-${game.id}`}
+                                    >
+                                      Bet to Win ${calculateReturn(primaryOdds, stakeAmount).toFixed(0)}
+                                    </Button>
                                   </div>
                                 </div>
-                                
-                                {bookmaker && (
-                                  <div className="text-xs text-muted-foreground pt-3 mt-3 border-t">
-                                    via {bookmaker.title}
-                                  </div>
-                                )}
-                              </CardContent>
-                            </Card>
-                          );
-                        })()}
+                              </div>
+                            );
+                          })()}
+
+                          {/* Bookmaker */}
+                          {bookmaker && (
+                            <div className="text-xs text-muted-foreground pt-3 border-t">
+                              via {bookmaker.title}
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
                     
                     <div className="flex items-center justify-between gap-2 pt-2">
                       <Button

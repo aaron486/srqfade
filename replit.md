@@ -4,13 +4,14 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
-- **Games Tab Redesign** (November 6, 2025): Simplified layout to match My Bets tab design philosophy
-  - **Clean Card Structure**: Replaced complex accordion interface with simple, clean cards
-  - **Layout Flow**: Game Header Card → Spread Card → Totals Card → Navigation Controls
+- **Games Tab Redesign** (November 6, 2025): Simplified layout with unified bet card design
+  - **Unified Bet Card**: All game info, spread, and totals consolidated into one cohesive card
+  - **Card Structure**: Game header + LIVE score → Spread section → Totals section → Bookmaker info
   - **One Game at a Time**: Shows one game per view with Previous/Next navigation
+  - **Visual Separation**: Border-top dividers separate each betting market within the card
+  - **Simplified Betting**: Clean stake controls and "Bet to Win $X" buttons for each market
+  - **Mobile-Optimized**: Scrollable single-card layout perfect for mobile betting
   - **Consistent Design**: Matches the My Bets tab's card-based approach for visual consistency
-  - **Simplified Betting**: Each market (Spread, Totals) in its own card with clear stake controls
-  - **Mobile-Optimized**: Clean, scrollable layout perfect for mobile betting
 - **FADE Brand Guidelines Implementation** (November 4, 2025): Official brand standards applied across the platform
   - **Color Palette**: Updated to official FADE colors: #000000 (Black), #FFFFFF (White), #FF0C00 (Fire Red), #0060FF (Ice Blue), #4D4D4D (Gray)
   - **Typography**: Implemented Proxima Nova and Proxima Nova Condensed as official brand fonts
