@@ -1457,19 +1457,19 @@ export const BetsPage = () => {
                         Previous Game
                       </Button>
                       <div className="text-xs text-muted-foreground">
-                        Game {currentGameIndex + 1} of {sortedGames.length}
+                        Game {currentGameIndex + 1} of {games.length}
                       </div>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => setCurrentGameIndex(Math.min(sortedGames.length - 1, currentGameIndex + 1))}
-                        disabled={currentGameIndex === sortedGames.length - 1}
+                        onClick={() => setCurrentGameIndex(Math.min(games.length - 1, currentGameIndex + 1))}
+                        disabled={currentGameIndex === games.length - 1}
                         data-testid="button-next-game"
                       >
                         Next Game
                       </Button>
                     </div>
-                    </>
+                    </div>
                   );
                 })}
                 </>
