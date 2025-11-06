@@ -801,7 +801,7 @@ export const ShareableBetCard = ({
       {/* Swipeable Container */}
       <div 
         ref={containerRef}
-        className="flex-1 relative overflow-hidden"
+        className="flex-1 relative overflow-x-hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
