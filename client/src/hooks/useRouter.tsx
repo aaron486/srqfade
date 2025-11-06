@@ -53,6 +53,12 @@ export const useParams = <T = Record<string, string>>() => {
     params.chatId = chatMatch[1];
   }
   
+  // Match bet sharing routes /bet/:betId and /c/:betId
+  const betMatch = location.match(/^\/(bet|c)\/([^/]+)$/);
+  if (betMatch) {
+    params.betId = betMatch[2];
+  }
+  
   return params as T;
 };
 
