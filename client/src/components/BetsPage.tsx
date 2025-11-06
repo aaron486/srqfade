@@ -1067,9 +1067,30 @@ export const BetsPage = () => {
                         <CardContent className="p-4 space-y-4">
                           {/* Game Header */}
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                                {getSportIcon(game.sport_title)}
+                            <div className="flex items-center gap-3">
+                              {/* Team Logos */}
+                              <div className="flex items-center gap-2">
+                                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                  <img 
+                                    src={getTeamLogo(game.away_team, game.sport_title)} 
+                                    alt={game.away_team}
+                                    className="w-8 h-8 object-contain"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                    }}
+                                  />
+                                </div>
+                                <span className="text-muted-foreground font-bold">@</span>
+                                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center">
+                                  <img 
+                                    src={getTeamLogo(game.home_team, game.sport_title)} 
+                                    alt={game.home_team}
+                                    className="w-8 h-8 object-contain"
+                                    onError={(e) => {
+                                      e.currentTarget.style.display = 'none';
+                                    }}
+                                  />
+                                </div>
                               </div>
                               <div>
                                 <h3 className="font-bold text-lg">{game.away_team} @ {game.home_team}</h3>
