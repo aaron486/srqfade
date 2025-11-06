@@ -3,6 +3,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import fadeLogoUrl from '@assets/Fade Black_1761882235365.png';
 import tailButtonUrl from '@assets/Firefly_make this say tail 526738_1762073775545.png';
+import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
+import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -1360,20 +1362,20 @@ export const BetsPage = () => {
                                   </div>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
-                                      size="sm"
-                                      className="bg-gradient-to-r from-fade-ice to-blue-600"
+                                      size="lg"
+                                      className="h-12 p-0 overflow-hidden"
                                       onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpreadText}`, favoriteSpread?.price || 0, `Spread ${favoriteSpreadText}`)}
                                       data-testid={`button-fade-spread-${game.id}`}
                                     >
-                                      FADE
+                                      <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
                                     </Button>
                                     <Button
-                                      size="sm"
-                                      className="bg-gradient-to-r from-fade-fire to-red-600"
+                                      size="lg"
+                                      className="h-12 p-0 overflow-hidden"
                                       onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
                                       data-testid={`button-tail-spread-${game.id}`}
                                     >
-                                      TAIL
+                                      <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
                                 </div>
@@ -1434,20 +1436,20 @@ export const BetsPage = () => {
                                   </div>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
-                                      size="sm"
-                                      className="bg-gradient-to-r from-fade-ice to-blue-600"
+                                      size="lg"
+                                      className="h-12 p-0 overflow-hidden"
                                       onClick={() => handleQuickBet(game, `${oppositeBetType} ${oppositePoint}`, oppositeOdds, `Total ${oppositeBetType} ${oppositePoint}`)}
                                       data-testid={`button-fade-totals-${game.id}`}
                                     >
-                                      FADE
+                                      <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
                                     </Button>
                                     <Button
-                                      size="sm"
-                                      className="bg-gradient-to-r from-fade-fire to-red-600"
+                                      size="lg"
+                                      className="h-12 p-0 overflow-hidden"
                                       onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
                                       data-testid={`button-tail-totals-${game.id}`}
                                     >
-                                      TAIL
+                                      <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
                                 </div>
