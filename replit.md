@@ -4,14 +4,6 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
-- **Probability of Success Calculator** (November 6, 2025): Dynamic prediction system that shows how likely each bet is to hit
-  - **Intelligent Blending**: Combines sportsbook odds (market probability) with user's historical win rate
-  - **Adaptive Weighting**: New users rely more on market odds; experienced bettors' track records carry more weight
-  - **Confidence Score (0-100)**: Based on sample size (bet history) and edge clarity (distance from 50% coin flip)
-  - **Visual Indicators**: Color-coded badges (Green 65%+, Yellow 55-64%, Orange 45-54%, Red <45%)
-  - **Real-Time Display**: Shows predicted probability % and confidence score in top-right corner of bet cards
-  - **Data-Driven Transparency**: Helps users understand the strength of their picks based on both market and personal performance
-  - **Implementation**: `probabilityCalculator.ts` utility with functions for odds conversion, blending, and confidence scoring
 - **Analytics Page Ring Design** (November 6, 2025): Completely redesigned with Apple Watch-inspired circular progress rings
   - **Three-Ring Hero Card**: Shows FADE Score (center/largest), Real Bets (left), and Social Predictions (right)
   - **FADE Score Ring**: 192px diameter with fire-to-ice gradient (Red → Gold → Blue), displays score out of 10.0
