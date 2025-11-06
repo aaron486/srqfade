@@ -1345,24 +1345,42 @@ export const BetsPage = () => {
                                   <p className="text-xs text-muted-foreground">
                                     Getting {Math.abs(underdogSpread?.point || 0)} points to cover
                                   </p>
-                                  <div className="mt-3 flex items-center gap-2">
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => updateStakeAmount(game.id, 'spread', Math.max(1, stakeAmount - 1))}
-                                      data-testid={`button-decrease-stake-spread-${game.id}`}
-                                    >
-                                      <Minus className="w-3 h-3" />
-                                    </Button>
-                                    <span className="text-sm font-bold">${stakeAmount}</span>
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
-                                      data-testid={`button-increase-stake-spread-${game.id}`}
-                                    >
-                                      <Plus className="w-3 h-3" />
-                                    </Button>
+                                  <div className="mt-3 space-y-2">
+                                    <div className="flex items-center gap-2">
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => updateStakeAmount(game.id, 'spread', Math.max(1, stakeAmount - 1))}
+                                        data-testid={`button-decrease-stake-spread-${game.id}`}
+                                      >
+                                        <Minus className="w-3 h-3" />
+                                      </Button>
+                                      <div className="flex-1 text-center">
+                                        <div className="text-xs text-muted-foreground">Stake</div>
+                                        <div className="text-sm font-bold">${stakeAmount}</div>
+                                      </div>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => updateStakeAmount(game.id, 'spread', stakeAmount + 1)}
+                                        data-testid={`button-increase-stake-spread-${game.id}`}
+                                      >
+                                        <Plus className="w-3 h-3" />
+                                      </Button>
+                                    </div>
+                                    <div className="text-center">
+                                      <div className="text-xs text-muted-foreground">Potential Payout</div>
+                                      <div className="text-sm font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
+                                        ${(() => {
+                                          const odds = underdogSpread?.price || 0;
+                                          if (odds > 0) {
+                                            return (stakeAmount + (stakeAmount * odds / 100)).toFixed(2);
+                                          } else {
+                                            return (stakeAmount + (stakeAmount * 100 / Math.abs(odds))).toFixed(2);
+                                          }
+                                        })()}
+                                      </div>
+                                    </div>
                                   </div>
                                   <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
