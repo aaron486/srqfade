@@ -836,7 +836,7 @@ export const ShareableBetCard = ({
                   : 'shadow-2xl'
               }`}
             >
-              <div className="relative p-6 space-y-5 z-10 overflow-y-auto">
+              <div className="relative flex-1 p-6 space-y-5 z-10 overflow-y-auto">
                 {/* Header: Profile + Logo */}
                 <div className="flex items-center gap-4">
                   <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
@@ -1108,7 +1108,7 @@ export const ShareableBetCard = ({
           {/* Analytics Page - Final page after all bets */}
           <div className="w-full h-full flex-shrink-0 p-2 sm:p-4">
             <Card className="flex flex-col h-full border-0 bg-gradient-to-br from-card via-card to-card/95">
-              <div className="p-4 space-y-4 overflow-y-auto">
+              <div className="flex-1 p-4 space-y-4 overflow-y-auto">
               {/* ROI Calculator - Dynamic Visual */}
               <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 via-card to-green-500/5 p-4 border border-green-500/30">
                 {/* Decorative glow effects */}
