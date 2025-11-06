@@ -1115,6 +1115,17 @@ export const BetsPage = () => {
                             </div>
                           )}
 
+                          {/* No Markets Available Message */}
+                          {(!bookmaker || (!spreadsMarket && !totalsMarket)) && (
+                            <div className="p-6 text-center space-y-2">
+                              <Clock className="w-12 h-12 mx-auto text-muted-foreground opacity-50" />
+                              <p className="text-muted-foreground font-semibold">Betting markets unavailable</p>
+                              <p className="text-xs text-muted-foreground">
+                                Odds for this game aren't available yet. Check back closer to game time.
+                              </p>
+                            </div>
+                          )}
+
                           {/* Spread Market */}
                           {spreadsMarket && (awaySpread || homeSpread) && (() => {
                             const isAwayUnderdog = awaySpread && awaySpread.point != null && awaySpread.point > 0;
