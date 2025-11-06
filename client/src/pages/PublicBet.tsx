@@ -148,7 +148,7 @@ export default function PublicBet() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto w-full">
+      <main className="flex-1 min-h-0 w-full">
         <div className="h-full w-full">
           <ShareableBetCard 
             bet={{

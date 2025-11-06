@@ -739,7 +739,7 @@ export const ShareableBetCard = ({
           : ''
       }`}
     >
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full min-h-0">
         {/* Enhanced Page Navigation with Bet Counter */}
         <div className="space-y-3 flex-shrink-0 px-2 pt-2">
           {/* Bet Counter - shown when viewing bet pages */}
@@ -801,7 +801,7 @@ export const ShareableBetCard = ({
       {/* Swipeable Container */}
       <div 
         ref={containerRef}
-        className="flex-1 relative overflow-x-hidden"
+        className="flex-1 min-h-0 relative overflow-x-hidden"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
