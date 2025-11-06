@@ -481,34 +481,6 @@ export const ProfileView = () => {
           </div>
         </Card>
 
-        {/* Bet Stats */}
-        <Card className="glass-card p-6">
-          <h3 className="text-lg font-semibold mb-4">Overall Stats</h3>
-          
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div>
-              <div className="text-2xl font-bold" data-testid="text-total-bets">
-                {totalBets}
-              </div>
-              <div className="text-xs text-muted-foreground">Total Bets</div>
-            </div>
-            
-            <div>
-              <div className="text-2xl font-bold text-primary" data-testid="text-wins">
-                {wins}
-              </div>
-              <div className="text-xs text-muted-foreground">Wins</div>
-            </div>
-            
-            <div>
-              <div className="text-2xl font-bold text-accent" data-testid="text-losses">
-                {losses}
-              </div>
-              <div className="text-xs text-muted-foreground">Losses</div>
-            </div>
-          </div>
-        </Card>
-
         {/* Latest 10 Picks */}
         {userBets.length > 0 && (
           <Card className="glass-card p-6">
