@@ -851,24 +851,6 @@ export const BetsPage = () => {
     return `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
   };
 
-  // Team Logo with Sport Icon fallback component
-  const TeamLogoWithFallback = ({ teamName, sportTitle }: { teamName: string; sportTitle: string }) => {
-    const [showFallback, setShowFallback] = useState(false);
-    
-    if (showFallback) {
-      return <div className="w-6 h-6">{getSportIcon(sportTitle)}</div>;
-    }
-    
-    return (
-      <img 
-        src={getTeamLogo(teamName, sportTitle)}
-        alt={teamName}
-        className="w-6 h-6 object-contain"
-        onError={() => setShowFallback(true)}
-      />
-    );
-  };
-
   // Calculate Last 10 record from resolved real bets only
   const calculateLast10Record = () => {
     const resolvedBets = userBets
@@ -1355,7 +1337,14 @@ export const BetsPage = () => {
                                 <div className="p-3 rounded-lg bg-muted/50">
                                   <div className="flex items-center gap-2 mb-2">
                                     <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
-                                      {getTeamLogo(underdogTeam, game.sport_title)}
+                                      <img 
+                                        src={getTeamLogo(underdogTeam, game.sport_title)} 
+                                        alt={underdogTeam}
+                                        className="w-6 h-6 object-contain"
+                                        onError={(e) => {
+                                          e.currentTarget.style.display = 'none';
+                                        }}
+                                      />
                                     </div>
                                     <span className="font-bold">{underdogTeam} {spreadText}</span>
                                   </div>
