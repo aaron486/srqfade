@@ -808,9 +808,10 @@ export const BetsPage = () => {
     return <Circle {...iconProps} />;
   };
 
-  // Get team logo URL from ESPN CDN
+  // Get team logo with fallback to sport icon
   const getTeamLogo = (teamName: string, sportTitle: string) => {
     const sport = sportTitle.toLowerCase();
+    const [imageError, setImageError] = useState(false);
     
     // Team name to abbreviation mapping
     const teamAbbreviations: Record<string, string> = {
@@ -848,7 +849,27 @@ export const BetsPage = () => {
     else if (sport.includes('hockey') || sport.includes('nhl')) league = 'nhl';
     else if (sport.includes('soccer') || sport.includes('mls')) league = 'soccer';
     
-    return `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
+    const logoUrl = `https://a.espncdn.com/i/teamlogos/${league}/500/${abbreviation}.png`;
+    
+    return (
+      <>
+        <img 
+          src={logoUrl}
+          alt={teamName}
+          className="w-6 h-6 object-contain"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+            const sportIcon = e.currentTarget.nextElementSibling;
+            if (sportIcon) {
+              (sportIcon as HTMLElement).style.display = 'block';
+            }
+          }}
+        />
+        <div className="w-6 h-6 hidden">
+          {getSportIcon(sportTitle)}
+        </div>
+      </>
+    );
   };
 
   // Calculate Last 10 record from resolved real bets only
@@ -1337,14 +1358,7 @@ export const BetsPage = () => {
                                 <div className="p-3 rounded-lg bg-muted/50">
                                   <div className="flex items-center gap-2 mb-2">
                                     <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
-                                      <img 
-                                        src={getTeamLogo(underdogTeam, game.sport_title)} 
-                                        alt={underdogTeam}
-                                        className="w-6 h-6 object-contain"
-                                        onError={(e) => {
-                                          e.currentTarget.style.display = 'none';
-                                        }}
-                                      />
+                                      {getTeamLogo(underdogTeam, game.sport_title)}
                                     </div>
                                     <span className="font-bold">{underdogTeam} {spreadText}</span>
                                   </div>
