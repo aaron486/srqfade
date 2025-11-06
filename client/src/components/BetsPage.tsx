@@ -954,9 +954,8 @@ export const BetsPage = () => {
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Content */}
-      <div className="relative overflow-hidden flex-1">
-        <ScrollArea className="h-full">
-          <div className="p-4 space-y-4">
+      <div className="relative flex-1 overflow-y-auto">
+        <div className="p-4 space-y-4">
           {/* Manual Bet Form */}
           {showBetForm && (
             <Card>
@@ -1545,8 +1544,7 @@ export const BetsPage = () => {
               )}
             </TabsContent>
           </Tabs>
-          </div>
-        </ScrollArea>
+        </div>
       </div>
 
       {/* Bet Confirmation Dialog */}
