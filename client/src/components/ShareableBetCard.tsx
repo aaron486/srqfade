@@ -926,61 +926,6 @@ export const ShareableBetCard = ({
                   </div>
                 </div>
 
-                {/* FADE Score Ranking - Fire to Ice Theme */}
-                {fadeScore !== undefined && (() => {
-                  const scoreColors = getFadeScoreColors(fadeScore);
-                  const tier = getFadeRanking(fadeScore);
-                  const animationClass = getFadeScoreAnimationClass(fadeScore);
-                  
-                  // Icon component mapping - Fire vs Ice
-                  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake : Flame;
-                  
-                  return (
-                    <div 
-                      className={`relative overflow-hidden p-4 rounded-xl border ${scoreColors.border} ${animationClass}`}
-                      style={{ 
-                        background: scoreColors.background,
-                        boxShadow: scoreColors.glow
-                      }}
-                    >
-                      <div className="relative flex items-center gap-4">
-                        {/* Score Display */}
-                        <div className="flex-shrink-0">
-                          <div className="text-center">
-                            <p className="text-xs text-white/60 uppercase tracking-wider mb-1">FADE Score</p>
-                            <div className={`text-4xl font-black ${scoreColors.text} flex items-center gap-2`}>
-                              <IconComponent className="w-8 h-8" />
-                              <span>{formatFadeScore(fadeScore)}</span>
-                            </div>
-                            <Badge variant="outline" className={`mt-1.5 ${scoreColors.text} border-current`}>
-                              {tier.tier}
-                            </Badge>
-                          </div>
-                        </div>
-                        
-                        {/* Divider */}
-                        <div className="w-px h-16 bg-white/20" />
-                        
-                        {/* AI Bettor Profile */}
-                        <div className="flex-1 min-w-0">
-                          {(() => {
-                            const profile = generateBettorProfile();
-                            return (
-                              <>
-                                <p className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                                  {profile.title}
-                                </p>
-                                <p className="text-xs text-white/70 leading-relaxed">
-                                  {profile.description}
-                                </p>
-                              </>
-                            );
-                          })()}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
 
                 {/* Bet Details Card - Unified */}
                 <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5 space-y-4">
@@ -1309,86 +1254,124 @@ export const ShareableBetCard = ({
               {/* Divider */}
               <div className="border-t border-border/40" />
 
-              {/* FADE Score Gauge */}
+              {/* FADE Score & Probability Analysis */}
               <Collapsible open={fadeScoreInfoOpen} onOpenChange={setFadeScoreInfoOpen}>
                 <CollapsibleTrigger asChild>
                   <button 
                     className="w-full relative overflow-hidden rounded-xl bg-gradient-to-br from-green-500/15 to-green-500/5 border border-green-500/30 p-3 hover-elevate transition-all"
                     data-testid="button-fade-score-info"
                   >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <p className="text-xs text-muted-foreground uppercase tracking-wide">FADE Score</p>
-                          <Info className="w-3 h-3 text-muted-foreground" />
+                    {(() => {
+                      // Calculate average probability for user's typical bet
+                      const userWins = betsList.filter(b => b.status === 'win').length;
+                      const userTotalBets = betsList.filter(b => b.status !== undefined && b.status !== 'pending').length;
+                      const avgOdds = bet.odds; // Use current bet odds as representative
+                      const probAnalysis = analyzeBetProbability(avgOdds, userWins, userTotalBets);
+                      
+                      return (
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <p className="text-xs text-muted-foreground uppercase tracking-wide">FADE Score</p>
+                                <Info className="w-3 h-3 text-muted-foreground" />
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <p className="text-3xl font-black text-green-500">
+                                  {formatFadeScore(fadeScore || 5.0)}
+                                </p>
+                                <Badge variant="outline" className="bg-background/50 text-[#22c55f]">
+                                  {getFadeRanking(fadeScore || 5.0).tier}
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                Last 10: {actualLast10.wins}W-{actualLast10.losses}L
+                              </p>
+                            </div>
+                            <div className="h-24 w-full">
+                              <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={fadeScoreHistoryData} margin={{ top: 5, right: 5, bottom: 20, left: 0 }}>
+                                  <defs>
+                                    <linearGradient id="fadeScoreGradient" x1="0" y1="0" x2="0" y2="1">
+                                      <stop offset="0%" stopColor="#22c55e" stopOpacity={0.3}/>
+                                      <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05}/>
+                                    </linearGradient>
+                                  </defs>
+                                  <XAxis 
+                                    dataKey="date"
+                                    tick={{ fill: '#9ca3af', fontSize: 8 }}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    angle={-45}
+                                    textAnchor="end"
+                                    height={40}
+                                  />
+                                  <YAxis 
+                                    domain={[0, 10]} 
+                                    hide={false}
+                                    tick={{ fill: '#9ca3af', fontSize: 9 }}
+                                    tickLine={false}
+                                    axisLine={false}
+                                    width={20}
+                                    ticks={[0, 5, 10]}
+                                  />
+                                  <Tooltip 
+                                    contentStyle={{ 
+                                      backgroundColor: 'rgba(0, 0, 0, 0.8)', 
+                                      border: '1px solid #22c55e',
+                                      borderRadius: '6px',
+                                      fontSize: '10px'
+                                    }}
+                                    labelStyle={{ color: '#22c55e', fontWeight: 'bold' }}
+                                    itemStyle={{ color: '#fff' }}
+                                  />
+                                  <Line 
+                                    type="monotone" 
+                                    dataKey="score" 
+                                    stroke="#22c55e" 
+                                    strokeWidth={3}
+                                    dot={{ fill: '#22c55e', r: 4, strokeWidth: 2, stroke: '#fff' }}
+                                    activeDot={{ r: 5, stroke: '#22c55e', strokeWidth: 2 }}
+                                  />
+                                  <Area 
+                                    type="monotone" 
+                                    dataKey="score" 
+                                    fill="url(#fadeScoreGradient)" 
+                                    stroke="none"
+                                  />
+                                </LineChart>
+                              </ResponsiveContainer>
+                            </div>
+                          </div>
+                          
+                          {/* Probability of Success Analysis */}
+                          <div className={`rounded-lg p-3 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border}`}>
+                            <p className="text-[9px] text-white/60 uppercase tracking-wider mb-2">Your Typical Pick Success Rate</p>
+                            <div className="flex items-center gap-3">
+                              <div className="text-center">
+                                <p className={`text-3xl font-black ${probAnalysis.colors.text}`}>
+                                  {probAnalysis.predictedProbability}%
+                                </p>
+                                <p className="text-[8px] text-white/50 uppercase tracking-wide mt-0.5">Success Rate</p>
+                              </div>
+                              <div className="w-px h-12 bg-white/20" />
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-white/90">
+                                  {probAnalysis.confidence}
+                                </p>
+                                <p className="text-[8px] text-white/50 uppercase tracking-wide mt-0.5">Confidence</p>
+                              </div>
+                              <div className="w-px h-12 bg-white/20" />
+                              <div className="flex-1">
+                                <p className="text-[9px] text-white/60 uppercase tracking-wider">Track Record</p>
+                                <p className="text-sm font-bold text-white">{userWins}W / {userTotalBets} Bets</p>
+                                <p className="text-[8px] text-white/50 mt-0.5">{userTotalBets > 0 ? ((userWins / userTotalBets) * 100).toFixed(1) : 0}% historical</p>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <p className="text-3xl font-black text-green-500">
-                            {formatFadeScore(fadeScore || 5.0)}
-                          </p>
-                          <Badge variant="outline" className="bg-background/50 text-[#22c55f]">
-                            {getFadeRanking(fadeScore || 5.0).tier}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          Last 10: {actualLast10.wins}W-{actualLast10.losses}L
-                        </p>
-                      </div>
-                      <div className="h-24 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <LineChart data={fadeScoreHistoryData} margin={{ top: 5, right: 5, bottom: 20, left: 0 }}>
-                            <defs>
-                              <linearGradient id="fadeScoreGradient" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#22c55e" stopOpacity={0.3}/>
-                                <stop offset="100%" stopColor="#22c55e" stopOpacity={0.05}/>
-                              </linearGradient>
-                            </defs>
-                            <XAxis 
-                              dataKey="date"
-                              tick={{ fill: '#9ca3af', fontSize: 8 }}
-                              tickLine={false}
-                              axisLine={false}
-                              angle={-45}
-                              textAnchor="end"
-                              height={40}
-                            />
-                            <YAxis 
-                              domain={[0, 10]} 
-                              hide={false}
-                              tick={{ fill: '#9ca3af', fontSize: 9 }}
-                              tickLine={false}
-                              axisLine={false}
-                              width={20}
-                              ticks={[0, 5, 10]}
-                            />
-                            <Tooltip 
-                              contentStyle={{ 
-                                backgroundColor: 'rgba(0, 0, 0, 0.8)', 
-                                border: '1px solid #22c55e',
-                                borderRadius: '6px',
-                                fontSize: '10px'
-                              }}
-                              labelStyle={{ color: '#22c55e', fontWeight: 'bold' }}
-                              itemStyle={{ color: '#fff' }}
-                            />
-                            <Line 
-                              type="monotone" 
-                              dataKey="score" 
-                              stroke="#22c55e" 
-                              strokeWidth={3}
-                              dot={{ fill: '#22c55e', r: 4, strokeWidth: 2, stroke: '#fff' }}
-                              activeDot={{ r: 5, stroke: '#22c55e', strokeWidth: 2 }}
-                            />
-                            <Area 
-                              type="monotone" 
-                              dataKey="score" 
-                              fill="url(#fadeScoreGradient)" 
-                              stroke="none"
-                            />
-                          </LineChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </div>
+                      );
+                    })()}
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="mt-2">
