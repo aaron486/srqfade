@@ -12,6 +12,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
+import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
+import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
 import { useAutoGenerateCardImage } from '@/hooks/useAutoGenerateCardImage';
@@ -1063,20 +1065,18 @@ export const ShareableBetCard = ({
                   <Button
                     onClick={() => onFade?.(currentBet)}
                     disabled={!onFade}
-                    size="lg"
-                    className="w-full h-16 bg-blue-500 hover:bg-blue-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-blue-500/50 drop-shadow-[0_0_15px_rgba(59,130,246,0.6)]"
+                    className="w-full h-16 p-0 overflow-hidden rounded-xl"
                     data-testid="button-fade"
                   >
-                    FADE
+                    <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
                   </Button>
                   <Button
                     onClick={() => onTail?.(currentBet)}
                     disabled={!onTail}
-                    size="lg"
-                    className="w-full h-16 bg-red-500 hover:bg-red-600 text-white font-black text-xl tracking-wider rounded-xl shadow-lg shadow-red-500/50 drop-shadow-[0_0_15px_rgba(239,68,68,0.6)]"
+                    className="w-full h-16 p-0 overflow-hidden rounded-xl"
                     data-testid="button-tail"
                   >
-                    TAIL
+                    <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                   </Button>
                 </div>
 
