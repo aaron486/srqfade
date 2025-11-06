@@ -933,7 +933,13 @@ export const ShareableBetCard = ({
                   const totalWins = last10Record?.wins || 0;
                   const likelihood = calculateLikelihoodToCash(displayBet.odds, totalWins, totalBets);
                   const confidenceLabel = getConfidenceLabel(likelihood.confidence);
-                  const synopsis = generateLikelihoodSynopsis(likelihood, displayBet.odds, displayBet.sport);
+                  const synopsis = generateLikelihoodSynopsis(
+                    likelihood, 
+                    displayBet.odds, 
+                    displayBet.sport,
+                    username || 'user',
+                    displayBet.event_name
+                  );
                   
                   return (
                     <div 
