@@ -17,6 +17,7 @@ import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
 import { useAutoGenerateCardImage } from '@/hooks/useAutoGenerateCardImage';
+import { analyzeBetProbability } from '@/lib/probabilityCalculator';
 
 interface WinPercentageData {
   month: string;
@@ -942,8 +943,39 @@ export const ShareableBetCard = ({
                         boxShadow: scoreColors.glow
                       }}
                     >
-                      {/* Gradient overlay */}
-                      <div className={`absolute inset-0 bg-gradient-to-r ${scoreColors.gradient} opacity-10`} />
+                      {/* Probability of Success - Data-Driven Prediction */}
+                      {(() => {
+                        // Calculate user's historical performance from all bets
+                        const userWins = betsList.filter(b => b.status === 'win').length;
+                        const userTotalBets = betsList.filter(b => b.status !== undefined && b.status !== 'pending').length;
+                        const probAnalysis = analyzeBetProbability(displayBet.odds, userWins, userTotalBets);
+                        
+                        return (
+                          <div className="absolute top-2 right-2 z-10">
+                            <div className={`rounded-lg p-2 ${probAnalysis.colors.bg} border ${probAnalysis.colors.border} backdrop-blur-sm`}>
+                              <div className="flex items-center gap-2">
+                                <div className="text-center">
+                                  <p className={`text-2xl font-black ${probAnalysis.colors.text}`}>
+                                    {probAnalysis.predictedProbability}%
+                                  </p>
+                                  <p className="text-[8px] text-white/60 uppercase tracking-wider">
+                                    Success Rate
+                                  </p>
+                                </div>
+                                <div className="w-px h-10 bg-white/20" />
+                                <div className="text-center">
+                                  <p className="text-lg font-bold text-white/90">
+                                    {probAnalysis.confidence}
+                                  </p>
+                                  <p className="text-[8px] text-white/60 uppercase tracking-wider">
+                                    Confidence
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
                       
                       <div className="relative flex items-center gap-4">
                         {/* Score Display */}
