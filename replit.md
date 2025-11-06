@@ -9,7 +9,9 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Card Structure**: Game header + LIVE score → Spread section → Totals section → Bookmaker info
   - **One Game at a Time**: Shows one game per view with Previous/Next navigation
   - **Visual Separation**: Border-top dividers separate each betting market within the card
-  - **Simplified Betting**: Clean stake controls and "Bet to Win $X" buttons for each market
+  - **TAIL/FADE Buttons**: Each market has FADE (blue/left - bet opposite) and TAIL (red/right - bet for) buttons
+  - **Smart Betting Logic**: Spread - TAIL bets underdog, FADE bets favorite; Totals - TAIL bets displayed pick, FADE bets opposite
+  - **Stake Controls**: Clean +/- buttons to adjust bet amount for each market independently
   - **Mobile-Optimized**: Scrollable single-card layout perfect for mobile betting
   - **Consistent Design**: Matches the My Bets tab's card-based approach for visual consistency
 - **FADE Brand Guidelines Implementation** (November 4, 2025): Official brand standards applied across the platform

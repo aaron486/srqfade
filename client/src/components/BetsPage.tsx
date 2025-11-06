@@ -1306,7 +1306,10 @@ export const BetsPage = () => {
                             const isAwayUnderdog = awaySpread && awaySpread.point != null && awaySpread.point > 0;
                             const underdogTeam = isAwayUnderdog ? game.away_team : game.home_team;
                             const underdogSpread = isAwayUnderdog ? awaySpread : homeSpread;
+                            const favoriteTeam = isAwayUnderdog ? game.home_team : game.away_team;
+                            const favoriteSpread = isAwayUnderdog ? homeSpread : awaySpread;
                             const spreadText = underdogSpread?.point && underdogSpread.point > 0 ? `+${underdogSpread.point}` : underdogSpread?.point;
+                            const favoriteSpreadText = favoriteSpread?.point && favoriteSpread.point < 0 ? favoriteSpread.point : favoriteSpread?.point;
                             const stakeAmount = getStakeAmount(game.id, 'spread');
                             
                             return (
@@ -1354,13 +1357,23 @@ export const BetsPage = () => {
                                     >
                                       <Plus className="w-3 h-3" />
                                     </Button>
+                                  </div>
+                                  <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
                                       size="sm"
-                                      className="ml-auto bg-gradient-to-r from-fade-ice to-blue-600"
-                                      onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
-                                      data-testid={`button-bet-spread-${game.id}`}
+                                      className="bg-gradient-to-r from-fade-ice to-blue-600"
+                                      onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpreadText}`, favoriteSpread?.price || 0, `Spread ${favoriteSpreadText}`)}
+                                      data-testid={`button-fade-spread-${game.id}`}
                                     >
-                                      Bet to Win ${calculateReturn(underdogSpread?.price || 0, stakeAmount).toFixed(0)}
+                                      FADE
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      className="bg-gradient-to-r from-fade-fire to-red-600"
+                                      onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
+                                      data-testid={`button-tail-spread-${game.id}`}
+                                    >
+                                      TAIL
                                     </Button>
                                   </div>
                                 </div>
@@ -1375,6 +1388,10 @@ export const BetsPage = () => {
                             const primaryBetType = over ? 'Over' : 'Under';
                             const primaryPoint = primaryBet?.point || 0;
                             const primaryOdds = primaryBet?.price || 0;
+                            const oppositeBet = over ? under : over;
+                            const oppositeBetType = over ? 'Under' : 'Over';
+                            const oppositePoint = oppositeBet?.point || 0;
+                            const oppositeOdds = oppositeBet?.price || 0;
                             
                             return (
                               <div className="pt-3 border-t">
@@ -1414,13 +1431,23 @@ export const BetsPage = () => {
                                     >
                                       <Plus className="w-3 h-3" />
                                     </Button>
+                                  </div>
+                                  <div className="mt-2 grid grid-cols-2 gap-2">
                                     <Button
                                       size="sm"
-                                      className="ml-auto bg-gradient-to-r from-fade-fire to-red-600"
-                                      onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
-                                      data-testid={`button-bet-totals-${game.id}`}
+                                      className="bg-gradient-to-r from-fade-ice to-blue-600"
+                                      onClick={() => handleQuickBet(game, `${oppositeBetType} ${oppositePoint}`, oppositeOdds, `Total ${oppositeBetType} ${oppositePoint}`)}
+                                      data-testid={`button-fade-totals-${game.id}`}
                                     >
-                                      Bet to Win ${calculateReturn(primaryOdds, stakeAmount).toFixed(0)}
+                                      FADE
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      className="bg-gradient-to-r from-fade-fire to-red-600"
+                                      onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
+                                      data-testid={`button-tail-totals-${game.id}`}
+                                    >
+                                      TAIL
                                     </Button>
                                   </div>
                                 </div>
