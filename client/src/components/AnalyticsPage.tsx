@@ -248,22 +248,88 @@ export const AnalyticsPage = () => {
           </p>
         </div>
 
-        {/* FADE Score Hero Card */}
+        {/* FADE Score Hero Card - Three Ring Design */}
         <Card 
           className="relative overflow-hidden bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-2 border-white/20 backdrop-blur-sm glow-fade"
         >
-          <CardContent className="relative p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2 mb-2">
-                  <Flame className="w-4 h-4 text-red-500" />
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Your FADE Score
-                  </p>
-                  <Snowflake className="w-4 h-4 text-blue-400" />
+          <CardContent className="relative p-8">
+            <div className="flex items-center justify-center gap-6">
+              {/* Real Bets Ring (Left) */}
+              <div className="flex flex-col items-center">
+                <div className="relative">
+                  <svg className="w-32 h-32 transform -rotate-90">
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="none"
+                      className="text-muted/10"
+                    />
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="none"
+                      strokeDasharray={`${(realWinRate / 100) * 352} 352`}
+                      className="text-green-500"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <DollarSign className="w-6 h-6 mb-1 text-green-500" />
+                    <p className="text-2xl font-black text-foreground">
+                      {realWinRate.toFixed(0)}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-5xl font-black fade-text-gradient">{fadeScore.toFixed(1)}</span>
+                <p className="text-xs text-muted-foreground mt-2 uppercase tracking-wide">Real Bets</p>
+              </div>
+
+              {/* FADE Score Ring (Center - Largest) */}
+              <div className="flex flex-col items-center">
+                <div className="relative">
+                  <svg className="w-48 h-48 transform -rotate-90">
+                    <circle
+                      cx="96"
+                      cy="96"
+                      r="84"
+                      stroke="currentColor"
+                      strokeWidth="12"
+                      fill="none"
+                      className="text-muted/10"
+                    />
+                    {/* Multi-color gradient ring */}
+                    <circle
+                      cx="96"
+                      cy="96"
+                      r="84"
+                      stroke="url(#fadeGradient)"
+                      strokeWidth="12"
+                      fill="none"
+                      strokeDasharray={`${(fadeScore / 10) * 528} 528`}
+                      strokeLinecap="round"
+                    />
+                    <defs>
+                      <linearGradient id="fadeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#FF0C00" />
+                        <stop offset="50%" stopColor="#FFD700" />
+                        <stop offset="100%" stopColor="#0060FF" />
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <div className="flex items-center gap-1 mb-1">
+                      <Flame className="w-4 h-4 text-fade-fire" />
+                      <Snowflake className="w-4 h-4 text-fade-ice" />
+                    </div>
+                    <p className="text-5xl font-black fade-text-gradient">
+                      {fadeScore.toFixed(1)}
+                    </p>
+                  </div>
                 </div>
                 <Badge 
                   variant="outline" 
@@ -272,14 +338,41 @@ export const AnalyticsPage = () => {
                   {tier.tier} • {tier.description}
                 </Badge>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground mb-1">Total Bets</p>
-                <p className="text-3xl font-black text-foreground">
-                  {bets.length}
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  placed
-                </p>
+
+              {/* Social Predictions Ring (Right) */}
+              <div className="flex flex-col items-center">
+                <div className="relative">
+                  <svg className="w-32 h-32 transform -rotate-90">
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="none"
+                      className="text-muted/10"
+                    />
+                    {/* Split ring: TAIL (fire) and FADE (ice) */}
+                    <circle
+                      cx="64"
+                      cy="64"
+                      r="56"
+                      stroke="currentColor"
+                      strokeWidth="8"
+                      fill="none"
+                      strokeDasharray={`${((tailWinRate + fadeWinRate) / 200) * 352} 352`}
+                      className="text-fade-fire"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    <Users className="w-6 h-6 mb-1 text-primary" />
+                    <p className="text-2xl font-black text-foreground">
+                      {((tailWinRate + fadeWinRate) / 2).toFixed(0)}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2 uppercase tracking-wide">Social</p>
               </div>
             </div>
           </CardContent>
