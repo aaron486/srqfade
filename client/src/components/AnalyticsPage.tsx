@@ -285,6 +285,188 @@ export const AnalyticsPage = () => {
           </CardContent>
         </Card>
 
+        {/* Bet Type Performance Breakdown */}
+        <Card className="relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-48 h-48 bg-green-500/5 rounded-full blur-3xl" />
+          <div className="absolute top-0 right-0 w-48 h-48 bg-fade-fire/5 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-0 w-48 h-48 bg-fade-ice/5 rounded-full blur-3xl" />
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              Bet Type Performance
+            </CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Compare your Real bets vs Social predictions
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4 relative">
+            {/* Three Column Comparison */}
+            <div className="grid grid-cols-3 gap-3">
+              {/* Real Bets */}
+              <div className="relative overflow-hidden rounded-xl border-2 border-green-500/30 bg-gradient-to-br from-green-500/10 to-green-600/5 p-4">
+                <div className="absolute top-0 right-0 w-16 h-16 bg-green-500/20 rounded-full blur-xl" />
+                <div className="relative space-y-3">
+                  <div className="flex items-center gap-2">
+                    <DollarSign className="w-4 h-4 text-green-500" />
+                    <h3 className="text-sm font-black text-green-500">REAL</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Actual wagers</p>
+                  
+                  {/* Stats */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs text-muted-foreground">Total</span>
+                      <span className="text-2xl font-black">{realBets.length}</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-green-500">Wins</span>
+                      <span className="text-sm font-bold text-green-500">{realWins}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-red-500">Losses</span>
+                      <span className="text-sm font-bold text-red-500">{realLosses}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Win %</span>
+                      <span className="text-sm font-bold text-green-500">{realWinRate.toFixed(0)}%</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Profit</span>
+                      <span className={`text-sm font-bold ${netProfit >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                        {netProfit >= 0 ? '+' : ''}${netProfit.toFixed(0)}
+                      </span>
+                    </div>
+                  </div>
+                  
+                  <Badge className="w-full justify-center bg-green-500/20 text-green-500 border-green-500/30 hover:bg-green-500/30">
+                    Affects P&L
+                  </Badge>
+                </div>
+              </div>
+
+              {/* TAIL Bets */}
+              <div className="relative overflow-hidden rounded-xl border-2 border-fade-fire/30 bg-gradient-to-br from-fade-fire/10 to-fade-fire/5 p-4">
+                <div className="absolute top-0 right-0 w-16 h-16 bg-fade-fire/20 rounded-full blur-xl" />
+                <div className="relative space-y-3">
+                  <div className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-fade-fire" />
+                    <h3 className="text-sm font-black text-fade-fire">TAIL</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Agree w/ pick</p>
+                  
+                  {/* Stats */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs text-muted-foreground">Total</span>
+                      <span className="text-2xl font-black">{tailBets.length}</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-green-500">Wins</span>
+                      <span className="text-sm font-bold text-green-500">{tailWins}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-red-500">Losses</span>
+                      <span className="text-sm font-bold text-red-500">{tailLosses}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Win %</span>
+                      <span className="text-sm font-bold text-fade-fire">{tailWinRate.toFixed(0)}%</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Profit</span>
+                      <span className="text-sm font-bold text-muted-foreground">—</span>
+                    </div>
+                  </div>
+                  
+                  <Badge className="w-full justify-center bg-fade-fire/20 text-fade-fire border-fade-fire/30 hover:bg-fade-fire/30">
+                    Social Only
+                  </Badge>
+                </div>
+              </div>
+
+              {/* FADE Bets */}
+              <div className="relative overflow-hidden rounded-xl border-2 border-fade-ice/30 bg-gradient-to-br from-fade-ice/10 to-fade-ice/5 p-4">
+                <div className="absolute top-0 right-0 w-16 h-16 bg-fade-ice/20 rounded-full blur-xl" />
+                <div className="relative space-y-3">
+                  <div className="flex items-center gap-2">
+                    <TrendingDown className="w-4 h-4 text-fade-ice" />
+                    <h3 className="text-sm font-black text-fade-ice">FADE</h3>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Bet opposite</p>
+                  
+                  {/* Stats */}
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-baseline">
+                      <span className="text-xs text-muted-foreground">Total</span>
+                      <span className="text-2xl font-black">{fadeBets.length}</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-green-500">Wins</span>
+                      <span className="text-sm font-bold text-green-500">{fadeWins}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-red-500">Losses</span>
+                      <span className="text-sm font-bold text-red-500">{fadeLosses}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Win %</span>
+                      <span className="text-sm font-bold text-fade-ice">{fadeWinRate.toFixed(0)}%</span>
+                    </div>
+                    <div className="h-px bg-border" />
+                    <div className="flex justify-between">
+                      <span className="text-xs text-muted-foreground">Profit</span>
+                      <span className="text-sm font-bold text-muted-foreground">—</span>
+                    </div>
+                  </div>
+                  
+                  <Badge className="w-full justify-center bg-fade-ice/20 text-fade-ice border-fade-ice/30 hover:bg-fade-ice/30">
+                    Social Only
+                  </Badge>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Insights */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Best Win Rate</span>
+                  {realWinRate >= tailWinRate && realWinRate >= fadeWinRate ? (
+                    <Badge variant="outline" className="text-green-500 border-green-500/50">
+                      <DollarSign className="w-3 h-3 mr-1" />
+                      Real ({realWinRate.toFixed(0)}%)
+                    </Badge>
+                  ) : tailWinRate >= fadeWinRate ? (
+                    <Badge variant="outline" className="text-fade-fire border-fade-fire/50">
+                      <TrendingUp className="w-3 h-3 mr-1" />
+                      Tail ({tailWinRate.toFixed(0)}%)
+                    </Badge>
+                  ) : (
+                    <Badge variant="outline" className="text-fade-ice border-fade-ice/50">
+                      <TrendingDown className="w-3 h-3 mr-1" />
+                      Fade ({fadeWinRate.toFixed(0)}%)
+                    </Badge>
+                  )}
+                </div>
+              </div>
+              
+              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">Total Activity</span>
+                  <Badge variant="outline">
+                    {bets.length} Predictions
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* ROI & Performance */}
         <Card className="relative overflow-hidden">
           <div className="absolute top-0 right-0 w-32 h-32 bg-green-500/10 rounded-full blur-3xl" />
