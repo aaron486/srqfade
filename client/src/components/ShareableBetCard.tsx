@@ -534,6 +534,72 @@ export const ShareableBetCard = ({
     }
   };
 
+  const handleDownloadBetslip = async () => {
+    if (!cardRef.current) {
+      toast({
+        title: "Card Not Ready",
+        description: "Please wait for the card to load",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsGeneratingImage(true);
+    setGenerationStatus('Preparing download...');
+
+    const wasMoreInfoOpen = moreInfoOpen;
+
+    try {
+      // Expand all collapsibles
+      setMoreInfoOpen(true);
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      setGenerationStatus('Creating image...');
+
+      // Dynamically import html2canvas
+      const html2canvas = (await import('html2canvas')).default;
+      
+      const canvas = await html2canvas(cardRef.current, {
+        backgroundColor: '#000000',
+        scale: 2,
+        logging: false,
+        useCORS: true,
+      });
+
+      setGenerationStatus('Downloading...');
+
+      // Convert to blob and download
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `fade-bet-${currentBet.sport}-${Date.now()}.png`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          toast({
+            title: "Download Complete!",
+            description: "Your bet card has been saved to your device",
+          });
+        }
+      }, 'image/png');
+    } catch (error) {
+      console.error('Download error:', error);
+      toast({
+        title: "Download Failed",
+        description: "Could not export bet card",
+        variant: "destructive",
+      });
+    } finally {
+      setMoreInfoOpen(wasMoreInfoOpen);
+      setIsGeneratingImage(false);
+      setGenerationStatus('');
+    }
+  };
+
   const handleDiscord = async () => {
     const betUrl = getBetUrl(currentBet);
     if (!betUrl) {
@@ -1487,7 +1553,7 @@ export const ShareableBetCard = ({
                   <Button 
                     onClick={handleShare}
                     size="lg"
-                    className="w-full gap-2 bg-gradient-to-r from-primary to-primary/80"
+                    className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
                     data-testid="button-share"
                   >
                     <Share2 className="h-5 w-5" />
@@ -1495,11 +1561,31 @@ export const ShareableBetCard = ({
                   </Button>
 
                   <Button 
+                    onClick={handleDownloadBetslip}
+                    disabled={isGeneratingImage}
+                    size="lg"
+                    className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
+                    data-testid="button-download-betslip"
+                  >
+                    {isGeneratingImage ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        {generationStatus || 'Exporting...'}
+                      </>
+                    ) : (
+                      <>
+                        <ImageIcon className="h-5 w-5" />
+                        Download Bet Card
+                      </>
+                    )}
+                  </Button>
+
+                  <Button 
                     onClick={handleGenerateCardImage}
                     disabled={isGeneratingImage || !bet.id}
                     variant="outline"
                     size="lg"
-                    className="w-full gap-2 border-accent text-accent hover:bg-accent hover:text-accent-foreground"
+                    className="w-full gap-2"
                     data-testid="button-generate-card"
                   >
                     {isGeneratingImage ? (

@@ -392,7 +392,7 @@ const BetStoriesBar = () => {
           <div className="h-full flex flex-col">
             <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
               <div className="flex items-center justify-between gap-4">
-                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
                   Share Your Pick
                 </DialogTitle>
                 {selectedBetToShare && (
@@ -405,7 +405,7 @@ const BetStoriesBar = () => {
                         description: "Click on a bet card and navigate to the Share tab to share your pick"
                       });
                     }}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 text-white font-bold hover:from-red-600 hover:via-purple-600 hover:to-blue-600 transition-all shadow-lg"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-gradient-to-r from-fade-fire to-fade-ice text-white font-bold hover:brightness-110 transition-all shadow-lg"
                     data-testid="button-share-pick-dialog"
                   >
                     <Share2 className="w-5 h-5" />
@@ -488,7 +488,7 @@ const BetStoriesBar = () => {
           <DialogContent className="w-screen h-screen max-w-none max-h-none p-0 m-0">
             <div className="h-full flex flex-col">
               <DialogHeader className="px-6 pt-6 pb-4 border-b border-border">
-                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-red-500 via-purple-500 to-blue-500 bg-clip-text text-transparent">
+                <DialogTitle className="text-3xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
                   Share Your Bet
                 </DialogTitle>
               </DialogHeader>
