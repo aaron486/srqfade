@@ -268,23 +268,10 @@ const BetStoriesBar = () => {
 
   return (
     <>
-      {/* Header */}
-      <div className="mb-4 px-2 flex items-center justify-between">
-        <h2 className="text-lg font-bold">Stories</h2>
-        <Button
-          onClick={() => setShowManualEntry(true)}
-          variant="outline"
-          size="sm"
-          className="flex items-center gap-2"
-          data-testid="button-manual-entry"
-        >
-          <Edit className="w-4 h-4" />
-          <span>Manual Entry</span>
-        </Button>
-      </div>
-      <div className="mb-6">
+      {/* Stories ScrollArea */}
+      <div className="py-3">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="flex gap-4 p-2">
+          <div className="flex gap-4 px-2">
             {/* Upload Bet Button */}
             <button
               onClick={() => setShowUpload(true)}
@@ -319,6 +306,18 @@ const BetStoriesBar = () => {
                 </div>
               </div>
               <span className="text-xs font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">Share Pick</span>
+            </button>
+
+            {/* Manual Entry Button */}
+            <button
+              onClick={() => setShowManualEntry(true)}
+              className="flex flex-col items-center gap-2 flex-shrink-0"
+              data-testid="button-manual-entry"
+            >
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire/20 to-fade-ice/20 border-2 border-primary/50 backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/30 hover:to-fade-ice/30 transition-all">
+                <Edit className="w-6 h-6 text-primary" />
+              </div>
+              <span className="text-xs font-bold text-primary">Manual</span>
             </button>
 
             {/* User Stories - Grouped by user like Instagram */}

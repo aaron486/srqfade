@@ -113,55 +113,49 @@ const Dashboard = () => {
       {/* Real-time bet settlement notifications */}
       <BetSettlementNotifier />
       
-      {/* App Header with Logo */}
-      <div className="flex-shrink-0 bg-black/95 backdrop-blur-lg border-b border-border/50">
-        <div className="flex items-center justify-between min-h-16 py-2 px-4">
-          {userProfile && (() => {
-            const score = Math.min(userProfile?.fade_score || 5.0, 10.0);
-            const { tier, color, percentile } = getFadeTier(score);
-            return (
-              <button
-                onClick={() => setShowFadeScoreInfo(true)}
-                className="relative flex flex-col gap-1.5 px-4 py-3 rounded-xl bg-gradient-to-br from-fade-fire/10 to-fade-ice/10 border-2 border-white/20 backdrop-blur-sm hover:from-fade-fire/20 hover:to-fade-ice/20 transition-all active:scale-95"
-                data-testid="badge-dashboard-fade-score"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <img src={fadeLogo} alt="FADE" className="h-4" />
-                  <div className="flex items-center gap-1.5">
+      {/* Stories Bar - Hidden for profile and analytics views */}
+      {activeView !== 'profile' && activeView !== 'analytics' && (
+        <div className="flex-shrink-0">
+          <BetStoriesBar />
+        </div>
+      )}
+      
+      {/* FADE Score Bar - Full width bar underneath stories */}
+      <div className="flex-shrink-0 bg-gradient-to-r from-fade-fire to-fade-ice p-[2px]">
+        <div className="bg-background px-4 py-3">
+          <div className="flex items-center justify-between">
+            {userProfile && (() => {
+              const score = Math.min(userProfile?.fade_score || 5.0, 10.0);
+              const { tier, color, percentile } = getFadeTier(score);
+              return (
+                <button
+                  onClick={() => setShowFadeScoreInfo(true)}
+                  className="flex items-center gap-3"
+                  data-testid="badge-dashboard-fade-score"
+                >
+                  <img src={fadeLogo} alt="FADE" className="h-6" />
+                  <div className="flex items-center gap-2">
                     <Flame className="w-4 h-4 text-fade-fire" />
                     <Snowflake className="w-4 h-4 text-fade-ice" />
                   </div>
-                </div>
-                <div className="flex items-center gap-2">
+                  <div className="h-6 w-px bg-white/20" />
                   <span className={`text-sm font-bold ${color}`}>{tier}</span>
-                  <span className="text-white/50 text-sm">•</span>
                   <span className="text-2xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
                     {score.toFixed(1)}
                   </span>
-                </div>
-                <div className="text-xs text-primary font-bold">
-                  {percentile} amongst all bettors
-                </div>
-              </button>
-            );
-          })()}
-          <img 
-            src={fadeLogo} 
-            alt="FADE" 
-            className="h-8"
-            data-testid="img-logo-dashboard"
-          />
-        </div>
-      </div>
-      
-      {/* Top Bars - Stories - Hidden for profile and analytics views */}
-      {activeView !== 'profile' && activeView !== 'analytics' && (
-        <div className="flex-shrink-0 bg-gradient-to-r from-fade-fire to-fade-ice p-[2px]">
-          <div className="bg-background">
-            <BetStoriesBar />
+                  <span className="text-xs text-muted-foreground">{percentile}</span>
+                </button>
+              );
+            })()}
+            <img 
+              src={fadeLogo} 
+              alt="FADE" 
+              className="h-6 opacity-50"
+              data-testid="img-logo-dashboard"
+            />
           </div>
         </div>
-      )}
+      </div>
 
       {/* Full Screen Content Area */}
       <main className="flex-1 overflow-hidden">
