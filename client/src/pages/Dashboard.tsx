@@ -23,11 +23,11 @@ const Dashboard = () => {
   const [showFadeScoreInfo, setShowFadeScoreInfo] = useState(false);
   
   const getFadeTier = (score: number): { tier: string; color: string; percentile: string } => {
-    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400', percentile: 'Top 1%' };
-    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400', percentile: 'Top 10%' };
-    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400', percentile: 'Top 30%' };
-    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400', percentile: 'Top 70%' };
-    return { tier: 'Cold', color: 'text-cyan-400', percentile: 'Bottom 30%' };
+    if (score >= 9.6) return { tier: 'Elite', color: 'text-yellow-400', percentile: 'Top 1% of all Bettors' };
+    if (score >= 8.6) return { tier: 'Sharp', color: 'text-blue-400', percentile: 'Top 10% of all Bettors' };
+    if (score >= 7.0) return { tier: 'Hot', color: 'text-orange-400', percentile: 'Top 30% of all Bettors' };
+    if (score >= 4.0) return { tier: 'Active', color: 'text-slate-400', percentile: 'Top 70% of all Bettors' };
+    return { tier: 'Cold', color: 'text-cyan-400', percentile: 'Bottom 30% of all Bettors' };
   };
   const [selectedBet, setSelectedBet] = useState<{
     sport: string;
@@ -143,7 +143,7 @@ const Dashboard = () => {
                   <span className="text-2xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
                     {score.toFixed(1)}
                   </span>
-                  <span className="text-xs text-muted-foreground">{percentile}</span>
+                  <span className="text-xs text-muted-foreground">Top {percentile} of all Bettors</span>
                 </button>
               );
             })()}
