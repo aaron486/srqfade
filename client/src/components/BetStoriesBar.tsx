@@ -290,24 +290,6 @@ const BetStoriesBar = () => {
               <span className="text-xs font-bold text-primary">Upload Bet</span>
             </button>
 
-            {/* Share Your Pick Button */}
-            <button
-              onClick={() => {
-                loadUserBets();
-                setShowSharePick(true);
-              }}
-              className="flex flex-col items-center gap-2 flex-shrink-0"
-              data-testid="button-share-pick"
-            >
-              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire to-fade-ice border-2 border-primary backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/90 hover:to-fade-ice/90 transition-all shadow-lg">
-                <Share2 className="w-6 h-6 text-white" />
-                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-lg">
-                  <Receipt className="w-3.5 h-3.5 text-primary" />
-                </div>
-              </div>
-              <span className="text-xs font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">Share Pick</span>
-            </button>
-
             {/* Manual Entry Button */}
             <button
               onClick={() => setShowManualEntry(true)}
@@ -345,6 +327,24 @@ const BetStoriesBar = () => {
                 </span>
               </button>
             ))}
+
+            {/* Share Your Pick Button - Positioned at the right */}
+            <button
+              onClick={() => {
+                loadUserBets();
+                setShowSharePick(true);
+              }}
+              className="flex flex-col items-center gap-2 flex-shrink-0"
+              data-testid="button-share-pick"
+            >
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-fade-fire to-fade-ice border-2 border-primary backdrop-blur-sm flex items-center justify-center hover:from-fade-fire/90 hover:to-fade-ice/90 transition-all shadow-lg">
+                <Share2 className="w-6 h-6 text-white" />
+                <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-white rounded-full flex items-center justify-center shadow-lg">
+                  <Receipt className="w-3.5 h-3.5 text-primary" />
+                </div>
+              </div>
+              <span className="text-xs font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">Share Pick</span>
+            </button>
           </div>
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
