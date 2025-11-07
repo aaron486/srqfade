@@ -387,10 +387,9 @@ export const BetsPage = () => {
   const loadGames = async () => {
     setLoading(true);
     try {
-      // Request all supported sports: NFL, NBA, College Football
-      // The Edge Function will return games from all these leagues
+      // Request upcoming games from all supported sports (NFL, NBA, College Football)
       const { data, error } = await supabase.functions.invoke('get-betting-odds', {
-        body: { sport: 'all' }
+        body: { sport: 'upcoming' }
       });
 
       if (error) {
