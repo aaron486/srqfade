@@ -352,6 +352,9 @@ export const BetsPage = () => {
   
   // Filter for My Bets tab
   const [betStatusFilter, setBetStatusFilter] = useState<'all' | 'win' | 'loss' | 'pending'>('all');
+  
+  // Flash animation state
+  const [flashColor, setFlashColor] = useState<'green' | 'red' | null>(null);
 
   useEffect(() => {
     loadGames();
@@ -654,7 +657,7 @@ export const BetsPage = () => {
     }
   };
 
-  const handleQuickBet = async (game: Game, selection: string, odds: number, market: string) => {
+  const handleQuickBet = async (game: Game, selection: string, odds: number, market: string, betType: 'tail' | 'fade') => {
     if (!user) {
       toast({
         title: 'Sign in required',
@@ -664,13 +667,17 @@ export const BetsPage = () => {
       return;
     }
 
+    // Trigger full-screen flash animation
+    setFlashColor(betType === 'tail' ? 'green' : 'red');
+
     try {
       console.log('[BetsPage] Creating quick bet...', {
         sport: game.sport_title,
         event: `${game.away_team} @ ${game.home_team}`,
         selection,
         odds,
-        market
+        market,
+        betType
       });
 
       // Create bet directly in Supabase
@@ -699,6 +706,7 @@ export const BetsPage = () => {
           hint: error.hint,
           code: error.code
         });
+        setFlashColor(null); // Clear flash on error
         toast({
           title: 'Error',
           description: error.message || 'Failed to place bet. Please try again.',
@@ -718,15 +726,17 @@ export const BetsPage = () => {
       loadUserBets();
       loadAllBets();
 
-      // Smooth animated transition to next game after short delay
+      // Clear flash and navigate to next game after animation completes
       const totalGames = filteredGames.length;
-      if (currentGameIndex < totalGames - 1) {
-        setTimeout(() => {
+      setTimeout(() => {
+        setFlashColor(null);
+        if (currentGameIndex < totalGames - 1) {
           setCurrentGameIndex(currentGameIndex + 1);
-        }, 600); // 600ms delay for smooth feel
-      }
+        }
+      }, 800); // 800ms for full flash animation
     } catch (error: any) {
       console.error('[BetsPage] Error creating quick bet:', error);
+      setFlashColor(null); // Clear flash on error
       toast({
         title: 'Error',
         description: error?.message || 'Failed to place bet. Please try again.',
@@ -1729,7 +1739,7 @@ export const BetsPage = () => {
                                     <Button
                                       size="lg"
                                       className="h-12 p-0 overflow-hidden"
-                                      onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpreadText}`, favoriteSpread?.price || 0, `Spread ${favoriteSpreadText}`)}
+                                      onClick={() => handleQuickBet(game, `${favoriteTeam} ${favoriteSpreadText}`, favoriteSpread?.price || 0, `Spread ${favoriteSpreadText}`, 'fade')}
                                       data-testid={`button-fade-spread-${game.id}`}
                                     >
                                       <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
@@ -1737,7 +1747,7 @@ export const BetsPage = () => {
                                     <Button
                                       size="lg"
                                       className="h-12 p-0 overflow-hidden"
-                                      onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`)}
+                                      onClick={() => handleQuickBet(game, `${underdogTeam} ${spreadText}`, underdogSpread?.price || 0, `Spread ${spreadText}`, 'tail')}
                                       data-testid={`button-tail-spread-${game.id}`}
                                     >
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
@@ -1837,7 +1847,7 @@ export const BetsPage = () => {
                                     <Button
                                       size="lg"
                                       className="h-12 p-0 overflow-hidden"
-                                      onClick={() => handleQuickBet(game, `${oppositeBetType} ${oppositePoint}`, oppositeOdds, `Total ${oppositeBetType} ${oppositePoint}`)}
+                                      onClick={() => handleQuickBet(game, `${oppositeBetType} ${oppositePoint}`, oppositeOdds, `Total ${oppositeBetType} ${oppositePoint}`, 'fade')}
                                       data-testid={`button-fade-totals-${game.id}`}
                                     >
                                       <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
@@ -1845,7 +1855,7 @@ export const BetsPage = () => {
                                     <Button
                                       size="lg"
                                       className="h-12 p-0 overflow-hidden"
-                                      onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`)}
+                                      onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`, 'tail')}
                                       data-testid={`button-tail-totals-${game.id}`}
                                     >
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
@@ -2042,6 +2052,20 @@ export const BetsPage = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Full-Screen Flash Animation */}
+      {flashColor && (
+        <div 
+          className={`fixed inset-0 z-[9999] pointer-events-none animate-in fade-in zoom-in-95 duration-300 ${
+            flashColor === 'green' 
+              ? 'bg-green-500/80' 
+              : 'bg-red-500/80'
+          }`}
+          style={{
+            animation: 'flash 800ms ease-in-out'
+          }}
+        />
+      )}
     </div>
   );
 };
