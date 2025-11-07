@@ -406,6 +406,13 @@ export const BetsPage = () => {
       if (data?.events && data.events.length > 0) {
         // Transform scores from API format [{name, score}] to our format {home_score, away_score}
         const transformedGames = data.events.map((game: any) => {
+          // Fix commence_time: Odds API returns Unix timestamps in SECONDS, but JavaScript expects MILLISECONDS
+          let fixedCommenceTime = game.commence_time;
+          if (typeof game.commence_time === 'number' || (typeof game.commence_time === 'string' && !isNaN(Number(game.commence_time)))) {
+            // Convert seconds to milliseconds, then to ISO string
+            fixedCommenceTime = new Date(Number(game.commence_time) * 1000).toISOString();
+          }
+          
           if (game.scores && Array.isArray(game.scores) && game.scores.length === 2) {
             // API returns scores as array with 2 entries - match by position or name
             let homeScore, awayScore;
@@ -431,6 +438,7 @@ export const BetsPage = () => {
               const { scores: _, ...gameWithoutScores } = game;
               return {
                 ...gameWithoutScores,
+                commence_time: fixedCommenceTime,
                 scores: {
                   home_score: homeScore,
                   away_score: awayScore
@@ -442,7 +450,10 @@ export const BetsPage = () => {
           }
           // No scores or invalid format - explicitly remove scores property to maintain type safety
           const { scores: _, ...gameWithoutScores } = game;
-          return gameWithoutScores;
+          return {
+            ...gameWithoutScores,
+            commence_time: fixedCommenceTime
+          };
         });
         
         setGames(transformedGames);
