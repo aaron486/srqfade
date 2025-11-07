@@ -4,6 +4,12 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Live Score Auto-Refresh** (November 7, 2025): Automatic polling for live game scores
+  - **30-Second Refresh**: Scores update every 30 seconds during live games
+  - **Smart Polling**: Only polls when live games are detected
+  - **Auto-Cleanup**: Stops polling when no live games or user leaves page
+  - **Always Visible**: Score box shows "Updating..." when scores aren't available yet
+  - **Resource Efficient**: No unnecessary API calls for non-live games
 - **Games Tab Sport Filter** (November 7, 2025): Added ability to filter games by sport
   - **Sport Selector**: Dropdown to filter by specific sport or view all sports
   - **Dynamic Game Count**: Shows number of games for selected sport filter

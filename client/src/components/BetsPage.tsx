@@ -354,6 +354,23 @@ export const BetsPage = () => {
     loadUserBets();
     loadAllBets();
   }, [user]);
+
+  // Auto-refresh live games every 30 seconds
+  useEffect(() => {
+    // Check if there are any live games
+    const hasLiveGames = games.some(game => isGameLive(game.commence_time));
+    
+    if (!hasLiveGames) return;
+
+    // Set up interval to refresh games
+    const interval = setInterval(() => {
+      console.log('[BetsPage] Auto-refreshing live game scores...');
+      loadGames();
+    }, 30000); // 30 seconds
+
+    // Cleanup interval on unmount or when no more live games
+    return () => clearInterval(interval);
+  }, [games]);
   
   // Helper to get stake amount for a specific game+bet type
   const getStakeKey = (gameId: string, betType: string) => `${gameId}-${betType}`;
