@@ -54,6 +54,17 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Animated Backgrounds**: Pulsing gradient overlays, glow effects, smooth spring physics interactions (stiffness: 400, damping: 25)
   - **Hero Section**: Large confidence meter + recommendation badge + quick stats (risk/odds) in single viewport
   - **Information Architecture**: Quick Take → Value Assessment → Key Factors → Dashboard sequence for optimal comprehension
+- **Personalized Betting Profile Share Page** (November 7, 2025): Transformed share page into personal betting identity card
+  - **Profile Header**: Avatar (20×20), display name, username with animated pulsing glow background
+  - **Quick Stats Grid**: FADE Score (gradient Trophy icon), Win Rate %, W-L Record in glassmorphic cards
+  - **Editable Bio Section**: 200-char betting philosophy/tagline with edit/save/cancel controls, character counter
+  - **Glassmorphic Bio Display**: Frosted glass card with backdrop-blur when not editing, gradient border
+  - **Achievement Badges**: Conditional rendering of Win/Loss Streak (if >0), Sport Specialist (most successful sport), Veteran (≥50 total bets)
+  - **Staggered Entrance Animations**: Sequential 0.2s, 0.3s, 0.4s delays for smooth reveal
+  - **Bio Save & Refresh**: Updates Supabase profiles table, calls refreshProfile() for immediate context sync
+  - **Premium Typography**: Bold UPPERCASE section labels with tracking-wide, gradient accent colors
+  - **AuthContext Enhancement**: Exposed refreshProfile() function to allow components to refresh user data after mutations
+  - **Share Integration**: Personal profile appears above share buttons, making cards feel like social credentials
 - **Enhanced My Bets Tab** (November 7, 2025): Redesigned bet history for maximum clarity
   - **Summary Dashboard**: Shows wins, losses, pending bets, and win rate at a glance
   - **Clickable Filters**: Click any stat (Wins/Losses/Pending) to filter bet list to that status
