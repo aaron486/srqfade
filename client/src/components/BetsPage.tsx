@@ -387,8 +387,10 @@ export const BetsPage = () => {
   const loadGames = async () => {
     setLoading(true);
     try {
+      // Request all supported sports: NFL, NBA, College Football
+      // The Edge Function will return games from all these leagues
       const { data, error } = await supabase.functions.invoke('get-betting-odds', {
-        body: { sport: 'upcoming' }
+        body: { sport: 'all' }
       });
 
       if (error) {
@@ -461,18 +463,33 @@ export const BetsPage = () => {
         
         // Log first few game times for debugging
         const now = new Date();
-        transformedGames.slice(0, 3).forEach((game: any) => {
+        console.log('[BetsPage] Current time:', now.toISOString());
+        transformedGames.slice(0, 5).forEach((game: any) => {
           const gameDate = new Date(game.commence_time);
           const diffMs = gameDate.getTime() - now.getTime();
           const diffMins = Math.floor(diffMs / 60000);
+          const diffHours = Math.floor(diffMins / 60);
           console.log('[Game Time Debug]', {
             teams: `${game.away_team} @ ${game.home_team}`,
+            sport: game.sport_title,
             commenceTime: game.commence_time,
+            commenceDate: gameDate.toISOString(),
+            hoursUntilStart: diffHours,
             minutesUntilStart: diffMins,
             isInPast: diffMins < 0,
             isLive: diffMins < 0 && diffMins >= -240,
             isUpcoming: diffMins > 0
           });
+        });
+        
+        // Summary
+        const upcomingCount = transformedGames.filter((g: any) => isGameUpcoming(g.commence_time)).length;
+        const liveCount = transformedGames.filter((g: any) => isGameLive(g.commence_time)).length;
+        console.log('[BetsPage] Game Summary:', {
+          total: transformedGames.length,
+          upcoming: upcomingCount,
+          live: liveCount,
+          pastFinished: transformedGames.length - upcomingCount - liveCount
         });
       } else {
         console.log('[BetsPage] No events in response');
