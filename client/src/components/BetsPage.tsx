@@ -1263,13 +1263,19 @@ export const BetsPage = () => {
                             )}
                           </div>
                           
-                          {gameLive && game.scores && (
+                          {gameLive && (
                             <div className="p-2 rounded-lg bg-red-500/10 border border-red-500/30">
                               <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold text-red-500">LIVE SCORE</span>
-                                <span className="text-lg font-black">
-                                  {game.scores.away_score} - {game.scores.home_score}
-                                </span>
+                                {game.scores ? (
+                                  <span className="text-lg font-black">
+                                    {game.scores.away_score} - {game.scores.home_score}
+                                  </span>
+                                ) : (
+                                  <span className="text-sm font-semibold text-red-500/70 animate-pulse">
+                                    Updating...
+                                  </span>
+                                )}
                               </div>
                             </div>
                           )}
