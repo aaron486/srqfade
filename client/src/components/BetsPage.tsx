@@ -353,7 +353,7 @@ export const BetsPage = () => {
   // Filter for My Bets tab
   const [betStatusFilter, setBetStatusFilter] = useState<'all' | 'win' | 'loss' | 'pending'>('all');
   
-  // Flash animation state (Ice Blue for TAIL, Fire Red for FADE)
+  // Flash animation state (Fire Red for TAIL, Ice Blue for FADE)
   const [flashColor, setFlashColor] = useState<'blue' | 'red' | null>(null);
 
   useEffect(() => {
@@ -667,8 +667,8 @@ export const BetsPage = () => {
       return;
     }
 
-    // Trigger full-screen flash animation (Ice Blue for TAIL, Fire Red for FADE)
-    setFlashColor(betType === 'tail' ? 'blue' : 'red');
+    // Trigger full-screen flash animation (Fire Red for TAIL, Ice Blue for FADE)
+    setFlashColor(betType === 'tail' ? 'red' : 'blue');
 
     try {
       console.log('[BetsPage] Creating quick bet...', {
