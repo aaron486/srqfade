@@ -387,12 +387,26 @@ export const BetsPage = () => {
   const loadGames = async () => {
     setLoading(true);
     try {
-      // Request upcoming games from all supported sports (NFL, NBA, College Football)
-      const { data, error } = await supabase.functions.invoke('get-betting-odds', {
-        body: { sport: 'upcoming' }
-      });
+      // Request games from NFL, NBA, and College Football
+      // We'll fetch from multiple sports and combine them
+      const sports = ['americanfootball_nfl', 'basketball_nba', 'americanfootball_ncaaf'];
+      
+      const allGames: any[] = [];
+      
+      for (const sport of sports) {
+        const { data, error } = await supabase.functions.invoke('get-betting-odds', {
+          body: { sport }
+        });
+        
+        if (!error && data?.events) {
+          allGames.push(...data.events);
+        }
+      }
+      
+      const data = { events: allGames };
+      const error = allGames.length === 0 ? { message: 'No games found' } : null;
 
-      if (error) {
+      if (error && allGames.length === 0) {
         console.error('Error loading games:', error);
         setGames([]);
         setLoading(false);
