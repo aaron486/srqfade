@@ -4,6 +4,14 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. Its core loop focuses on proving user engagement through sharing and interaction with friends' betting picks. The platform aims to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Repositioned AI Bet Analysis** (November 7, 2025): Strategic UX redesign to drive engagement with AI insights
+  - **Flow Optimization**: Analysis → Stake → Actions sequence guides informed decision-making
+  - **Above-the-Fold Placement**: AI analysis now appears BEFORE stake controls and action buttons
+  - **Premium Preview State**: Collapsed card shows confidence % and recommendation badge to entice engagement
+  - **Auto-Loading**: Analysis fetches immediately on game view for instant access to insights
+  - **Enhanced Visuals**: Gradient backgrounds, glow effects, hover states, and clear information hierarchy
+  - **Collapsible Design**: Users can expand for full analysis or collapse back to preview
+  - **Works for All Markets**: Consistent experience for both Spread and Totals betting markets
 - **Immersive TAIL/FADE Flash Animation** (November 7, 2025): Addictive full-screen animations for bet placement
   - **Full-Screen Logo Flash**: Official TAIL/FADE logos explode onto screen in brand colors
   - **Multi-Layer Animation**: Explosive scale-up, rotation wobble, glowing halo, particle burst
