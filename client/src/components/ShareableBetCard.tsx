@@ -710,7 +710,19 @@ export const ShareableBetCard = ({
     });
   };
 
-  // Swipe gesture handlers
+  // Haptic feedback for mobile devices
+  const triggerHaptic = (style: 'light' | 'medium' | 'heavy' = 'light') => {
+    if ('vibrate' in navigator) {
+      const patterns = {
+        light: [10],
+        medium: [20],
+        heavy: [30],
+      };
+      navigator.vibrate(patterns[style]);
+    }
+  };
+
+  // Swipe gesture handlers with haptic feedback
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStart(e.targetTouches[0].clientX);
   };
@@ -728,9 +740,11 @@ export const ShareableBetCard = ({
 
     if (isLeftSwipe && currentPage < totalPages - 1) {
       setCurrentPage(currentPage + 1);
+      triggerHaptic('light'); // Haptic feedback on swipe
     }
     if (isRightSwipe && currentPage > 0) {
       setCurrentPage(currentPage - 1);
+      triggerHaptic('light'); // Haptic feedback on swipe
     }
 
     setTouchStart(0);
@@ -1668,67 +1682,75 @@ export const ShareableBetCard = ({
                 </div>
 
                 <div className="space-y-3">
-                  <Button 
-                    onClick={handleShare}
-                    size="lg"
-                    className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
-                    data-testid="button-share"
-                  >
-                    <Share2 className="h-5 w-5" />
-                    Share Now
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleShare(); triggerHaptic('medium'); }}
+                      size="lg"
+                      className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
+                      data-testid="button-share"
+                    >
+                      <Share2 className="h-5 w-5" />
+                      Share Now
+                    </Button>
+                  </motion.div>
 
-                  <Button 
-                    onClick={handleDownloadBetslip}
-                    disabled={isGeneratingImage}
-                    size="lg"
-                    className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
-                    data-testid="button-download-betslip"
-                  >
-                    {isGeneratingImage ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        {generationStatus || 'Exporting...'}
-                      </>
-                    ) : (
-                      <>
-                        <ImageIcon className="h-5 w-5" />
-                        Download Bet Card
-                      </>
-                    )}
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleDownloadBetslip(); triggerHaptic('medium'); }}
+                      disabled={isGeneratingImage}
+                      size="lg"
+                      className="w-full gap-2 bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110"
+                      data-testid="button-download-betslip"
+                    >
+                      {isGeneratingImage ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          {generationStatus || 'Exporting...'}
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="h-5 w-5" />
+                          Download Bet Card
+                        </>
+                      )}
+                    </Button>
+                  </motion.div>
 
-                  <Button 
-                    onClick={handleGenerateCardImage}
-                    disabled={isGeneratingImage || !bet.id}
-                    variant="outline"
-                    size="lg"
-                    className="w-full gap-2"
-                    data-testid="button-generate-card"
-                  >
-                    {isGeneratingImage ? (
-                      <>
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        {generationStatus || 'Generating...'}
-                      </>
-                    ) : (
-                      <>
-                        <ImageIcon className="h-5 w-5" />
-                        Generate Preview Image
-                      </>
-                    )}
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleGenerateCardImage(); triggerHaptic('light'); }}
+                      disabled={isGeneratingImage || !bet.id}
+                      variant="outline"
+                      size="lg"
+                      className="w-full gap-2"
+                      data-testid="button-generate-card"
+                    >
+                      {isGeneratingImage ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          {generationStatus || 'Generating...'}
+                        </>
+                      ) : (
+                        <>
+                          <ImageIcon className="h-5 w-5" />
+                          Generate Preview Image
+                        </>
+                      )}
+                    </Button>
+                  </motion.div>
                 
-                <Button 
-                  onClick={handleCopy}
-                  variant="outline"
-                  size="lg" 
-                  className="w-full gap-2"
-                  data-testid="button-copy-link"
-                >
-                  <Copy className="h-5 w-5" />
-                  Copy Link
-                </Button>
+                <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                  <Button 
+                    onClick={() => { handleCopy(); triggerHaptic('light'); }}
+                    variant="outline"
+                    size="lg" 
+                    className="w-full gap-2"
+                    data-testid="button-copy-link"
+                  >
+                    <Copy className="h-5 w-5" />
+                    Copy Link
+                  </Button>
+                </motion.div>
               </div>
 
               <div>
@@ -1736,45 +1758,53 @@ export const ShareableBetCard = ({
                   Share to Platform
                 </p>
                 <div className="grid grid-cols-2 gap-3">
-                  <Button 
-                    onClick={handleSMS}
-                    variant="outline" 
-                    className="w-full gap-2 h-16 flex-col hover-elevate"
-                    data-testid="button-imessage"
-                  >
-                    <MessageCircle className="h-5 w-5" />
-                    <span className="text-xs">iMessage</span>
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleSMS(); triggerHaptic('light'); }}
+                      variant="outline" 
+                      className="w-full gap-2 h-16 flex-col hover-elevate"
+                      data-testid="button-imessage"
+                    >
+                      <MessageCircle className="h-5 w-5" />
+                      <span className="text-xs">iMessage</span>
+                    </Button>
+                  </motion.div>
                   
-                  <Button 
-                    onClick={handleInstagram}
-                    variant="outline" 
-                    className="w-full gap-2 h-16 flex-col hover-elevate"
-                    data-testid="button-instagram"
-                  >
-                    <FaInstagram className="h-5 w-5" />
-                    <span className="text-xs">Instagram</span>
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleInstagram(); triggerHaptic('light'); }}
+                      variant="outline" 
+                      className="w-full gap-2 h-16 flex-col hover-elevate"
+                      data-testid="button-instagram"
+                    >
+                      <FaInstagram className="h-5 w-5" />
+                      <span className="text-xs">Instagram</span>
+                    </Button>
+                  </motion.div>
                   
-                  <Button 
-                    onClick={handleTwitter}
-                    variant="outline" 
-                    className="w-full gap-2 h-16 flex-col hover-elevate"
-                    data-testid="button-twitter"
-                  >
-                    <FaXTwitter className="h-5 w-5" />
-                    <span className="text-xs">X (Twitter)</span>
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleTwitter(); triggerHaptic('light'); }}
+                      variant="outline" 
+                      className="w-full gap-2 h-16 flex-col hover-elevate"
+                      data-testid="button-twitter"
+                    >
+                      <FaXTwitter className="h-5 w-5" />
+                      <span className="text-xs">X (Twitter)</span>
+                    </Button>
+                  </motion.div>
                   
-                  <Button 
-                    onClick={handleDiscord}
-                    variant="outline" 
-                    className="w-full gap-2 h-16 flex-col hover-elevate"
-                    data-testid="button-discord"
-                  >
-                    <Send className="h-5 w-5" />
-                    <span className="text-xs">Discord</span>
-                  </Button>
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} transition={{ type: "spring", stiffness: 400, damping: 25 }}>
+                    <Button 
+                      onClick={() => { handleDiscord(); triggerHaptic('light'); }}
+                      variant="outline" 
+                      className="w-full gap-2 h-16 flex-col hover-elevate"
+                      data-testid="button-discord"
+                    >
+                      <Send className="h-5 w-5" />
+                      <span className="text-xs">Discord</span>
+                    </Button>
+                  </motion.div>
                 </div>
               </div>
 
