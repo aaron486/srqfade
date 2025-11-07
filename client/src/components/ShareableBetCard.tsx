@@ -1779,10 +1779,10 @@ export const ShareableBetCard = ({
           {isRealBet && (
             <div className="w-full h-full flex-shrink-0 p-2 sm:p-4">
               <Card className="flex flex-col h-full border-0 bg-gradient-to-br from-background via-fade-ice/5 to-background">
-                <div className="p-6 space-y-6 overflow-y-auto">
+                <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto">
                   {/* Profile Header */}
                   <motion.div 
-                    className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-fade-ice/10 via-purple-500/10 to-background p-6 border border-fade-ice/20"
+                    className="relative overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-br from-fade-ice/10 via-purple-500/10 to-background p-4 sm:p-6 border border-fade-ice/20"
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}
@@ -1794,34 +1794,34 @@ export const ShareableBetCard = ({
                       transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
                     />
                     
-                    <div className="relative flex items-start gap-4">
+                    <div className="relative flex items-start gap-3 sm:gap-4">
                       {/* Avatar */}
-                      <Avatar className="w-20 h-20 ring-4 ring-fade-ice/30 ring-offset-2 ring-offset-background">
+                      <Avatar className="w-16 h-16 sm:w-20 sm:h-20 ring-2 sm:ring-4 ring-fade-ice/30 ring-offset-1 sm:ring-offset-2 ring-offset-background">
                         <AvatarImage src={userProfile?.avatar_url || undefined} />
-                        <AvatarFallback className="bg-gradient-to-br from-fade-ice to-purple-500 text-white text-2xl font-bold">
-                          {userProfile?.username?.[0]?.toUpperCase() || <User className="w-8 h-8" />}
+                        <AvatarFallback className="bg-gradient-to-br from-fade-ice to-purple-500 text-white text-xl sm:text-2xl font-bold">
+                          {userProfile?.username?.[0]?.toUpperCase() || <User className="w-6 h-6 sm:w-8 sm:h-8" />}
                         </AvatarFallback>
                       </Avatar>
 
                       {/* Name & Stats */}
-                      <div className="flex-1">
-                        <h2 className="text-2xl font-black text-foreground">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-xl sm:text-2xl font-black text-foreground truncate">
                           {userProfile?.display_name || userProfile?.username || 'Bettor'}
                         </h2>
-                        <p className="text-sm text-muted-foreground mb-3">
+                        <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3 truncate">
                           @{userProfile?.username || 'bettor'}
                         </p>
 
                         {/* Quick Stats */}
-                        <div className="flex items-center gap-4 flex-wrap">
+                        <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
                           {/* FADE Score */}
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-fade-fire via-purple-500 to-fade-ice flex items-center justify-center">
-                              <Sparkles className="w-4 h-4 text-white" />
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br from-fade-fire via-purple-500 to-fade-ice flex items-center justify-center">
+                              <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                             </div>
                             <div>
-                              <p className="text-xs text-muted-foreground">FADE Score</p>
-                              <p className="text-lg font-black text-fade-ice">
+                              <p className="text-[10px] sm:text-xs text-muted-foreground">FADE Score</p>
+                              <p className="text-base sm:text-lg font-black text-fade-ice">
                                 {userProfile?.fade_score?.toFixed(1) || '5.0'}
                               </p>
                             </div>
@@ -1829,11 +1829,11 @@ export const ShareableBetCard = ({
 
                           {/* Win Rate */}
                           {userProfile && (userProfile.wins || 0) + (userProfile.losses || 0) > 0 && (
-                            <div className="flex items-center gap-2">
-                              <Trophy className="w-5 h-5 text-green-500" />
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                              <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
                               <div>
-                                <p className="text-xs text-muted-foreground">Win Rate</p>
-                                <p className="text-lg font-black text-green-500">
+                                <p className="text-[10px] sm:text-xs text-muted-foreground">Win Rate</p>
+                                <p className="text-base sm:text-lg font-black text-green-500">
                                   {(((userProfile.wins || 0) / ((userProfile.wins || 0) + (userProfile.losses || 0))) * 100).toFixed(0)}%
                                 </p>
                               </div>
@@ -1842,11 +1842,11 @@ export const ShareableBetCard = ({
 
                           {/* Record */}
                           {userProfile && (userProfile.wins || userProfile.losses) && (
-                            <div className="flex items-center gap-2">
-                              <Award className="w-5 h-5 text-fade-ice" />
+                            <div className="flex items-center gap-1.5 sm:gap-2">
+                              <Award className="w-4 h-4 sm:w-5 sm:h-5 text-fade-ice" />
                               <div>
-                                <p className="text-xs text-muted-foreground">Record</p>
-                                <p className="text-lg font-black">
+                                <p className="text-[10px] sm:text-xs text-muted-foreground">Record</p>
+                                <p className="text-base sm:text-lg font-black">
                                   {userProfile.wins || 0}-{userProfile.losses || 0}
                                 </p>
                               </div>
@@ -1859,15 +1859,15 @@ export const ShareableBetCard = ({
 
                   {/* Editable Bio Section */}
                   <motion.div
-                    className="space-y-3"
+                    className="space-y-2 sm:space-y-3"
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2, duration: 0.4 }}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <User className="w-4 h-4 text-fade-ice" />
-                        <h4 className="text-sm font-black text-fade-ice uppercase tracking-wide">Betting Bio</h4>
+                      <div className="flex items-center gap-1.5 sm:gap-2">
+                        <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-fade-ice" />
+                        <h4 className="text-xs sm:text-sm font-black text-fade-ice uppercase tracking-wide">Betting Bio</h4>
                       </div>
                       {!isEditingBio ? (
                         <Button
@@ -1916,13 +1916,13 @@ export const ShareableBetCard = ({
                         value={bioText}
                         onChange={(e) => setBioText(e.target.value)}
                         placeholder="Share your betting philosophy, favorite strategies, or what makes you stand out... (e.g., 'Sharp underdog player 🎯 | NFL & NBA specialist | Live bet enthusiast')"
-                        className="resize-none min-h-[100px] text-sm bg-white/5 border-fade-ice/20 focus:border-fade-ice/40"
+                        className="resize-none min-h-[80px] sm:min-h-[100px] text-xs sm:text-sm bg-white/5 border-fade-ice/20 focus:border-fade-ice/40"
                         maxLength={200}
                         data-testid="textarea-bio"
                       />
                     ) : (
-                      <div className="rounded-xl bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-xl border border-white/10 p-4 min-h-[100px] flex items-center justify-center">
-                        <p className="text-sm text-foreground/90 text-center leading-relaxed">
+                      <div className="rounded-lg sm:rounded-xl bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-xl border border-white/10 p-3 sm:p-4 min-h-[80px] sm:min-h-[100px] flex items-center justify-center">
+                        <p className="text-xs sm:text-sm text-foreground/90 text-center leading-relaxed">
                           {bioText || "Click 'Edit' to add your betting bio and let people know what makes you unique!"}
                         </p>
                       </div>
@@ -1935,32 +1935,32 @@ export const ShareableBetCard = ({
                   {/* Personality Badges */}
                   {userProfile && (userProfile.current_streak || userProfile.most_successful_sport) && (
                     <motion.div
-                      className="space-y-3"
+                      className="space-y-2 sm:space-y-3"
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3, duration: 0.4 }}
                     >
-                      <div className="flex items-center gap-2">
-                        <Medal className="w-4 h-4 text-fade-ice" />
-                        <h4 className="text-sm font-black text-fade-ice uppercase tracking-wide">Achievements</h4>
+                      <div className="flex items-center gap-1.5 sm:gap-2">
+                        <Medal className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-fade-ice" />
+                        <h4 className="text-xs sm:text-sm font-black text-fade-ice uppercase tracking-wide">Achievements</h4>
                       </div>
                       
-                      <div className="flex gap-2 flex-wrap">
+                      <div className="flex gap-1.5 sm:gap-2 flex-wrap">
                         {userProfile.current_streak && userProfile.current_streak > 0 && (
-                          <Badge className="px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-green-400/10 border-green-500/30 text-green-400 font-bold">
-                            <Zap className="w-3 h-3 mr-1" />
+                          <Badge className="px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm bg-gradient-to-r from-green-500/20 to-green-400/10 border-green-500/30 text-green-400 font-bold">
+                            <Zap className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1" />
                             {userProfile.current_streak} {userProfile.streak_type === 'win' ? 'Win' : 'Loss'} Streak
                           </Badge>
                         )}
                         {userProfile.most_successful_sport && (
-                          <Badge className="px-3 py-1.5 bg-gradient-to-r from-fade-ice/20 to-purple-500/10 border-fade-ice/30 text-fade-ice font-bold">
-                            <Trophy className="w-3 h-3 mr-1" />
+                          <Badge className="px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm bg-gradient-to-r from-fade-ice/20 to-purple-500/10 border-fade-ice/30 text-fade-ice font-bold">
+                            <Trophy className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1" />
                             {userProfile.most_successful_sport} Specialist
                           </Badge>
                         )}
                         {userProfile.total_bets && userProfile.total_bets >= 50 && (
-                          <Badge className="px-3 py-1.5 bg-gradient-to-r from-yellow-500/20 to-orange-400/10 border-yellow-500/30 text-yellow-400 font-bold">
-                            <Star className="w-3 h-3 mr-1" />
+                          <Badge className="px-2 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm bg-gradient-to-r from-yellow-500/20 to-orange-400/10 border-yellow-500/30 text-yellow-400 font-bold">
+                            <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 mr-1" />
                             Veteran ({userProfile.total_bets} bets)
                           </Badge>
                         )}
@@ -1970,14 +1970,14 @@ export const ShareableBetCard = ({
 
                   {/* Share Header */}
                   <motion.div
-                    className="text-center space-y-2 pt-4 border-t border-border/30"
+                    className="text-center space-y-1.5 sm:space-y-2 pt-3 sm:pt-4 border-t border-border/30"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.4 }}
                   >
-                    <Share2 className="w-10 h-10 mx-auto text-fade-ice" />
-                    <h3 className="text-lg font-bold">Share Your Profile</h3>
-                    <p className="text-xs text-muted-foreground">
+                    <Share2 className="w-8 h-8 sm:w-10 sm:h-10 mx-auto text-fade-ice" />
+                    <h3 className="text-base sm:text-lg font-bold">Share Your Profile</h3>
+                    <p className="text-[10px] sm:text-xs text-muted-foreground">
                       Let your friends see your betting prowess
                     </p>
                   </motion.div>
