@@ -4,12 +4,18 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Bet Story Viewer TAIL/FADE Actions** (November 7, 2025): Added branded action buttons to bet story viewer
+  - **Custom Branded Buttons**: Uses official FADE (blue/ice) and TAIL (red/fire) button images
+  - **Proper Button Order**: FADE on left (bet opposite), TAIL on right (copy bet)
+  - **Interactive Design**: Buttons feature hover brightness and press-down scale effects
+  - **Consistent Branding**: Matches the same branded buttons used throughout FADE platform
+  - **Social Engagement**: Allows users to easily tail or fade friends' bets directly from story viewer
 - **Bet Stories Bar UI Enhancement** (November 6, 2025): Combined upload and manual entry into a single "Add Bet" button
   - **Unified Add Bet Button**: Single circle button with popover menu offering two options
   - **Upload Bet Slip**: Screenshot OCR using OpenAI Vision API
   - **Manual Entry**: Type bet details directly into form
   - **Cleaner Layout**: Reduced visual clutter by consolidating two buttons into one
-  - **Share Pick Button**: Repositioned to the right side of the stories bar for easy access
+  - **Share Pick Button**: Repositioned to fixed position on right side of screen (outside scrollable area)
 - **Likelihood to Cash** (November 6, 2025): Shareable bet cards now display dynamic probability metrics with personalized AI synopsis
   - **Smart Probability Calculator**: Blends sportsbook odds (market probability) with user's historical win rate
   - **Adaptive Weighting**: System learns to trust user skill more as sample size grows (0-10 bets: 80-90% market weight, 50+ bets: 30-50% market weight)

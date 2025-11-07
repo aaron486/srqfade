@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
+import tailButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 
 interface BetStory {
   id: string;
@@ -381,28 +383,32 @@ const BetStoryViewer = ({
 
         {/* Action Buttons - Fixed at Bottom */}
         {!isOwnStory && (
-          <div className="absolute bottom-6 left-0 right-0 px-6">
-            <div className="flex items-center justify-center gap-6">
-              <button 
-                onClick={handleTail} 
-                className="flex flex-col items-center gap-2 group"
-              >
-                <div className="bg-green-500/20 backdrop-blur-md border-2 border-green-500/50 p-4 rounded-full group-hover:bg-green-500/30 group-active:scale-95 transition-all">
-                  <TrendingUp className="h-7 w-7 text-green-400" />
-                </div>
-                <span className="text-white text-sm font-bold drop-shadow-lg">Tail</span>
-              </button>
-              
-              <button 
-                onClick={handleFade} 
-                className="flex flex-col items-center gap-2 group"
-              >
-                <div className="bg-red-500/20 backdrop-blur-md border-2 border-red-500/50 p-4 rounded-full group-hover:bg-red-500/30 group-active:scale-95 transition-all">
-                  <TrendingDown className="h-7 w-7 text-red-400" />
-                </div>
-                <span className="text-white text-sm font-bold drop-shadow-lg">Fade</span>
-              </button>
-            </div>
+          <div className="mt-6 flex items-center justify-center gap-8">
+            {/* FADE Button - Left (Blue/Ice) */}
+            <button 
+              onClick={handleFade} 
+              className="flex flex-col items-center gap-2 group"
+              data-testid="button-fade-story"
+            >
+              <img 
+                src={fadeButtonUrl} 
+                alt="FADE" 
+                className="w-24 h-24 group-hover:brightness-110 group-active:scale-95 transition-all drop-shadow-2xl"
+              />
+            </button>
+            
+            {/* TAIL Button - Right (Red/Fire) */}
+            <button 
+              onClick={handleTail} 
+              className="flex flex-col items-center gap-2 group"
+              data-testid="button-tail-story"
+            >
+              <img 
+                src={tailButtonUrl} 
+                alt="TAIL" 
+                className="w-24 h-24 group-hover:brightness-110 group-active:scale-95 transition-all drop-shadow-2xl"
+              />
+            </button>
           </div>
         )}
       </div>
