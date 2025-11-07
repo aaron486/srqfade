@@ -353,8 +353,8 @@ export const BetsPage = () => {
   // Filter for My Bets tab
   const [betStatusFilter, setBetStatusFilter] = useState<'all' | 'win' | 'loss' | 'pending'>('all');
   
-  // Flash animation state
-  const [flashColor, setFlashColor] = useState<'green' | 'red' | null>(null);
+  // Flash animation state (Ice Blue for TAIL, Fire Red for FADE)
+  const [flashColor, setFlashColor] = useState<'blue' | 'red' | null>(null);
 
   useEffect(() => {
     loadGames();
@@ -667,8 +667,8 @@ export const BetsPage = () => {
       return;
     }
 
-    // Trigger full-screen flash animation
-    setFlashColor(betType === 'tail' ? 'green' : 'red');
+    // Trigger full-screen flash animation (Ice Blue for TAIL, Fire Red for FADE)
+    setFlashColor(betType === 'tail' ? 'blue' : 'red');
 
     try {
       console.log('[BetsPage] Creating quick bet...', {
@@ -2056,12 +2056,11 @@ export const BetsPage = () => {
       {/* Full-Screen Flash Animation */}
       {flashColor && (
         <div 
-          className={`fixed inset-0 z-[9999] pointer-events-none animate-in fade-in zoom-in-95 duration-300 ${
-            flashColor === 'green' 
-              ? 'bg-green-500/80' 
-              : 'bg-red-500/80'
-          }`}
+          className="fixed inset-0 z-[9999] pointer-events-none"
           style={{
+            background: flashColor === 'blue' 
+              ? 'rgba(0, 96, 255, 0.85)'  // FADE Ice Blue #0060FF
+              : 'rgba(255, 12, 0, 0.85)',  // FADE Fire Red #FF0C00
             animation: 'flash 800ms ease-in-out'
           }}
         />
