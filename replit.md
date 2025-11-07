@@ -13,6 +13,9 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Cached Results**: Analysis generated once and cached for performance
 - **Enhanced My Bets Tab** (November 7, 2025): Redesigned bet history for maximum clarity
   - **Summary Dashboard**: Shows wins, losses, pending bets, and win rate at a glance
+  - **Clickable Filters**: Click any stat (Wins/Losses/Pending) to filter bet list to that status
+  - **Visual Feedback**: Active filters highlighted with colored rings and backgrounds
+  - **Filter Indicators**: Shows active filter with "Show All" button to clear
   - **Visual Status Indicators**: Color-coded left borders (green for wins, red for losses, blue for pending)
   - **Large Status Icons**: Prominent circular badges showing WON/LOST/PENDING
   - **Background Tinting**: Subtle background colors reinforce win/loss status

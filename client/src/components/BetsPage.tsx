@@ -349,6 +349,9 @@ export const BetsPage = () => {
   
   // Track stake amounts for each game's bet types
   const [stakeAmounts, setStakeAmounts] = useState<Record<string, number>>({});
+  
+  // Filter for My Bets tab
+  const [betStatusFilter, setBetStatusFilter] = useState<'all' | 'win' | 'loss' | 'pending'>('all');
 
   useEffect(() => {
     loadGames();
@@ -1195,9 +1198,15 @@ export const BetsPage = () => {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-xs text-muted-foreground mb-1">Recent Activity</p>
-                          <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-2">
+                          <p className="text-xs text-muted-foreground mb-2">Recent Activity - Click to filter</p>
+                          <div className="flex items-center gap-3">
+                            <button 
+                              onClick={() => setBetStatusFilter(betStatusFilter === 'win' ? 'all' : 'win')}
+                              className={`flex items-center gap-2 p-2 rounded-lg hover-elevate active-elevate-2 transition-all ${
+                                betStatusFilter === 'win' ? 'bg-green-500/20 ring-2 ring-green-500/50' : ''
+                              }`}
+                              data-testid="button-filter-wins"
+                            >
                               <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
                                 <Check className="w-5 h-5 text-green-500" />
                               </div>
@@ -1205,8 +1214,14 @@ export const BetsPage = () => {
                                 <p className="text-2xl font-black text-green-500">{userBets.filter(b => b.status === 'win').length}</p>
                                 <p className="text-xs text-muted-foreground">Wins</p>
                               </div>
-                            </div>
-                            <div className="flex items-center gap-2">
+                            </button>
+                            <button 
+                              onClick={() => setBetStatusFilter(betStatusFilter === 'loss' ? 'all' : 'loss')}
+                              className={`flex items-center gap-2 p-2 rounded-lg hover-elevate active-elevate-2 transition-all ${
+                                betStatusFilter === 'loss' ? 'bg-red-500/20 ring-2 ring-red-500/50' : ''
+                              }`}
+                              data-testid="button-filter-losses"
+                            >
                               <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
                                 <X className="w-5 h-5 text-red-500" />
                               </div>
@@ -1214,8 +1229,14 @@ export const BetsPage = () => {
                                 <p className="text-2xl font-black text-red-500">{userBets.filter(b => b.status === 'loss').length}</p>
                                 <p className="text-xs text-muted-foreground">Losses</p>
                               </div>
-                            </div>
-                            <div className="flex items-center gap-2">
+                            </button>
+                            <button 
+                              onClick={() => setBetStatusFilter(betStatusFilter === 'pending' ? 'all' : 'pending')}
+                              className={`flex items-center gap-2 p-2 rounded-lg hover-elevate active-elevate-2 transition-all ${
+                                betStatusFilter === 'pending' ? 'bg-blue-500/20 ring-2 ring-blue-500/50' : ''
+                              }`}
+                              data-testid="button-filter-pending"
+                            >
                               <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center">
                                 <Clock className="w-5 h-5 text-muted-foreground" />
                               </div>
@@ -1223,7 +1244,7 @@ export const BetsPage = () => {
                                 <p className="text-2xl font-black">{userBets.filter(b => b.status === 'pending').length}</p>
                                 <p className="text-xs text-muted-foreground">Pending</p>
                               </div>
-                            </div>
+                            </button>
                           </div>
                         </div>
                         {userBets.filter(b => b.status === 'win' || b.status === 'loss').length > 0 && (
@@ -1238,8 +1259,51 @@ export const BetsPage = () => {
                     </CardContent>
                   </Card>
 
-                  {/* Bet Cards - Sorted by most recent */}
-                  {userBets.map((bet) => {
+                  {/* Active Filter Indicator */}
+                  {betStatusFilter !== 'all' && (
+                    <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30">
+                      <p className="text-sm text-muted-foreground">
+                        Showing: <span className="font-bold">
+                          {betStatusFilter === 'win' && 'Wins only'}
+                          {betStatusFilter === 'loss' && 'Losses only'}
+                          {betStatusFilter === 'pending' && 'Pending only'}
+                        </span>
+                      </p>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        onClick={() => setBetStatusFilter('all')}
+                        data-testid="button-clear-filter"
+                      >
+                        Show All
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Bet Cards - Sorted by most recent, filtered by status */}
+                  {userBets
+                    .filter(bet => betStatusFilter === 'all' || bet.status === betStatusFilter)
+                    .length === 0 ? (
+                      <Card>
+                        <CardContent className="py-8 text-center">
+                          <p className="text-muted-foreground">
+                            No {betStatusFilter === 'win' ? 'winning' : betStatusFilter === 'loss' ? 'losing' : 'pending'} bets found
+                          </p>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => setBetStatusFilter('all')}
+                            className="mt-4"
+                            data-testid="button-show-all-bets"
+                          >
+                            Show All Bets
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    ) : (
+                  userBets
+                    .filter(bet => betStatusFilter === 'all' || bet.status === betStatusFilter)
+                    .map((bet) => {
                     const isWin = bet.status === 'win';
                     const isLoss = bet.status === 'loss';
                     const isPending = bet.status === 'pending';
@@ -1419,7 +1483,8 @@ export const BetsPage = () => {
                         </CardContent>
                       </Card>
                     );
-                  })}
+                  })
+                  )}
                 </>
               )}
             </TabsContent>
