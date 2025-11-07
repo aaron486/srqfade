@@ -971,7 +971,7 @@ export const ShareableBetCard = ({
               <motion.div 
                 key={displayBet.id || betIndex}
                 ref={betIndex === 0 && currentPage === 0 ? cardRef : undefined}
-                className={`w-full h-full flex-shrink-0 p-2 sm:p-4 ${
+                className={`w-full h-full flex-shrink-0 p-2 sm:p-4 flex items-center justify-center ${
                   displayBet.status === 'win' 
                     ? 'animate-bg-pulse-green' 
                     : displayBet.status === 'loss' 
@@ -991,7 +991,7 @@ export const ShareableBetCard = ({
                 }}
               >
             <motion.div
-              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl overflow-x-hidden ${
+              className={`flex flex-col h-full max-w-md w-full relative border-0 bg-black text-white rounded-3xl overflow-x-hidden ${
                 displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : displayBet.status === 'loss' 
