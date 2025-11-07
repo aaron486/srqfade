@@ -30,7 +30,24 @@ export function BetOutcomeAnalysis({
   sport
 }: BetOutcomeAnalysisProps) {
   const { data: analysis, isLoading, error } = useQuery<AnalysisData>({
-    queryKey: ['bet-outcome-analysis', betId],
+    queryKey: ['/api/analyze-bet-outcome', betId],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        betId: betId.toString(),
+        eventName,
+        selection,
+        market,
+        odds: odds.toString(),
+        status,
+        sport
+      });
+      
+      const response = await fetch(`/api/analyze-bet-outcome?${params}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch analysis');
+      }
+      return response.json();
+    },
     staleTime: Infinity, // Analysis doesn't change once generated
     gcTime: 1000 * 60 * 60 * 24, // Keep in cache for 24 hours
   });

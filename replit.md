@@ -4,6 +4,13 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. Its core loop focuses on proving user engagement through sharing and interaction with friends' betting picks. The platform aims to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **AI Bet Outcome Analysis** (November 7, 2025): Intelligent post-game analysis for settled bets
+  - **What Happened**: AI-generated explanation of game events that determined bet outcome
+  - **Key Factors**: Identifies the single most important factor that decided the bet
+  - **Insights & Takeaways**: Educational lessons learned from each result
+  - **Auto-Generated**: Uses OpenAI (GPT-4o-mini) via Replit AI Integrations
+  - **Win/Loss Specific**: Tailored analysis explaining what went right or wrong
+  - **Cached Results**: Analysis generated once and cached for performance
 - **Enhanced My Bets Tab** (November 7, 2025): Redesigned bet history for maximum clarity
   - **Summary Dashboard**: Shows wins, losses, pending bets, and win rate at a glance
   - **Visual Status Indicators**: Color-coded left borders (green for wins, red for losses, blue for pending)
