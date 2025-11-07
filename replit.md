@@ -43,6 +43,17 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Auto-Generated**: Uses OpenAI (GPT-4o-mini) via Replit AI Integrations
   - **Win/Loss Specific**: Tailored analysis explaining what went right or wrong
   - **Cached Results**: Analysis generated once and cached for performance
+- **Premium Betting Intelligence Report** (November 7, 2025): Transformed AI analysis into a dynamic, professional sports intelligence experience
+  - **Circular Confidence Meter**: Animated SVG progress circle with Fire→Purple→Ice gradient, draws from 0 to confidence % over 1.5s
+  - **Staggered Animations**: Framer-motion entrance effects with sequential delays (0.2s, 0.3s, 0.4s) for hero, synopsis, assessment, factors sections
+  - **Glassmorphic Design**: Backdrop-blur-xl layers, gradient overlays, frosted glass effects on all cards
+  - **Visual Value Assessment**: Animated horizontal progress bar showing Low→Fair→High value scale based on AI recommendation
+  - **Numbered Key Factors**: Individual glassmorphic cards (1, 2, 3...) with staggered reveals and hover effects
+  - **Intelligence Dashboard**: 3-column grid displaying Confidence % (Trophy icon), Risk Level (AlertTriangle icon), Rating (TrendingUp icon)
+  - **Premium Typography**: Bold UPPERCASE headings with tracking-wide, proper hierarchy, color-coded by recommendation
+  - **Animated Backgrounds**: Pulsing gradient overlays, glow effects, smooth spring physics interactions (stiffness: 400, damping: 25)
+  - **Hero Section**: Large confidence meter + recommendation badge + quick stats (risk/odds) in single viewport
+  - **Information Architecture**: Quick Take → Value Assessment → Key Factors → Dashboard sequence for optimal comprehension
 - **Enhanced My Bets Tab** (November 7, 2025): Redesigned bet history for maximum clarity
   - **Summary Dashboard**: Shows wins, losses, pending bets, and win rate at a glance
   - **Clickable Filters**: Click any stat (Wins/Losses/Pending) to filter bet list to that status
