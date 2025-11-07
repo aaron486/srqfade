@@ -1210,18 +1210,23 @@ export const BetsPage = () => {
                   {(() => {
                     // Filter out college basketball games unless they have friend picks
                     const filteredGames = games.filter(game => {
-                      // Check if this is a college basketball game
                       const isCollegeBasketball = game.sport_title.toLowerCase().includes('basketball') && 
                                                  game.sport_title.toLowerCase().includes('college');
+                      if (!isCollegeBasketball) return true;
                       
-                      if (!isCollegeBasketball) {
-                        return true; // Keep all non-college basketball games
-                      }
-                      
-                      // For college basketball, only keep if friends have picks on this game
                       const gameEventName = `${game.away_team} @ ${game.home_team}`.toLowerCase();
                       return friendPicks.some(pick => pick.event_name.toLowerCase() === gameEventName);
                     });
+                    
+                    if (filteredGames.length === 0) {
+                      return (
+                        <Card>
+                          <CardContent className="py-8 text-center">
+                            <p className="text-muted-foreground">No games match your filters</p>
+                          </CardContent>
+                        </Card>
+                      );
+                    }
                     
                     return filteredGames.slice(currentGameIndex, currentGameIndex + 1).map((game) => {
                   const bookmaker = game.bookmakers?.[0];
@@ -1534,45 +1539,30 @@ export const BetsPage = () => {
                         </CardContent>
                       </Card>
                     
-                    <div className="flex items-center justify-between gap-2 pt-2">
-                      {(() => {
-                        // Calculate filtered games count for pagination
-                        const filteredGames = games.filter(game => {
-                          const isCollegeBasketball = game.sport_title.toLowerCase().includes('basketball') && 
-                                                     game.sport_title.toLowerCase().includes('college');
-                          if (!isCollegeBasketball) return true;
-                          const gameEventName = `${game.away_team} @ ${game.home_team}`.toLowerCase();
-                          return friendPicks.some(pick => pick.event_name.toLowerCase() === gameEventName);
-                        });
-                        const filteredCount = filteredGames.length;
-                        
-                        return (
-                          <>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setCurrentGameIndex(Math.max(0, currentGameIndex - 1))}
-                              disabled={currentGameIndex === 0}
-                              data-testid="button-prev-game"
-                            >
-                              Previous Game
-                            </Button>
-                            <div className="text-xs text-muted-foreground">
-                              Game {currentGameIndex + 1} of {filteredCount}
-                            </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => setCurrentGameIndex(Math.min(filteredCount - 1, currentGameIndex + 1))}
-                              disabled={currentGameIndex === filteredCount - 1}
-                              data-testid="button-next-game"
-                            >
-                              Next Game
-                            </Button>
-                          </>
-                        );
-                      })()}
-                    </div>
+                      {/* Navigation Controls */}
+                      <div className="flex items-center justify-between gap-2 pt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentGameIndex(Math.max(0, currentGameIndex - 1))}
+                          disabled={currentGameIndex === 0}
+                          data-testid="button-prev-game"
+                        >
+                          Previous Game
+                        </Button>
+                        <div className="text-xs text-muted-foreground">
+                          Game {currentGameIndex + 1} of {filteredGames.length}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentGameIndex(Math.min(filteredGames.length - 1, currentGameIndex + 1))}
+                          disabled={currentGameIndex === filteredGames.length - 1}
+                          data-testid="button-next-game"
+                        >
+                          Next Game
+                        </Button>
+                      </div>
                     </div>
                   );
                 });
