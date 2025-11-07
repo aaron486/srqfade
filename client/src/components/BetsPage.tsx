@@ -398,6 +398,11 @@ export const BetsPage = () => {
         return;
       }
       
+      console.log('[BetsPage] API Response:', { 
+        eventsCount: data?.events?.length || 0,
+        firstEvent: data?.events?.[0] 
+      });
+
       if (data?.events && data.events.length > 0) {
         // Transform scores from API format [{name, score}] to our format {home_score, away_score}
         const transformedGames = data.events.map((game: any) => {
@@ -441,7 +446,25 @@ export const BetsPage = () => {
         });
         
         setGames(transformedGames);
+        console.log('[BetsPage] Loaded', transformedGames.length, 'games');
+        
+        // Log first few game times for debugging
+        const now = new Date();
+        transformedGames.slice(0, 3).forEach((game: any) => {
+          const gameDate = new Date(game.commence_time);
+          const diffMs = gameDate.getTime() - now.getTime();
+          const diffMins = Math.floor(diffMs / 60000);
+          console.log('[Game Time Debug]', {
+            teams: `${game.away_team} @ ${game.home_team}`,
+            commenceTime: game.commence_time,
+            minutesUntilStart: diffMins,
+            isInPast: diffMins < 0,
+            isLive: diffMins < 0 && diffMins >= -240,
+            isUpcoming: diffMins > 0
+          });
+        });
       } else {
+        console.log('[BetsPage] No events in response');
         setGames([]);
       }
     } catch (error) {
@@ -1274,14 +1297,19 @@ export const BetsPage = () => {
                         : selectedGameStatus === 'live'
                         ? 'No live games at this time'
                         : selectedGameStatus === 'upcoming'
-                        ? 'No upcoming games'
+                        ? 'No upcoming games scheduled'
                         : `No ${selectedSport === 'all' ? '' : selectedSport + ' '}games available`}
                     </p>
-                    {games.length === 0 && (
-                      <Button onClick={loadGames} variant="outline" size="sm" className="mt-4">
-                        Refresh
-                      </Button>
-                    )}
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {games.length === 0 
+                        ? 'Check back later or try refreshing' 
+                        : selectedGameStatus === 'upcoming'
+                        ? 'All current games are live or have finished. Try "All Games" or check back later.'
+                        : ''}
+                    </p>
+                    <Button onClick={loadGames} variant="outline" size="sm" className="mt-4" data-testid="button-refresh-games">
+                      Refresh Games
+                    </Button>
                   </CardContent>
                 </Card>
               ) : (
