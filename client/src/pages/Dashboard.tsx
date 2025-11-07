@@ -143,7 +143,7 @@ const Dashboard = () => {
                   <span className="text-2xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
                     {score.toFixed(1)}
                   </span>
-                  <span className="text-xs text-muted-foreground">{percentile}</span>
+                  <span className="text-xs text-muted-foreground">{percentile} of all Bettors</span>
                 </button>
               );
             })()}
