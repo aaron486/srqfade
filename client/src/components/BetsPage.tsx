@@ -345,6 +345,14 @@ export const BetsPage = () => {
     loadUserBets();
     loadAllBets();
   }, [user]);
+
+  // Re-sort games when friend picks change
+  useEffect(() => {
+    if (games.length > 0 && friendPicks.length > 0) {
+      const sortedGames = sortGamesByRelevance(games, friendPicks);
+      setGames(sortedGames);
+    }
+  }, [friendPicks.length]);
   
   // Helper to get stake amount for a specific game+bet type
   const getStakeKey = (gameId: string, betType: string) => `${gameId}-${betType}`;
@@ -413,7 +421,9 @@ export const BetsPage = () => {
           return gameWithoutScores;
         });
         
-        setGames(transformedGames);
+        // Sort games by relevance: Friends > Live (NFL/NBA/CFB) > Upcoming (All Sports)
+        const sortedGames = sortGamesByRelevance(transformedGames, friendPicks);
+        setGames(sortedGames);
       } else {
         setGames([]);
       }
@@ -423,6 +433,56 @@ export const BetsPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Sort games by relevance: prioritize friend games, then live priority sports, then upcoming
+  const sortGamesByRelevance = (games: Game[], picks: FriendPick[]) => {
+    const now = new Date();
+    
+    // Create set of event names that friends have bets on
+    const friendGameEvents = new Set(picks.map(pick => pick.event_name.toLowerCase()));
+    
+    // Priority sports for live games
+    const prioritySports = ['nfl', 'nba', 'ncaab', 'ncaaf'];
+    
+    return games.sort((a, b) => {
+      const aEventName = `${a.away_team} @ ${a.home_team}`.toLowerCase();
+      const bEventName = `${b.away_team} @ ${b.home_team}`.toLowerCase();
+      
+      // Check if friends have bets on these games
+      const aHasFriendPick = friendGameEvents.has(aEventName);
+      const bHasFriendPick = friendGameEvents.has(bEventName);
+      
+      // Check if games are live
+      const aIsLive = isGameLive(a.commence_time);
+      const bIsLive = isGameLive(b.commence_time);
+      
+      // Check if live games are priority sports
+      const aIsPrioritySport = prioritySports.some(sport => 
+        a.sport_key.toLowerCase().includes(sport) || a.sport_title.toLowerCase().includes(sport)
+      );
+      const bIsPrioritySport = prioritySports.some(sport => 
+        b.sport_key.toLowerCase().includes(sport) || b.sport_title.toLowerCase().includes(sport)
+      );
+      
+      // Priority 1: Friend games (highest priority)
+      if (aHasFriendPick && !bHasFriendPick) return -1;
+      if (!aHasFriendPick && bHasFriendPick) return 1;
+      
+      // Priority 2: Live games from priority sports
+      const aIsLivePriority = aIsLive && aIsPrioritySport;
+      const bIsLivePriority = bIsLive && bIsPrioritySport;
+      
+      if (aIsLivePriority && !bIsLivePriority) return -1;
+      if (!aIsLivePriority && bIsLivePriority) return 1;
+      
+      // Priority 3: Any live games (even non-priority sports)
+      if (aIsLive && !bIsLive) return -1;
+      if (!aIsLive && bIsLive) return 1;
+      
+      // Priority 4: Upcoming games sorted by commence time (soonest first)
+      return new Date(a.commence_time).getTime() - new Date(b.commence_time).getTime();
+    });
   };
 
   const loadUserBets = async () => {
@@ -1146,14 +1206,8 @@ export const BetsPage = () => {
                 </Card>
               ) : (
                 <>
-                  {/* Sort games to show live games first */}
-                  {[...games].sort((a, b) => {
-                    const aLive = isGameLive(a.commence_time);
-                    const bLive = isGameLive(b.commence_time);
-                    if (aLive && !bLive) return -1;
-                    if (!aLive && bLive) return 1;
-                    return new Date(a.commence_time).getTime() - new Date(b.commence_time).getTime();
-                  }).slice(currentGameIndex, currentGameIndex + 1).map((game) => {
+                  {/* Games are already sorted by relevance: Friends > Live (NFL/NBA/CFB) > Upcoming */}
+                  {games.slice(currentGameIndex, currentGameIndex + 1).map((game) => {
                   const bookmaker = game.bookmakers?.[0];
                   const h2hMarket = bookmaker?.markets?.find(m => m.key === 'h2h');
                   const spreadsMarket = bookmaker?.markets?.find(m => m.key === 'spreads');
@@ -1167,10 +1221,14 @@ export const BetsPage = () => {
                   const under = totalsMarket?.outcomes?.find(o => o.name === 'Under');
                   const gameLive = isGameLive(game.commence_time);
                   
+                  // Check if friends have picks on this game
+                  const gameEventName = `${game.away_team} @ ${game.home_team}`.toLowerCase();
+                  const hasFriendPick = friendPicks.some(pick => pick.event_name.toLowerCase() === gameEventName);
+                  
                   return (
                     <div key={game.id} className="space-y-3">
                       {/* Unified Bet Card */}
-                      <Card className={gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}>
+                      <Card className={gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : hasFriendPick ? 'ring-2 ring-fade-ice shadow-lg shadow-fade-ice/20' : ''}>
                         <CardContent className="p-4 space-y-4">
                           {/* Game Header */}
                           <div className="flex items-center justify-between">
@@ -1206,9 +1264,14 @@ export const BetsPage = () => {
                                 </p>
                               </div>
                             </div>
-                            {gameLive && (
-                              <Badge className="bg-red-500 text-white">LIVE</Badge>
-                            )}
+                            <div className="flex items-center gap-2">
+                              {hasFriendPick && (
+                                <Badge className="bg-gradient-to-r from-fade-fire to-fade-ice text-white">Friend Pick</Badge>
+                              )}
+                              {gameLive && (
+                                <Badge className="bg-red-500 text-white">LIVE</Badge>
+                              )}
+                            </div>
                           </div>
                           
                           {gameLive && game.scores && (

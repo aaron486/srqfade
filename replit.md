@@ -4,6 +4,12 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Games Tab Smart Sorting** (November 7, 2025): Implemented intelligent game prioritization for more engaging betting experience
+  - **Friend Priority**: Games where friends have placed bets appear first with "Friend Pick" badge
+  - **Live Games Priority**: Live NFL, NBA, and College Football games prioritized with "LIVE" badge
+  - **Upcoming Games**: All remaining games sorted by commence time (soonest first)
+  - **Visual Indicators**: Ice blue ring for friend picks, fire red ring for live games
+  - **Dynamic Re-sorting**: Games automatically re-sort as friend picks update
 - **Bet Story Viewer TAIL/FADE Actions** (November 7, 2025): Added branded action buttons to bet story viewer
   - **Custom Branded Buttons**: Uses official FADE (blue/ice) and TAIL (red/fire) button images
   - **Proper Button Order**: FADE on left (bet opposite), TAIL on right (copy bet)
