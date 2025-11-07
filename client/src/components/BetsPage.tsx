@@ -34,7 +34,8 @@ import {
   Circle,
   Disc,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  SkipForward
 } from 'lucide-react';
 import { BetForm } from '@/components/BetForm';
 import BetConfirmation from '@/components/BetConfirmation';
@@ -1455,28 +1456,44 @@ export const BetsPage = () => {
                         </CardContent>
                       </Card>
                     
-                    <div className="flex items-center justify-between gap-2 pt-2">
+                    <div className="space-y-3 pt-2">
+                      {/* Skip to Next Button */}
                       <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setCurrentGameIndex(Math.max(0, currentGameIndex - 1))}
-                        disabled={currentGameIndex === 0}
-                        data-testid="button-prev-game"
-                      >
-                        Previous Game
-                      </Button>
-                      <div className="text-xs text-muted-foreground">
-                        Game {currentGameIndex + 1} of {games.length}
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
+                        variant="default"
+                        size="lg"
                         onClick={() => setCurrentGameIndex(Math.min(games.length - 1, currentGameIndex + 1))}
                         disabled={currentGameIndex === games.length - 1}
-                        data-testid="button-next-game"
+                        className="w-full bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110 transition-all"
+                        data-testid="button-skip-game"
                       >
-                        Next Game
+                        <SkipForward className="w-5 h-5 mr-2" />
+                        Skip to Next Game
                       </Button>
+                      
+                      {/* Navigation Controls */}
+                      <div className="flex items-center justify-between gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentGameIndex(Math.max(0, currentGameIndex - 1))}
+                          disabled={currentGameIndex === 0}
+                          data-testid="button-prev-game"
+                        >
+                          Previous
+                        </Button>
+                        <div className="text-xs text-muted-foreground">
+                          Game {currentGameIndex + 1} of {games.length}
+                        </div>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setCurrentGameIndex(Math.min(games.length - 1, currentGameIndex + 1))}
+                          disabled={currentGameIndex === games.length - 1}
+                          data-testid="button-next-game"
+                        >
+                          Next
+                        </Button>
+                      </div>
                     </div>
                     </div>
                   );
