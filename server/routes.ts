@@ -634,6 +634,99 @@ Return valid JSON with all fields filled.`;
     }
   });
 
+  // AI-powered bet outcome analysis (why did I win/lose?)
+  app.get("/api/analyze-bet-outcome", async (req, res) => {
+    try {
+      const { betId, eventName, selection, market, odds, status, sport } = req.query;
+
+      if (!betId || !eventName || !selection || !status) {
+        return res.status(400).json({ error: 'Missing required parameters' });
+      }
+
+      // Only analyze settled bets
+      if (status !== 'win' && status !== 'loss') {
+        return res.status(400).json({ error: 'Analysis only available for settled bets' });
+      }
+
+      // Validate OpenAI configuration
+      const openaiBaseUrl = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
+      const openaiApiKey = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
+
+      if (!openaiBaseUrl || !openaiApiKey) {
+        console.error('[Bet Outcome Analysis] OpenAI configuration missing');
+        return res.status(503).json({ 
+          error: 'AI service not configured'
+        });
+      }
+
+      const openai = new OpenAI({
+        baseURL: openaiBaseUrl,
+        apiKey: openaiApiKey
+      });
+
+      const outcomeText = status === 'win' ? 'WON' : 'LOST';
+      
+      const prompt = `You are a sports betting analyst explaining why a bet ${outcomeText}.
+
+GAME: ${eventName}
+BET: ${selection}
+MARKET: ${market}
+ODDS: ${odds}
+RESULT: ${outcomeText}
+SPORT: ${sport || 'Unknown'}
+
+Provide a concise, insightful analysis in JSON format explaining what happened:
+{
+  "outcome": "win|loss",
+  "headline": "One sentence explaining the key reason this bet ${outcomeText.toLowerCase()}",
+  "whatHappened": "2-3 sentence explanation of what occurred in the game that determined this outcome",
+  "keyFactor": "The single most important factor that decided this bet",
+  "insight": "A brief takeaway or lesson from this result"
+}
+
+Guidelines:
+- Be specific and factual
+- Focus on what actually happened in the game
+- For WINS: Explain what went right
+- For LOSSES: Explain what went wrong without being overly negative
+- Keep it concise and actionable
+- Use plain language`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages: [
+          {
+            role: "system",
+            content: "You are a knowledgeable sports analyst who helps bettors understand their results. Be honest, specific, and educational."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        max_tokens: 400,
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      
+      if (!content) {
+        throw new Error('No response from OpenAI');
+      }
+
+      const analysis = JSON.parse(content);
+
+      res.json(analysis);
+
+    } catch (error) {
+      console.error('Error analyzing bet outcome:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to analyze outcome'
+      });
+    }
+  });
+
   // AI-powered bet analysis
   app.get("/api/analyze-bet", async (req, res) => {
     try {

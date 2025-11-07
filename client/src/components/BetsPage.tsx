@@ -7,6 +7,7 @@ import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BetAnalyticsCard } from '@/components/BetAnalyticsCard';
+import { BetOutcomeAnalysis } from '@/components/BetOutcomeAnalysis';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -1337,6 +1338,19 @@ export const BetsPage = () => {
                               <div className="p-2 rounded bg-muted/20">
                                 <p className="text-xs text-muted-foreground italic" data-testid={`text-notes-${bet.id}`}>{bet.notes}</p>
                               </div>
+                            )}
+
+                            {/* AI Outcome Analysis for Settled Bets */}
+                            {(isWin || isLoss) && (
+                              <BetOutcomeAnalysis
+                                betId={bet.id}
+                                eventName={bet.event_name}
+                                selection={bet.selection}
+                                market={bet.market}
+                                odds={bet.odds}
+                                status={bet.status as 'win' | 'loss'}
+                                sport={bet.sport}
+                              />
                             )}
 
                             <div className="flex items-center justify-between pt-2 border-t">
