@@ -991,7 +991,7 @@ export const ShareableBetCard = ({
                 }}
               >
             <motion.div
-              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl overflow-hidden ${
+              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl overflow-x-hidden ${
                 displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : displayBet.status === 'loss' 
