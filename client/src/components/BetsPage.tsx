@@ -490,6 +490,23 @@ export const BetsPage = () => {
           live: liveCount,
           pastFinished: transformedGames.length - upcomingCount - liveCount
         });
+        
+        // Additional debugging for upcoming filter issue
+        if (upcomingCount === 0 && transformedGames.length > 0) {
+          console.warn('[BetsPage] NO UPCOMING GAMES DETECTED!');
+          console.log('[BetsPage] First game raw data:', transformedGames[0]);
+          const firstGame = transformedGames[0];
+          const gameDate = new Date(firstGame.commence_time);
+          const now = new Date();
+          console.log('[BetsPage] Timestamp Debug:', {
+            rawCommenceTime: firstGame.commence_time,
+            parsedDate: gameDate.toISOString(),
+            now: now.toISOString(),
+            gameTime: gameDate.getTime(),
+            nowTime: now.getTime(),
+            isInFuture: gameDate.getTime() > now.getTime()
+          });
+        }
       } else {
         console.log('[BetsPage] No events in response');
         setGames([]);
