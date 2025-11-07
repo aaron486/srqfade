@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Plus, Upload, Receipt, Share2, Edit } from 'lucide-react';
+import { Plus, Upload, Receipt, Share2, Edit, LogOut } from 'lucide-react';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -13,6 +13,7 @@ import { ShareableBetCard } from './ShareableBetCard';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { useNavigate } from '@/hooks/useRouter';
 
 interface BetStory {
   id: string;
@@ -42,7 +43,8 @@ interface UserStories {
 }
 
 const BetStoriesBar = () => {
-  const { user, userProfile } = useAuth();
+  const { user, userProfile, signOut } = useAuth();
+  const navigate = useNavigate();
   const [stories, setStories] = useState<BetStory[]>([]);
   const [userStories, setUserStories] = useState<UserStories[]>([]);
   const [selectedUserStories, setSelectedUserStories] = useState<UserStories | null>(null);
@@ -361,7 +363,7 @@ const BetStoriesBar = () => {
         </ScrollArea>
 
         {/* Share Your Pick Button - Fixed on Right Side */}
-        <div className="flex-shrink-0 pr-2">
+        <div className="flex-shrink-0 pr-2 flex gap-2">
           <button
             onClick={() => {
               loadUserBets();
@@ -377,6 +379,21 @@ const BetStoriesBar = () => {
               </div>
             </div>
             <span className="text-xs font-bold bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">Share Pick</span>
+          </button>
+          
+          {/* Logout Button */}
+          <button
+            onClick={async () => {
+              await signOut();
+              navigate('/auth');
+            }}
+            className="flex flex-col items-center gap-2"
+            data-testid="button-logout"
+          >
+            <div className="relative w-16 h-16 rounded-full bg-gradient-to-br from-red-500/20 to-blue-500/20 border-2 border-white/20 backdrop-blur-sm flex items-center justify-center hover:from-red-500/30 hover:to-blue-500/30 transition-all shadow-lg">
+              <LogOut className="w-6 h-6 text-white" />
+            </div>
+            <span className="text-xs font-bold text-white/80">Logout</span>
           </button>
         </div>
       </div>
