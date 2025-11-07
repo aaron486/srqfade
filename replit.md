@@ -14,6 +14,7 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Glassmorphic Layers**: Backdrop-blur-xl on all major sections, frosted glass overlays, top shine effects (white/40 gradient lines), inset highlights for depth
   - **Achievement-Focused Layout**: Larger sport icon (w-16 h-16), prominent confidence badge with backdrop-blur, enhanced gradient dividers, trophy-style borders (white/20)
   - **Instagram Stories Ready**: Vertical format optimized for 9:16 aspect ratio, high-resolution image generation (2x scale), Web Share API integration
+  - **Smart Scroll Navigation**: Floating scroll-to-top button appears after 200px scroll, premium gradient with glow effects, smooth scroll animation, haptic feedback on tap, properly scoped to currently visible card in multi-bet carousel
 - **Repositioned AI Bet Analysis** (November 7, 2025): Strategic UX redesign to drive engagement with AI insights
   - **Flow Optimization**: Analysis → Stake → Actions sequence guides informed decision-making
   - **Above-the-Fold Placement**: AI analysis now appears BEFORE stake controls and action buttons
