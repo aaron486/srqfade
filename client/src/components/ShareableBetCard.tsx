@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame, DollarSign, Zap, Star } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame, DollarSign, Zap, Star, ArrowUp } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -178,8 +178,10 @@ export const ShareableBetCard = ({
   const { user } = useAuth();
   const cardRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
   const [moreInfoOpen, setMoreInfoOpen] = useState(initialMoreInfoOpen);
   const [fadeScoreInfoOpen, setFadeScoreInfoOpen] = useState(false);
+  const [showScrollButton, setShowScrollButton] = useState(false);
   
   // Use the bets array if provided, otherwise fallback to single bet
   const betsList = bets && bets.length > 0 ? bets : [bet];
@@ -751,6 +753,34 @@ export const ShareableBetCard = ({
     setTouchEnd(0);
   };
 
+  // Scroll tracking for scroll button visibility - updates when page changes
+  useEffect(() => {
+    const scrollContainer = scrollContainerRef.current;
+    if (!scrollContainer) return;
+
+    const handleScroll = () => {
+      const scrollTop = scrollContainer.scrollTop;
+      setShowScrollButton(scrollTop > 200);
+    };
+
+    scrollContainer.addEventListener('scroll', handleScroll);
+    // Also check initial scroll position
+    handleScroll();
+    
+    return () => scrollContainer.removeEventListener('scroll', handleScroll);
+  }, [currentPage]); // Re-attach listener when page changes
+
+  // Scroll to top function
+  const scrollToTop = () => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+      triggerHaptic('light');
+    }
+  };
+
   // Use provided data or fallback to default values
   const actualLast10 = last10Record || { wins: 0, losses: 0 };
   const winPercentage = actualLast10.wins + actualLast10.losses > 0 
@@ -1001,7 +1031,7 @@ export const ShareableBetCard = ({
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
-              <div className="relative flex-1 p-6 space-y-5 z-10 overflow-y-auto">
+              <div ref={isCurrentPage ? scrollContainerRef : null} className="relative flex-1 p-6 space-y-5 z-10 overflow-y-auto">
                 {/* Momentum Indicator Badge - Premium Feature */}
                 <AnimatePresence>
                   {momentumIndicator && (
@@ -1312,6 +1342,23 @@ export const ShareableBetCard = ({
                     </div>
                   </CollapsibleContent>
                 </Collapsible>
+                
+                {/* Scroll to Top Button */}
+                <AnimatePresence>
+                  {showScrollButton && (
+                    <motion.button
+                      initial={{ opacity: 0, scale: 0.8, x: 20 }}
+                      animate={{ opacity: 1, scale: 1, x: 0 }}
+                      exit={{ opacity: 0, scale: 0.8, x: 20 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                      onClick={scrollToTop}
+                      className="fixed bottom-20 right-6 z-50 p-4 rounded-full bg-gradient-to-br from-primary via-purple-500 to-primary/70 backdrop-blur-xl border border-white/20 shadow-[0_0_30px_rgba(0,96,255,0.6)] hover:shadow-[0_0_40px_rgba(0,96,255,0.8)] transition-shadow"
+                      data-testid="button-scroll-top"
+                    >
+                      <ArrowUp className="w-6 h-6 text-white" />
+                    </motion.button>
+                  )}
+                </AnimatePresence>
               </div>
             </motion.div>
           </motion.div>
