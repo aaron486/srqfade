@@ -1708,6 +1708,21 @@ export const BetsPage = () => {
                                   <p className="text-xs text-muted-foreground">
                                     Getting {Math.abs(underdogSpread?.point || 0)} points to cover
                                   </p>
+                                  
+                                  {/* AI Analytics Card - MOVED UP */}
+                                  <BetAnalyticsCard
+                                    gameId={game.id}
+                                    sport={game.sport_title}
+                                    homeTeam={game.home_team}
+                                    awayTeam={game.away_team}
+                                    market={{
+                                      type: 'spread',
+                                      selection: `${underdogTeam} ${spreadText}`,
+                                      odds: underdogSpread?.price || 0,
+                                      point: underdogSpread?.point
+                                    }}
+                                  />
+
                                   <div className="mt-3 flex items-center gap-2">
                                     <Button
                                       size="sm"
@@ -1755,20 +1770,6 @@ export const BetsPage = () => {
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
-                                  
-                                  {/* AI Analytics Card */}
-                                  <BetAnalyticsCard
-                                    gameId={game.id}
-                                    sport={game.sport_title}
-                                    homeTeam={game.home_team}
-                                    awayTeam={game.away_team}
-                                    market={{
-                                      type: 'spread',
-                                      selection: `${underdogTeam} ${spreadText}`,
-                                      odds: underdogSpread?.price || 0,
-                                      point: underdogSpread?.point
-                                    }}
-                                  />
                                 </div>
                               </div>
                             );
@@ -1816,6 +1817,21 @@ export const BetsPage = () => {
                                   <p className="text-xs text-muted-foreground">
                                     Combined score will go {primaryBetType.toLowerCase()} {primaryPoint} points
                                   </p>
+                                  
+                                  {/* AI Analytics Card - MOVED UP */}
+                                  <BetAnalyticsCard
+                                    gameId={game.id}
+                                    sport={game.sport_title}
+                                    homeTeam={game.home_team}
+                                    awayTeam={game.away_team}
+                                    market={{
+                                      type: 'totals',
+                                      selection: `${primaryBetType} ${primaryPoint}`,
+                                      odds: primaryOdds,
+                                      point: primaryPoint
+                                    }}
+                                  />
+
                                   <div className="mt-3 flex items-center gap-2">
                                     <Button
                                       size="sm"
@@ -1863,20 +1879,6 @@ export const BetsPage = () => {
                                       <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
                                     </Button>
                                   </div>
-                                  
-                                  {/* AI Analytics Card */}
-                                  <BetAnalyticsCard
-                                    gameId={`${game.id}-totals`}
-                                    sport={game.sport_title}
-                                    homeTeam={game.home_team}
-                                    awayTeam={game.away_team}
-                                    market={{
-                                      type: 'totals',
-                                      selection: `${primaryBetType} ${primaryPoint}`,
-                                      odds: primaryOdds,
-                                      point: primaryPoint
-                                    }}
-                                  />
                                 </div>
                                 )}
                               </div>

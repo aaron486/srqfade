@@ -32,7 +32,7 @@ export const BetAnalyticsCard = ({ gameId, sport, homeTeam, awayTeam, market }: 
 
   const { data: analysis, isLoading, error } = useQuery<BetAnalysis>({
     queryKey: ['/api/analyze-bet', gameId, market?.type, market?.selection],
-    enabled: isExpanded && !!market,
+    enabled: !!market,
     queryFn: async () => {
       if (!market) return null;
       
@@ -59,6 +59,7 @@ export const BetAnalyticsCard = ({ gameId, sport, homeTeam, awayTeam, market }: 
       return response.json();
     },
     retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 
   const getRecommendationColor = (recommendation?: string) => {
@@ -91,35 +92,81 @@ export const BetAnalyticsCard = ({ gameId, sport, homeTeam, awayTeam, market }: 
   const BadgeIcon = badge.icon;
 
   return (
-    <div className="space-y-2">
-      {/* Tap to Expand Button */}
-      <Button
-        variant="ghost"
-        size="sm"
-        className="w-full flex items-center justify-between p-3 h-auto hover-elevate active-elevate-2"
-        onClick={() => setIsExpanded(!isExpanded)}
-        data-testid={`button-toggle-analytics-${gameId}`}
-      >
-        <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-fade-ice" />
-          <span className="text-sm font-semibold">AI Bet Analysis</span>
-          {analysis && !isExpanded && (
-            <Badge variant={badge.variant} className="text-xs">
-              {badge.text}
-            </Badge>
-          )}
-        </div>
-        {isExpanded ? (
-          <ChevronUp className="w-4 h-4" />
-        ) : (
-          <ChevronDown className="w-4 h-4" />
-        )}
-      </Button>
+    <div className="mt-3">
+      {/* Premium AI Analysis Card - Collapsed State */}
+      {!isExpanded && (
+        <button
+          onClick={() => setIsExpanded(true)}
+          className="w-full text-left relative overflow-hidden rounded-xl border-2 border-fade-ice/30 bg-gradient-to-br from-fade-ice/10 via-background to-fade-ice/5 p-4 hover-elevate active-elevate-2 transition-all group"
+          data-testid={`button-toggle-analytics-${gameId}`}
+        >
+          {/* Glow effect */}
+          <div className="absolute -top-24 -right-24 w-48 h-48 bg-fade-ice/20 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+          
+          <div className="relative space-y-3">
+            {/* Header */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-fade-ice/20 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-fade-ice" />
+                </div>
+                <span className="text-sm font-black text-fade-ice">AI BET ANALYSIS</span>
+              </div>
+              <ChevronDown className="w-5 h-5 text-muted-foreground group-hover:text-fade-ice transition-colors" />
+            </div>
+
+            {/* Preview Data */}
+            {isLoading ? (
+              <div className="flex items-center gap-2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-fade-ice"></div>
+                <p className="text-xs text-muted-foreground">Analyzing bet...</p>
+              </div>
+            ) : analysis ? (
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Badge variant={badge.variant} className="text-xs font-bold px-2 py-1">
+                    <BadgeIcon className="w-3 h-3 mr-1" />
+                    {badge.text}
+                  </Badge>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-muted-foreground">Confidence:</span>
+                    <span className="text-sm font-black text-fade-ice">{analysis.confidence}%</span>
+                  </div>
+                </div>
+                <span className="text-xs text-fade-ice font-semibold">Tap to view full analysis</span>
+              </div>
+            ) : error ? (
+              <p className="text-xs text-destructive">Analysis unavailable</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Click to generate AI analysis</p>
+            )}
+          </div>
+        </button>
+      )}
 
       {/* Analytics Card - Expanded State */}
       {isExpanded && (
-        <Card className="border-fade-ice/20 bg-gradient-to-br from-background to-fade-ice/5">
+        <Card className="border-2 border-fade-ice/30 bg-gradient-to-br from-background to-fade-ice/5 shadow-lg shadow-fade-ice/10">
           <CardContent className="p-4 space-y-4">
+            {/* Close Button */}
+            <div className="flex items-center justify-between pb-3 border-b">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-fade-ice/20 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-fade-ice" />
+                </div>
+                <span className="text-sm font-black text-fade-ice">AI BET ANALYSIS</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsExpanded(false)}
+                className="h-8 w-8 rounded-lg"
+                data-testid={`button-close-analytics-${gameId}`}
+              >
+                <ChevronUp className="w-4 h-4" />
+              </Button>
+            </div>
+
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
                 <div className="text-center space-y-2">
