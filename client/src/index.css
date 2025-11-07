@@ -522,4 +522,60 @@
       transform: scale(1.05);
     }
   }
+
+  /* Explosive text animation */
+  @keyframes text-pop {
+    0% {
+      transform: scale(0.3) rotate(-5deg);
+      opacity: 0;
+      filter: blur(10px);
+    }
+    50% {
+      transform: scale(1.15) rotate(2deg);
+      opacity: 1;
+      filter: blur(0px);
+    }
+    70% {
+      transform: scale(0.95) rotate(-1deg);
+    }
+    85% {
+      transform: scale(1.05) rotate(0.5deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+      filter: blur(0px);
+    }
+  }
+
+  /* Pulsing glow effect */
+  @keyframes pulse-glow {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1.5);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+
+  /* Particle burst effect */
+  @keyframes particle-burst {
+    0% {
+      transform: translateY(0) scale(0);
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100px) scale(0.5);
+      opacity: 0;
+    }
+  }
 }

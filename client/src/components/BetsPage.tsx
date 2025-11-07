@@ -2053,17 +2053,60 @@ export const BetsPage = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Full-Screen Flash Animation */}
+      {/* Full-Screen Flash Animation with Text */}
       {flashColor && (
         <div 
-          className="fixed inset-0 z-[9999] pointer-events-none"
+          className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center"
           style={{
             background: flashColor === 'blue' 
               ? 'rgba(0, 96, 255, 0.85)'  // FADE Ice Blue #0060FF
               : 'rgba(255, 12, 0, 0.85)',  // FADE Fire Red #FF0C00
             animation: 'flash 800ms ease-in-out'
           }}
-        />
+        >
+          {/* Animated Text */}
+          <div className="relative">
+            {/* Glow effect behind text */}
+            <div 
+              className="absolute inset-0 blur-3xl"
+              style={{
+                background: 'white',
+                opacity: 0.3,
+                animation: 'pulse-glow 800ms ease-in-out'
+              }}
+            />
+            
+            {/* Main text */}
+            <h1 
+              className="relative text-white font-black tracking-wider"
+              style={{
+                fontSize: '15vw',
+                textShadow: '0 0 40px rgba(255,255,255,0.5), 0 0 80px rgba(255,255,255,0.3)',
+                animation: 'text-pop 800ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+                fontFamily: 'Proxima Nova Condensed, sans-serif',
+                WebkitTextStroke: '2px rgba(255,255,255,0.3)'
+              }}
+            >
+              {flashColor === 'blue' ? 'FADE' : 'TAIL'}
+            </h1>
+            
+            {/* Particle burst effect */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              {[...Array(12)].map((_, i) => (
+                <div
+                  key={i}
+                  className="absolute w-4 h-4 rounded-full bg-white"
+                  style={{
+                    animation: `particle-burst 800ms ease-out forwards`,
+                    animationDelay: `${i * 20}ms`,
+                    transform: `rotate(${i * 30}deg) translateY(0)`,
+                    opacity: 0
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
