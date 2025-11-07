@@ -1062,7 +1062,7 @@ export const ShareableBetCard = ({
                   </div>
                 </motion.div>
 
-                {/* Likelihood to Cash - FADE Brand Colors */}
+                {/* Likelihood to Cash - Premium Trophy Badge */}
                 {(() => {
                   // Calculate likelihood based on odds and user's track record
                   const totalBets = (last10Record?.wins || 0) + (last10Record?.losses || 0);
@@ -1079,35 +1079,39 @@ export const ShareableBetCard = ({
                   
                   return (
                     <div 
-                      className="relative overflow-hidden p-4 rounded-xl border border-fade-fire/60 animate-pulse"
+                      className="relative overflow-hidden p-6 rounded-3xl border border-fade-fire/40 backdrop-blur-xl"
                       style={{ 
-                        boxShadow: '0 0 30px rgba(255, 12, 0, 0.3)'
+                        boxShadow: '0 0 40px rgba(255, 12, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1)'
                       }}
                     >
-                      {/* FADE Brand Gradient overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-r from-fade-fire/10 to-fade-ice/10" />
+                      {/* FADE Brand Gradient overlay - Enhanced */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-fade-fire/15 via-purple-500/10 to-fade-ice/15" />
+                      {/* Top shine */}
+                      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
                       
-                      <div className="relative flex items-center gap-4">
-                        {/* Probability Display */}
+                      <div className="relative flex items-center gap-6">
+                        {/* Probability Display - Trophy Style */}
                         <div className="flex-shrink-0">
                           <div className="text-center">
-                            <p className="text-xs text-white/60 uppercase tracking-wider mb-1">Likelihood to Cash</p>
-                            <div className="text-4xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent flex items-center gap-2">
-                              <Target className="w-8 h-8 text-fade-ice" />
-                              <span>{likelihood.probability}%</span>
+                            <p className="text-xs text-white/50 uppercase tracking-widest font-bold mb-3">Likelihood to Cash</p>
+                            <div className="flex items-center justify-center gap-3 mb-3">
+                              <Target className="w-10 h-10 text-fade-ice drop-shadow-[0_0_15px_rgba(0,96,255,0.6)]" />
+                              <span className="text-6xl font-black bg-gradient-to-r from-fade-fire via-purple-400 to-fade-ice bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,12,0,0.5)]">
+                                {likelihood.probability}%
+                              </span>
                             </div>
-                            <Badge variant="outline" className="mt-1.5 text-fade-ice border-fade-ice">
+                            <Badge variant="outline" className="px-4 py-1.5 text-fade-ice border-fade-ice/60 bg-fade-ice/10 backdrop-blur-sm font-bold">
                               {confidenceLabel} Confidence
                             </Badge>
                           </div>
                         </div>
                         
-                        {/* Divider */}
-                        <div className="w-px h-16 bg-white/20" />
+                        {/* Divider with gradient */}
+                        <div className="w-px h-24 bg-gradient-to-b from-transparent via-white/30 to-transparent" />
                         
                         {/* Written Synopsis */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs text-white/70 leading-relaxed">
+                          <p className="text-sm text-white/80 leading-relaxed font-medium">
                             {synopsis}
                           </p>
                         </div>
@@ -1116,20 +1120,23 @@ export const ShareableBetCard = ({
                   );
                 })()}
 
-                {/* Bet Details Card - Unified */}
-                <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-5 space-y-4">
-                  {/* Top Row: Bet Type + Odds */}
-                  <div className="flex items-center justify-between">
+                {/* Bet Details Card - Premium Trophy Style */}
+                <div className="relative overflow-hidden bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-black/80 backdrop-blur-xl rounded-3xl p-6 space-y-5 border border-white/10">
+                  {/* Glassmorphic glow overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
+                  
+                  {/* Top Row: Bet Type + Odds - Enhanced Typography */}
+                  <div className="relative flex items-center justify-between">
                     <div className="flex-1">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Bet Type</p>
-                      <h3 className="text-xl font-bold text-white uppercase tracking-wide">
+                      <p className="text-xs text-white/50 mb-2 uppercase tracking-widest font-bold">Bet Type</p>
+                      <h3 className="text-2xl font-black text-white uppercase tracking-wider bg-gradient-to-r from-white to-white/80 bg-clip-text">
                         {marketLabels[displayBet.market] || displayBet.market}
                       </h3>
                     </div>
                     <div className="text-right">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wider">Odds</p>
+                      <p className="text-xs text-white/50 mb-2 uppercase tracking-widest font-bold">Odds</p>
                       <div className="flex items-center justify-end">
-                        <p className="text-3xl font-black text-primary">
+                        <p className="text-5xl font-black bg-gradient-to-br from-primary via-primary to-primary/70 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(0,96,255,0.5)]">
                           {formatOdds(displayBet.odds)}
                         </p>
                       </div>
@@ -1139,55 +1146,63 @@ export const ShareableBetCard = ({
                   {/* Divider */}
                   <div className="h-px bg-white/10" />
 
-                  {/* Team/Selection */}
-                  <div className="flex items-center gap-3 p-4 bg-black/40 rounded-xl border border-white/10">
-                    <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center text-2xl flex-shrink-0">
+                  {/* Team/Selection - Trophy Style */}
+                  <div className="relative overflow-hidden flex items-center gap-4 p-5 bg-gradient-to-br from-black/60 via-black/40 to-black/60 backdrop-blur-sm rounded-2xl border border-white/20">
+                    {/* Glassmorphic shine */}
+                    <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+                    
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center text-3xl flex-shrink-0 border border-white/10">
                       {getSportEmoji(displayBet.sport)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-lg font-bold text-white mb-0.5">
+                      <p className="text-2xl font-black text-white mb-1 tracking-wide">
                         {displayBet.selection}
                       </p>
-                      <p className="text-xs text-white/50 uppercase tracking-wide">
+                      <p className="text-xs text-white/40 uppercase tracking-widest font-bold">
                         {marketLabels[displayBet.market] || displayBet.market}
                       </p>
                     </div>
                   </div>
                   
                   {/* Event */}
-                  <div className="px-3">
-                    <p className="text-xs text-white/50 uppercase tracking-wide mb-1">Event</p>
-                    <p className="text-sm text-white/80 font-medium">
+                  <div className="px-4">
+                    <p className="text-xs text-white/40 uppercase tracking-widest font-bold mb-2">Event</p>
+                    <p className="text-base text-white/90 font-semibold">
                       {displayBet.event_name}
                     </p>
                   </div>
 
-                  {/* Divider */}
-                  <div className="h-px bg-white/10" />
+                  {/* Divider with gradient */}
+                  <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-                  {/* Stake + Return */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Stake</p>
-                      <p className="text-2xl font-bold text-white">
-                        ${displayBet.stake_units}
-                      </p>
-                    </div>
+                  {/* Stake + Return - Trophy Style with Dramatic Gradients */}
+                  <div className="relative overflow-hidden p-5 bg-gradient-to-br from-primary/10 via-transparent to-green-500/10 rounded-2xl border border-white/10">
+                    {/* Trophy glow overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent pointer-events-none" />
                     
-                    <div className="flex items-center gap-2">
-                      <TrendingUp className="w-5 h-5 text-primary" />
-                    </div>
-                    
-                    <div className="text-right">
-                      <p className="text-xs text-white/60 mb-1 uppercase tracking-wide">Return</p>
-                      <p className="text-2xl font-bold text-white">
-                        ${(() => {
-                          const stake = displayBet.stake_units;
-                          const odds = displayBet.odds;
-                          const profit = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
-                          return (stake + profit).toFixed(0);
-                        })()}
-                      </p>
+                    <div className="relative flex items-center justify-between">
+                      <div>
+                        <p className="text-xs text-white/40 mb-2 uppercase tracking-widest font-bold">Stake</p>
+                        <p className="text-3xl font-black bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                          ${displayBet.stake_units}
+                        </p>
+                      </div>
+                      
+                      <div className="flex items-center gap-2">
+                        <TrendingUp className="w-8 h-8 text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]" />
+                      </div>
+                      
+                      <div className="text-right">
+                        <p className="text-xs text-white/40 mb-2 uppercase tracking-widest font-bold">Potential Win</p>
+                        <p className="text-3xl font-black bg-gradient-to-r from-green-400 via-emerald-400 to-green-300 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(74,222,128,0.4)]">
+                          ${(() => {
+                            const stake = displayBet.stake_units;
+                            const odds = displayBet.odds;
+                            const profit = odds > 0 ? stake * (odds / 100) : stake * (100 / Math.abs(odds));
+                            return (stake + profit).toFixed(0);
+                          })()}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
