@@ -941,6 +941,13 @@ export const BetsPage = () => {
     });
   };
 
+  // Check if a game is upcoming (hasn't started yet)
+  const isGameUpcoming = (commenceTime: string) => {
+    const date = new Date(commenceTime);
+    const now = new Date();
+    return date.getTime() > now.getTime();
+  };
+
   // Check if a game is currently live (started but within reasonable game duration)
   const isGameLive = (commenceTime: string) => {
     const date = new Date(commenceTime);
@@ -965,12 +972,43 @@ export const BetsPage = () => {
     
     // Status filter
     const isLive = isGameLive(game.commence_time);
+    const isUpcoming = isGameUpcoming(game.commence_time);
     const matchesStatus = selectedGameStatus === 'all' || 
                          (selectedGameStatus === 'live' && isLive) ||
-                         (selectedGameStatus === 'upcoming' && !isLive);
+                         (selectedGameStatus === 'upcoming' && isUpcoming);
     
     return matchesSport && matchesStatus;
   });
+
+  // Debug: Log filter results
+  useEffect(() => {
+    if (games.length > 0) {
+      const liveCount = games.filter(g => isGameLive(g.commence_time)).length;
+      const upcomingCount = games.filter(g => isGameUpcoming(g.commence_time)).length;
+      console.log('[BetsPage Filter Debug]', {
+        totalGames: games.length,
+        liveGames: liveCount,
+        upcomingGames: upcomingCount,
+        selectedStatus: selectedGameStatus,
+        filteredCount: filteredGames.length
+      });
+      
+      // Log first few games for debugging
+      if (selectedGameStatus === 'upcoming' && upcomingCount > 0) {
+        const upcomingGames = games.filter(g => isGameUpcoming(g.commence_time)).slice(0, 3);
+        upcomingGames.forEach(game => {
+          const commenceDate = new Date(game.commence_time);
+          const now = new Date();
+          const diffMins = Math.floor((commenceDate.getTime() - now.getTime()) / 60000);
+          console.log('[Upcoming Game]', {
+            teams: `${game.away_team} @ ${game.home_team}`,
+            commenceTime: game.commence_time,
+            minutesUntilStart: diffMins
+          });
+        });
+      }
+    }
+  }, [games, selectedGameStatus, filteredGames.length]);
 
   // Reset game index when sport or status filter changes
   useEffect(() => {
