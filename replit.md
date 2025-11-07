@@ -4,6 +4,16 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. Its core loop focuses on proving user engagement through sharing and interaction with friends' betting picks. The platform aims to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Premium Social Trophy Bet Card Redesign** (November 7, 2025): Transformed ShareableBetCard into an iconic, motion-rich social trophy
+  - **Fluid Entrance Animations**: Framer-motion slide-in (cubic-bezier easing), opacity/scale transitions, staggered header delays
+  - **Live Momentum Indicators**: Auto-detecting performance badges (Win Streak ≥7 wins with Zap icon, Hot Hand ≥60% win rate with Flame icon, Rising Star ≥50% win rate with Star icon), pulsing glow animations, gradient backgrounds
+  - **Haptic Feedback System**: Mobile vibration on swipes (10ms) and button presses (20ms), graceful degradation on unsupported devices
+  - **Spring Physics Interactions**: All share buttons wrapped with motion.div, whileHover/whileTap scale effects (stiffness: 400, damping: 25), natural bouncy feedback
+  - **Bold Trophy Typography**: Odds (text-5xl with primary gradient + glow), Likelihood (text-6xl with Fire→Purple→Ice gradient), Selection (text-2xl), Stake/Win (text-3xl with green gradient)
+  - **Dramatic Gradient Overlays**: Likelihood section (Fire→Purple→Ice with outer glow), Bet details (glassmorphic white/5 overlay), Stake/Return (Primary→Green gradient background)
+  - **Glassmorphic Layers**: Backdrop-blur-xl on all major sections, frosted glass overlays, top shine effects (white/40 gradient lines), inset highlights for depth
+  - **Achievement-Focused Layout**: Larger sport icon (w-16 h-16), prominent confidence badge with backdrop-blur, enhanced gradient dividers, trophy-style borders (white/20)
+  - **Instagram Stories Ready**: Vertical format optimized for 9:16 aspect ratio, high-resolution image generation (2x scale), Web Share API integration
 - **Repositioned AI Bet Analysis** (November 7, 2025): Strategic UX redesign to drive engagement with AI insights
   - **Flow Optimization**: Analysis → Stake → Actions sequence guides informed decision-making
   - **Above-the-Fold Placement**: AI analysis now appears BEFORE stake controls and action buttons
