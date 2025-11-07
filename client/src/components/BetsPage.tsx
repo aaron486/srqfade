@@ -322,6 +322,7 @@ export const BetsPage = () => {
   const [games, setGames] = useState<Game[]>([]);
   const [currentGameIndex, setCurrentGameIndex] = useState(0);
   const [selectedSport, setSelectedSport] = useState<string>('all');
+  const [selectedGameStatus, setSelectedGameStatus] = useState<'all' | 'live' | 'upcoming'>('all');
   const [friendPicks, setFriendPicks] = useState<FriendPick[]>([]);
   const [userBets, setUserBets] = useState<UserBet[]>([]);
   const [allBets, setAllBets] = useState<UserBet[]>([]);
@@ -632,8 +633,8 @@ export const BetsPage = () => {
       loadUserBets();
       loadAllBets();
 
-      // Navigate to next game if not on the last one
-      const totalGames = games.length;
+      // Navigate to next game if not on the last one (use filtered games length)
+      const totalGames = filteredGames.length;
       if (currentGameIndex < totalGames - 1) {
         setCurrentGameIndex(currentGameIndex + 1);
       }
@@ -957,15 +958,24 @@ export const BetsPage = () => {
     return Array.from(new Set(sports)).sort();
   };
 
-  // Filter games by sport
-  const filteredGames = selectedSport === 'all' 
-    ? games 
-    : games.filter(game => game.sport_title === selectedSport);
+  // Filter games by sport and status
+  const filteredGames = games.filter(game => {
+    // Sport filter
+    const matchesSport = selectedSport === 'all' || game.sport_title === selectedSport;
+    
+    // Status filter
+    const isLive = isGameLive(game.commence_time);
+    const matchesStatus = selectedGameStatus === 'all' || 
+                         (selectedGameStatus === 'live' && isLive) ||
+                         (selectedGameStatus === 'upcoming' && !isLive);
+    
+    return matchesSport && matchesStatus;
+  });
 
-  // Reset game index when sport filter changes
+  // Reset game index when sport or status filter changes
   useEffect(() => {
     setCurrentGameIndex(0);
-  }, [selectedSport]);
+  }, [selectedSport, selectedGameStatus]);
 
   // Format time with live indicator
   const formatGameTime = (commenceTime: string) => {
@@ -1171,23 +1181,40 @@ export const BetsPage = () => {
 
             {/* Available Games Tab */}
             <TabsContent value="games" className="space-y-3 mt-4">
-              {/* Sport Filter */}
+              {/* Filters */}
               {games.length > 0 && (
-                <div className="flex items-center gap-3">
-                  <label className="text-sm font-medium text-muted-foreground">Sport:</label>
-                  <Select value={selectedSport} onValueChange={setSelectedSport}>
-                    <SelectTrigger className="w-40" data-testid="select-sport-filter">
-                      <SelectValue placeholder="All Sports" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Sports</SelectItem>
-                      {getUniqueSports().map(sport => (
-                        <SelectItem key={sport} value={sport}>
-                          {sport}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm font-medium text-muted-foreground">Sport:</label>
+                    <Select value={selectedSport} onValueChange={setSelectedSport}>
+                      <SelectTrigger className="w-40" data-testid="select-sport-filter">
+                        <SelectValue placeholder="All Sports" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Sports</SelectItem>
+                        {getUniqueSports().map(sport => (
+                          <SelectItem key={sport} value={sport}>
+                            {sport}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <label className="text-sm font-medium text-muted-foreground">Status:</label>
+                    <Select value={selectedGameStatus} onValueChange={(value: 'all' | 'live' | 'upcoming') => setSelectedGameStatus(value)}>
+                      <SelectTrigger className="w-40" data-testid="select-status-filter">
+                        <SelectValue placeholder="All Games" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Games</SelectItem>
+                        <SelectItem value="live">Live Only</SelectItem>
+                        <SelectItem value="upcoming">Upcoming Only</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  
                   <div className="text-xs text-muted-foreground">
                     {filteredGames.length} {filteredGames.length === 1 ? 'game' : 'games'}
                   </div>
@@ -1204,7 +1231,13 @@ export const BetsPage = () => {
                   <CardContent className="py-8 text-center">
                     <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
                     <p className="text-muted-foreground">
-                      {games.length === 0 ? 'No games available' : `No ${selectedSport} games available`}
+                      {games.length === 0 
+                        ? 'No games available' 
+                        : selectedGameStatus === 'live'
+                        ? 'No live games at this time'
+                        : selectedGameStatus === 'upcoming'
+                        ? 'No upcoming games'
+                        : `No ${selectedSport === 'all' ? '' : selectedSport + ' '}games available`}
                     </p>
                     {games.length === 0 && (
                       <Button onClick={loadGames} variant="outline" size="sm" className="mt-4">
