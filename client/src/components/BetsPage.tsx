@@ -718,10 +718,12 @@ export const BetsPage = () => {
       loadUserBets();
       loadAllBets();
 
-      // Navigate to next game if not on the last one (use filtered games length)
+      // Smooth animated transition to next game after short delay
       const totalGames = filteredGames.length;
       if (currentGameIndex < totalGames - 1) {
-        setCurrentGameIndex(currentGameIndex + 1);
+        setTimeout(() => {
+          setCurrentGameIndex(currentGameIndex + 1);
+        }, 600); // 600ms delay for smooth feel
       }
     } catch (error: any) {
       console.error('[BetsPage] Error creating quick bet:', error);
@@ -1585,7 +1587,7 @@ export const BetsPage = () => {
                   const gameLive = isGameLive(game.commence_time);
                   
                   return (
-                    <div key={game.id} className="space-y-3">
+                    <div key={game.id} className="space-y-3 animate-in fade-in slide-in-from-right-4 duration-500">
                       {/* Unified Bet Card */}
                       <Card className={gameLive ? 'ring-2 ring-red-500 shadow-lg shadow-red-500/20' : ''}>
                         <CardContent className="p-4 space-y-4">

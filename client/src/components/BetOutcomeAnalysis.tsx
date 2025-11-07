@@ -3,7 +3,7 @@ import { Lightbulb, TrendingUp, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 interface BetOutcomeAnalysisProps {
-  betId: number;
+  betId: string | number;
   eventName: string;
   selection: string;
   market: string;
