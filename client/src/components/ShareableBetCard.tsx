@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
+import { motion, useSpring, useTransform, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame, DollarSign } from 'lucide-react';
+import { TrendingUp, TrendingDown, ChevronDown, ChevronLeft, ChevronRight, Info, BarChart3, Share2, Copy, MessageCircle, Send, Trophy, Medal, Award, Image as ImageIcon, Loader2, Target, TrendingUpIcon, Snowflake, Flame, DollarSign, Zap, Star } from 'lucide-react';
 import { FaInstagram } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { useToast } from '@/hooks/use-toast';
@@ -18,6 +19,71 @@ import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { generateCardImage } from '@/lib/cardImageGenerator';
 import { useAutoGenerateCardImage } from '@/hooks/useAutoGenerateCardImage';
+
+// Premium Animation Utilities
+const useCountUp = (end: number, duration: number = 1000) => {
+  const [count, setCount] = useState(0);
+  const springValue = useSpring(0, { stiffness: 75, damping: 15 });
+  
+  useEffect(() => {
+    springValue.set(end);
+    const unsubscribe = springValue.on('change', (latest) => {
+      setCount(Math.floor(latest));
+    });
+    return () => unsubscribe();
+  }, [end, springValue]);
+  
+  return count;
+};
+
+// Momentum Indicators - Check most specific conditions first
+const getMomentumIndicator = (last10Record?: { wins: number; losses: number }) => {
+  if (!last10Record) return null;
+  
+  const { wins, losses } = last10Record;
+  const totalGames = wins + losses;
+  if (totalGames === 0) return null;
+  
+  const winRate = wins / totalGames;
+  
+  // Winning Streak (7+ wins) - Most elite tier, check first
+  if (wins >= 7) {
+    return {
+      type: 'streak',
+      icon: Zap,
+      label: `${wins} WIN STREAK`,
+      color: 'text-yellow-400',
+      glow: 'shadow-[0_0_40px_rgba(250,204,21,0.6)]',
+      bgGradient: 'from-yellow-400/30 to-orange-400/20',
+    };
+  }
+  
+  // Hot Hand (60%+ win rate OR 6+ wins)
+  if (winRate >= 0.6 || wins >= 6) {
+    return {
+      type: 'hot',
+      icon: Flame,
+      label: 'HOT HAND',
+      color: 'text-fade-fire',
+      glow: 'shadow-[0_0_40px_rgba(255,12,0,0.6)]',
+      bgGradient: 'from-fade-fire/30 to-orange-500/20',
+    };
+  }
+  
+  // Rising Star (50%+ win rate, positive momentum)
+  if (winRate >= 0.5) {
+    return {
+      type: 'rising',
+      icon: Star,
+      label: 'ON THE RISE',
+      color: 'text-fade-ice',
+      glow: 'shadow-[0_0_40px_rgba(0,96,255,0.6)]',
+      bgGradient: 'from-fade-ice/30 to-blue-400/20',
+    };
+  }
+  
+  return null;
+};
 
 interface WinPercentageData {
   month: string;
@@ -751,6 +817,9 @@ export const ShareableBetCard = ({
   };
 
   const last10VisualizationData = generateLast10VisualizationData();
+  
+  // Get momentum indicator
+  const momentumIndicator = getMomentumIndicator(last10Record);
 
   // Generate FADE Score history data
   const generateFadeScoreHistory = () => {
@@ -885,7 +954,7 @@ export const ShareableBetCard = ({
             const isCurrentPage = currentPage === betIndex;
             
             return (
-              <div 
+              <motion.div 
                 key={displayBet.id || betIndex}
                 ref={betIndex === 0 && currentPage === 0 ? cardRef : undefined}
                 className={`w-full h-full flex-shrink-0 p-2 sm:p-4 ${
@@ -895,19 +964,72 @@ export const ShareableBetCard = ({
                     ? 'animate-bg-pulse-red'
                     : ''
                 }`}
+                initial={{ opacity: 0, y: 20, scale: 0.95 }}
+                animate={{ 
+                  opacity: isCurrentPage ? 1 : 0.3,
+                  y: 0, 
+                  scale: isCurrentPage ? 1 : 0.95 
+                }}
+                transition={{ 
+                  duration: 0.6, 
+                  ease: [0.16, 1, 0.3, 1],
+                  opacity: { duration: 0.3 }
+                }}
               >
-            <Card 
-              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl ${
+            <motion.div
+              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl overflow-hidden ${
                 displayBet.status === 'win' 
                   ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
                   : displayBet.status === 'loss' 
                   ? 'ring-4 ring-red-500 shadow-[0_0_60px_20px_rgba(239,68,68,0.8)] animate-pulse-red'
                   : 'shadow-2xl'
               }`}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
               <div className="relative flex-1 p-6 space-y-5 z-10 overflow-y-auto">
+                {/* Momentum Indicator Badge - Premium Feature */}
+                <AnimatePresence>
+                  {momentumIndicator && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -20, scale: 0.8 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={{ 
+                        type: "spring", 
+                        stiffness: 300, 
+                        damping: 20,
+                        delay: 0.3 
+                      }}
+                      className={`absolute top-4 right-4 z-50 ${momentumIndicator.glow}`}
+                    >
+                      <motion.div
+                        className={`flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r ${momentumIndicator.bgGradient} backdrop-blur-xl border border-white/20`}
+                        animate={{
+                          scale: [1, 1.05, 1],
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                      >
+                        <momentumIndicator.icon className={`w-5 h-5 ${momentumIndicator.color}`} />
+                        <span className={`text-xs font-black tracking-wider ${momentumIndicator.color}`}>
+                          {momentumIndicator.label}
+                        </span>
+                      </motion.div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 {/* Header: Profile + Logo */}
-                <div className="flex items-center gap-4">
+                <motion.div 
+                  className="flex items-center gap-4"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.2, duration: 0.5 }}
+                >
                   <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
                     <AvatarImage src={avatarUrl} alt={username} />
                     <AvatarFallback className="bg-gradient-to-br from-primary/60 to-accent/60 text-2xl font-bold">
@@ -924,7 +1046,7 @@ export const ShareableBetCard = ({
                       @{username || 'anonymous'}
                     </p>
                   </div>
-                </div>
+                </motion.div>
 
                 {/* Likelihood to Cash - FADE Brand Colors */}
                 {(() => {
@@ -1162,8 +1284,8 @@ export const ShareableBetCard = ({
                   </CollapsibleContent>
                 </Collapsible>
               </div>
-            </Card>
-          </div>
+            </motion.div>
+          </motion.div>
             );
           })}
 
