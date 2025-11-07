@@ -1188,113 +1188,225 @@ export const BetsPage = () => {
                   </CardContent>
                 </Card>
               ) : (
-                userBets.map((bet) => (
-                  <Card key={bet.id} data-testid={`card-bet-${bet.id}`}>
-                    <CardHeader className="pb-3">
+                <>
+                  {/* Recent Record Summary */}
+                  <Card className="bg-gradient-to-br from-fade-fire/5 via-purple-500/5 to-fade-ice/5">
+                    <CardContent className="p-4">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          {bet.status === 'win' && <Check className="w-5 h-5 text-green-500" data-testid={`icon-win-${bet.id}`} />}
-                          {bet.status === 'loss' && <X className="w-5 h-5 text-red-500" data-testid={`icon-loss-${bet.id}`} />}
-                          {bet.status === 'pending' && <Clock className="w-5 h-5 text-muted-foreground" data-testid={`icon-pending-${bet.id}`} />}
-                          {bet.status === 'push' && <TrendingUp className="w-5 h-5 text-yellow-500" data-testid={`icon-push-${bet.id}`} />}
-                          <span className="font-bold">{bet.sport}</span>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Recent Activity</p>
+                          <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+                                <Check className="w-5 h-5 text-green-500" />
+                              </div>
+                              <div>
+                                <p className="text-2xl font-black text-green-500">{userBets.filter(b => b.status === 'win').length}</p>
+                                <p className="text-xs text-muted-foreground">Wins</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-red-500/20 flex items-center justify-center">
+                                <X className="w-5 h-5 text-red-500" />
+                              </div>
+                              <div>
+                                <p className="text-2xl font-black text-red-500">{userBets.filter(b => b.status === 'loss').length}</p>
+                                <p className="text-xs text-muted-foreground">Losses</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-muted/50 flex items-center justify-center">
+                                <Clock className="w-5 h-5 text-muted-foreground" />
+                              </div>
+                              <div>
+                                <p className="text-2xl font-black">{userBets.filter(b => b.status === 'pending').length}</p>
+                                <p className="text-xs text-muted-foreground">Pending</p>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          {bet.bet_type && (
-                            <Badge variant="outline" className="text-xs">
-                              {bet.bet_type === 'real' ? 'REAL' : bet.bet_type === 'tail' ? 'TAIL' : 'FADE'}
-                            </Badge>
-                          )}
-                          {bet.status === 'win' && <Badge className="bg-green-500" data-testid={`badge-win-${bet.id}`}>Won</Badge>}
-                          {bet.status === 'loss' && <Badge variant="destructive" data-testid={`badge-loss-${bet.id}`}>Lost</Badge>}
-                          {bet.status === 'pending' && <Badge variant="outline" data-testid={`badge-pending-${bet.id}`}>Pending</Badge>}
-                          {bet.status === 'push' && <Badge variant="secondary" data-testid={`badge-push-${bet.id}`}>Push</Badge>}
-                        </div>
-                      </div>
-                    </CardHeader>
-                    
-                    <CardContent>
-                      <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-                        <h5 className="font-semibold text-lg" data-testid={`text-event-${bet.id}`}>{bet.event_name}</h5>
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-muted-foreground">{bet.market}</span>
-                          <span className="font-bold">{formatOdds(bet.odds)}</span>
-                        </div>
-                        <p className="font-medium" data-testid={`text-selection-${bet.id}`}>{bet.selection}</p>
-                        <div className="flex items-center justify-between pt-2 border-t">
-                          <span className="text-xs text-muted-foreground">Stake</span>
-                          <span className="font-bold text-sm" data-testid={`text-stake-${bet.id}`}>${bet.stake_units}</span>
-                        </div>
-                        {bet.notes && (
-                          <div className="pt-2 border-t">
-                            <p className="text-sm text-muted-foreground italic" data-testid={`text-notes-${bet.id}`}>{bet.notes}</p>
+                        {userBets.filter(b => b.status === 'win' || b.status === 'loss').length > 0 && (
+                          <div className="text-right">
+                            <p className="text-xs text-muted-foreground mb-1">Win Rate</p>
+                            <p className="text-2xl font-black text-fade-ice">
+                              {Math.round((userBets.filter(b => b.status === 'win').length / userBets.filter(b => b.status === 'win' || b.status === 'loss').length) * 100)}%
+                            </p>
                           </div>
                         )}
-                        <div className="text-xs text-muted-foreground pt-1">
-                          Placed {new Date(bet.placed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                        </div>
                       </div>
-
-                      <div className="flex items-center gap-2 mt-4">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            if (updatingBetId === bet.id) {
-                              setUpdatingBetId(null);
-                            } else {
-                              setUpdatingBetId(bet.id);
-                            }
-                          }}
-                          data-testid={`button-update-${bet.id}`}
-                        >
-                          {updatingBetId === bet.id ? 'Cancel' : 'Update Status'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setSharingBet(bet)}
-                          data-testid={`button-share-${bet.id}`}
-                        >
-                          <Share2 className="w-4 h-4 mr-1" />
-                          Share
-                        </Button>
-                      </div>
-
-                      {updatingBetId === bet.id && (
-                        <div className="flex items-center gap-2 mt-3 p-3 bg-muted/30 rounded-lg">
-                          <Button
-                            size="sm"
-                            onClick={() => updateBetStatus(bet.id, 'win')}
-                            className="bg-green-500 hover:bg-green-600"
-                            data-testid={`button-mark-win-${bet.id}`}
-                          >
-                            <Check className="w-4 h-4 mr-1" />
-                            Win
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => updateBetStatus(bet.id, 'loss')}
-                            variant="destructive"
-                            data-testid={`button-mark-loss-${bet.id}`}
-                          >
-                            <X className="w-4 h-4 mr-1" />
-                            Loss
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => updateBetStatus(bet.id, 'push')}
-                            variant="secondary"
-                            data-testid={`button-mark-push-${bet.id}`}
-                          >
-                            <TrendingUp className="w-4 h-4 mr-1" />
-                            Push
-                          </Button>
-                        </div>
-                      )}
                     </CardContent>
                   </Card>
-                ))
+
+                  {/* Bet Cards - Sorted by most recent */}
+                  {userBets.map((bet) => {
+                    const isWin = bet.status === 'win';
+                    const isLoss = bet.status === 'loss';
+                    const isPending = bet.status === 'pending';
+                    const isPush = bet.status === 'push';
+                    
+                    return (
+                      <Card 
+                        key={bet.id} 
+                        data-testid={`card-bet-${bet.id}`}
+                        className={
+                          isWin ? 'border-l-4 border-l-green-500 bg-green-500/5' :
+                          isLoss ? 'border-l-4 border-l-red-500 bg-red-500/5' :
+                          isPending ? 'border-l-4 border-l-blue-500/50' :
+                          'border-l-4 border-l-yellow-500/50'
+                        }
+                      >
+                        <CardContent className="p-4">
+                          {/* Status Banner */}
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              {isWin && (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center">
+                                    <Check className="w-6 h-6 text-white" data-testid={`icon-win-${bet.id}`} />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-black text-green-500">WON</p>
+                                    <p className="text-xs text-muted-foreground">{bet.sport}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {isLoss && (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-10 h-10 rounded-full bg-red-500 flex items-center justify-center">
+                                    <X className="w-6 h-6 text-white" data-testid={`icon-loss-${bet.id}`} />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-black text-red-500">LOST</p>
+                                    <p className="text-xs text-muted-foreground">{bet.sport}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {isPending && (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                                    <Clock className="w-6 h-6 text-blue-500" data-testid={`icon-pending-${bet.id}`} />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-black text-blue-500">PENDING</p>
+                                    <p className="text-xs text-muted-foreground">{bet.sport}</p>
+                                  </div>
+                                </div>
+                              )}
+                              {isPush && (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-10 h-10 rounded-full bg-yellow-500/20 flex items-center justify-center">
+                                    <TrendingUp className="w-6 h-6 text-yellow-500" data-testid={`icon-push-${bet.id}`} />
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-black text-yellow-500">PUSH</p>
+                                    <p className="text-xs text-muted-foreground">{bet.sport}</p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                            {bet.bet_type && (
+                              <Badge variant="outline" className="text-xs font-bold">
+                                {bet.bet_type === 'real' ? 'REAL BET' : bet.bet_type === 'tail' ? 'TAIL' : 'FADE'}
+                              </Badge>
+                            )}
+                          </div>
+
+                          {/* Bet Details */}
+                          <div className="space-y-3">
+                            <div>
+                              <h5 className="font-bold text-base mb-1" data-testid={`text-event-${bet.id}`}>{bet.event_name}</h5>
+                              <p className="text-sm font-semibold" data-testid={`text-selection-${bet.id}`}>{bet.selection}</p>
+                            </div>
+
+                            <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-muted/30">
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-1">Market</p>
+                                <p className="font-bold text-sm">{bet.market}</p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-1">Odds</p>
+                                <p className="font-bold text-sm">{formatOdds(bet.odds)}</p>
+                              </div>
+                              <div>
+                                <p className="text-xs text-muted-foreground mb-1">Stake</p>
+                                <p className="font-bold text-sm" data-testid={`text-stake-${bet.id}`}>${bet.stake_units}</p>
+                              </div>
+                            </div>
+
+                            {bet.notes && (
+                              <div className="p-2 rounded bg-muted/20">
+                                <p className="text-xs text-muted-foreground italic" data-testid={`text-notes-${bet.id}`}>{bet.notes}</p>
+                              </div>
+                            )}
+
+                            <div className="flex items-center justify-between pt-2 border-t">
+                              <p className="text-xs text-muted-foreground">
+                                {new Date(bet.placed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                              </p>
+                              <div className="flex items-center gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    if (updatingBetId === bet.id) {
+                                      setUpdatingBetId(null);
+                                    } else {
+                                      setUpdatingBetId(bet.id);
+                                    }
+                                  }}
+                                  data-testid={`button-update-${bet.id}`}
+                                >
+                                  {updatingBetId === bet.id ? 'Cancel' : 'Update'}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => setSharingBet(bet)}
+                                  data-testid={`button-share-${bet.id}`}
+                                >
+                                  <Share2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            {updatingBetId === bet.id && (
+                              <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-lg border-t">
+                                <Button
+                                  size="sm"
+                                  onClick={() => updateBetStatus(bet.id, 'win')}
+                                  className="flex-1 bg-green-500 hover:bg-green-600"
+                                  data-testid={`button-mark-win-${bet.id}`}
+                                >
+                                  <Check className="w-4 h-4 mr-1" />
+                                  Win
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => updateBetStatus(bet.id, 'loss')}
+                                  className="flex-1"
+                                  variant="destructive"
+                                  data-testid={`button-mark-loss-${bet.id}`}
+                                >
+                                  <X className="w-4 h-4 mr-1" />
+                                  Loss
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => updateBetStatus(bet.id, 'push')}
+                                  className="flex-1"
+                                  variant="secondary"
+                                  data-testid={`button-mark-push-${bet.id}`}
+                                >
+                                  Push
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </>
               )}
             </TabsContent>
 

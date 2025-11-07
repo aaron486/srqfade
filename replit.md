@@ -4,6 +4,18 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. Its core loop focuses on proving user engagement through sharing and interaction with friends' betting picks. The platform aims to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Enhanced My Bets Tab** (November 7, 2025): Redesigned bet history for maximum clarity
+  - **Summary Dashboard**: Shows wins, losses, pending bets, and win rate at a glance
+  - **Visual Status Indicators**: Color-coded left borders (green for wins, red for losses, blue for pending)
+  - **Large Status Icons**: Prominent circular badges showing WON/LOST/PENDING
+  - **Background Tinting**: Subtle background colors reinforce win/loss status
+  - **Organized Layout**: Clean grid showing market, odds, and stake side-by-side
+  - **Most Recent First**: Bets sorted by placement date (newest on top)
+- **Multi-Sport API Integration** (November 7, 2025): Fixed Games tab to load NFL, NBA, and College Football
+  - **Individual Sport Requests**: Fetches from 3 specific sports instead of generic "upcoming"
+  - **Fresh Data**: Gets real-time game schedules directly from Odds API
+  - **Proper Filtering**: Status filter now correctly shows upcoming vs live games
+  - **Timestamp Conversion**: Converts API Unix timestamps (seconds) to JavaScript milliseconds
 - **Game Status Filter** (November 7, 2025): Added ability to filter games by live/upcoming status
   - **Status Selector**: Dropdown to filter by All Games, Live Only, or Upcoming Only
   - **Combined Filters**: Works seamlessly with sport filter for precise game discovery
