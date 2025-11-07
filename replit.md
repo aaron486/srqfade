@@ -4,6 +4,19 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. Its core loop focuses on proving user engagement through sharing and interaction with friends' betting picks. The platform aims to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Immersive TAIL/FADE Flash Animation** (November 7, 2025): Addictive full-screen animations for bet placement
+  - **Full-Screen Logo Flash**: Official TAIL/FADE logos explode onto screen in brand colors
+  - **Multi-Layer Animation**: Explosive scale-up, rotation wobble, glowing halo, particle burst
+  - **Brand Colors**: TAIL = Fire Red (#FF0C00), FADE = Ice Blue (#0060FF) backgrounds
+  - **Auto-Navigation**: Smooth transition to next game after 600ms
+  - **Dopamine-Driven UX**: Elastic bounce (scale 0.3→1.15→1.0), white particle burst (12 particles)
+  - **Typography**: Uses Proxima Nova Condensed for brand consistency
+- **Centered Bet Display** (November 7, 2025): Prominent, centered bet selection UI
+  - **"YOUR BET" Badge**: Gradient badge (Fire to Ice) clearly labels the bet section
+  - **Centered Layout**: Team logo, name, and spread centered with generous spacing
+  - **Visual Hierarchy**: Larger team logo (12×12), bold team name (xl), huge spread (2xl)
+  - **Gradient Border**: Ice Blue border for spreads, Fire Red for totals
+  - **Enhanced Clarity**: Shadow effects, background gradients, and clear visual focus
 - **AI Bet Outcome Analysis** (November 7, 2025): Intelligent post-game analysis for settled bets
   - **What Happened**: AI-generated explanation of game events that determined bet outcome
   - **Key Factors**: Identifies the single most important factor that decided the bet
