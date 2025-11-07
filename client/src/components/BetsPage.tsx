@@ -1691,33 +1691,21 @@ export const BetsPage = () => {
                                   <span className="text-xl font-black text-fade-ice">{formatOdds(underdogSpread?.price || 0)}</span>
                                 </div>
                                 
-                                <div className="p-4 rounded-lg bg-muted/50">
-                                  {/* YOUR BET Header */}
-                                  <div className="text-center mb-3">
-                                    <Badge variant="default" className="bg-gradient-to-r from-fade-fire to-fade-ice text-white font-bold">
-                                      YOUR BET
-                                    </Badge>
-                                  </div>
-                                  
-                                  {/* Centered Bet Selection */}
-                                  <div className="flex flex-col items-center gap-3 mb-3 p-4 rounded-lg bg-gradient-to-br from-background/50 to-muted border-2 border-fade-ice/30">
-                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg">
+                                <div className="p-3 rounded-lg bg-muted/50">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
                                       <img 
                                         src={getTeamLogo(underdogTeam, game.sport_title)} 
                                         alt={underdogTeam}
-                                        className="w-9 h-9 object-contain"
+                                        className="w-6 h-6 object-contain"
                                         onError={(e) => {
                                           e.currentTarget.style.display = 'none';
                                         }}
                                       />
                                     </div>
-                                    <div className="text-center">
-                                      <div className="text-xl font-black mb-1">{underdogTeam}</div>
-                                      <div className="text-2xl font-black text-fade-ice">{spreadText}</div>
-                                    </div>
+                                    <span className="font-bold">{underdogTeam} {spreadText}</span>
                                   </div>
-                                  
-                                  <p className="text-xs text-muted-foreground text-center mb-3">
+                                  <p className="text-xs text-muted-foreground">
                                     Getting {Math.abs(underdogSpread?.point || 0)} points to cover
                                   </p>
                                   <div className="mt-3 flex items-center gap-2">
@@ -1818,26 +1806,14 @@ export const BetsPage = () => {
                                 </button>
                                 
                                 {isExpanded && (
-                                <div className="p-4 rounded-lg bg-muted/50">
-                                  {/* YOUR BET Header */}
-                                  <div className="text-center mb-3">
-                                    <Badge variant="default" className="bg-gradient-to-r from-fade-fire to-fade-ice text-white font-bold">
-                                      YOUR BET
-                                    </Badge>
-                                  </div>
-                                  
-                                  {/* Centered Bet Selection */}
-                                  <div className="flex flex-col items-center gap-3 mb-3 p-4 rounded-lg bg-gradient-to-br from-background/50 to-muted border-2 border-fade-fire/30">
-                                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg">
+                                <div className="p-3 rounded-lg bg-muted/50">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center">
                                       {getSportIcon(game.sport_title)}
                                     </div>
-                                    <div className="text-center">
-                                      <div className="text-xl font-black mb-1">TOTAL POINTS</div>
-                                      <div className="text-2xl font-black text-fade-fire">{primaryBetType.toUpperCase()} {primaryPoint}</div>
-                                    </div>
+                                    <span className="font-bold">{primaryBetType.toUpperCase()} {primaryPoint}</span>
                                   </div>
-                                  
-                                  <p className="text-xs text-muted-foreground text-center mb-3">
+                                  <p className="text-xs text-muted-foreground">
                                     Combined score will go {primaryBetType.toLowerCase()} {primaryPoint} points
                                   </p>
                                   <div className="mt-3 flex items-center gap-2">
