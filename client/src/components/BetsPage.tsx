@@ -12,6 +12,13 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
   Accordion,
   AccordionContent,
   AccordionItem,
@@ -314,6 +321,7 @@ export const BetsPage = () => {
   const { toast } = useToast();
   const [games, setGames] = useState<Game[]>([]);
   const [currentGameIndex, setCurrentGameIndex] = useState(0);
+  const [selectedSport, setSelectedSport] = useState<string>('all');
   const [friendPicks, setFriendPicks] = useState<FriendPick[]>([]);
   const [userBets, setUserBets] = useState<UserBet[]>([]);
   const [allBets, setAllBets] = useState<UserBet[]>([]);
@@ -926,6 +934,22 @@ export const BetsPage = () => {
     return diffMins >= 0 && diffMins <= 240;
   };
 
+  // Get unique sports from games
+  const getUniqueSports = () => {
+    const sports = games.map(game => game.sport_title);
+    return Array.from(new Set(sports)).sort();
+  };
+
+  // Filter games by sport
+  const filteredGames = selectedSport === 'all' 
+    ? games 
+    : games.filter(game => game.sport_title === selectedSport);
+
+  // Reset game index when sport filter changes
+  useEffect(() => {
+    setCurrentGameIndex(0);
+  }, [selectedSport]);
+
   // Format time with live indicator
   const formatGameTime = (commenceTime: string) => {
     if (isGameLive(commenceTime)) {
@@ -1130,25 +1154,52 @@ export const BetsPage = () => {
 
             {/* Available Games Tab */}
             <TabsContent value="games" className="space-y-3 mt-4">
+              {/* Sport Filter */}
+              {games.length > 0 && (
+                <div className="flex items-center gap-3">
+                  <label className="text-sm font-medium text-muted-foreground">Sport:</label>
+                  <Select value={selectedSport} onValueChange={setSelectedSport}>
+                    <SelectTrigger className="w-40" data-testid="select-sport-filter">
+                      <SelectValue placeholder="All Sports" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Sports</SelectItem>
+                      {getUniqueSports().map(sport => (
+                        <SelectItem key={sport} value={sport}>
+                          {sport}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <div className="text-xs text-muted-foreground">
+                    {filteredGames.length} {filteredGames.length === 1 ? 'game' : 'games'}
+                  </div>
+                </div>
+              )}
+
               {loading ? (
                 <div className="text-center py-8">
                   <RefreshCw className="w-8 h-8 animate-spin mx-auto mb-2 text-muted-foreground" />
                   <p className="text-muted-foreground">Loading games...</p>
                 </div>
-              ) : games.length === 0 ? (
+              ) : filteredGames.length === 0 ? (
                 <Card>
                   <CardContent className="py-8 text-center">
                     <Clock className="w-12 h-12 mx-auto mb-2 text-muted-foreground" />
-                    <p className="text-muted-foreground">No games available</p>
-                    <Button onClick={loadGames} variant="outline" size="sm" className="mt-4">
-                      Refresh
-                    </Button>
+                    <p className="text-muted-foreground">
+                      {games.length === 0 ? 'No games available' : `No ${selectedSport} games available`}
+                    </p>
+                    {games.length === 0 && (
+                      <Button onClick={loadGames} variant="outline" size="sm" className="mt-4">
+                        Refresh
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ) : (
                 <>
                   {/* Sort games to show live games first */}
-                  {[...games].sort((a, b) => {
+                  {[...filteredGames].sort((a, b) => {
                     const aLive = isGameLive(a.commence_time);
                     const bLive = isGameLive(b.commence_time);
                     if (aLive && !bLive) return -1;
@@ -1461,8 +1512,8 @@ export const BetsPage = () => {
                       <Button
                         variant="default"
                         size="lg"
-                        onClick={() => setCurrentGameIndex(Math.min(games.length - 1, currentGameIndex + 1))}
-                        disabled={currentGameIndex === games.length - 1}
+                        onClick={() => setCurrentGameIndex(Math.min(filteredGames.length - 1, currentGameIndex + 1))}
+                        disabled={currentGameIndex === filteredGames.length - 1}
                         className="w-full bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110 transition-all"
                         data-testid="button-skip-game"
                       >
@@ -1482,13 +1533,13 @@ export const BetsPage = () => {
                           Previous
                         </Button>
                         <div className="text-xs text-muted-foreground">
-                          Game {currentGameIndex + 1} of {games.length}
+                          Game {currentGameIndex + 1} of {filteredGames.length}
                         </div>
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => setCurrentGameIndex(Math.min(games.length - 1, currentGameIndex + 1))}
-                          disabled={currentGameIndex === games.length - 1}
+                          onClick={() => setCurrentGameIndex(Math.min(filteredGames.length - 1, currentGameIndex + 1))}
+                          disabled={currentGameIndex === filteredGames.length - 1}
                           data-testid="button-next-game"
                         >
                           Next

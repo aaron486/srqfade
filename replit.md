@@ -4,6 +4,12 @@
 FADE is a social-first sports betting platform designed to validate the hypothesis that users will share bet cards within group chats. The platform's core loop (v0.0) focuses on proving user engagement through sharing and interaction with friends' betting picks. Its business vision is to tap into the social aspect of sports betting, offering a unique user experience centered around shared betting experiences rather than just individual wagers.
 
 ## Recent Changes (November 2025)
+- **Games Tab Sport Filter** (November 7, 2025): Added ability to filter games by sport
+  - **Sport Selector**: Dropdown to filter by specific sport or view all sports
+  - **Dynamic Game Count**: Shows number of games for selected sport filter
+  - **Auto-Reset Navigation**: Game index resets to 0 when changing sport filter
+  - **Smart Empty States**: Different messages for no games vs. no games in selected sport
+  - **All Sports Default**: Shows all available games by default
 - **Games Tab Skip Navigation** (November 7, 2025): Added prominent skip button for quick game navigation
   - **Skip to Next Button**: Large branded button with Fire-to-Ice gradient at top of navigation
   - **SkipForward Icon**: Clear visual indicator for skipping to next game
