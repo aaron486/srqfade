@@ -1076,7 +1076,7 @@ export const ShareableBetCard = ({
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
-              <div ref={isCurrentPage ? scrollContainerRef : null} className="relative flex-1 p-6 space-y-5 z-10 overflow-y-auto">
+              <div ref={isCurrentPage ? scrollContainerRef : null} className="relative flex-1 p-3 sm:p-6 space-y-3 sm:space-y-5 z-10 overflow-y-auto">
                 {/* Momentum Indicator Badge - Premium Feature */}
                 <AnimatePresence>
                   {momentumIndicator && (
@@ -1114,14 +1114,14 @@ export const ShareableBetCard = ({
 
                 {/* Header: Profile + Logo */}
                 <motion.div 
-                  className="flex items-center gap-4"
+                  className="flex items-center gap-2 sm:gap-4"
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.2, duration: 0.5 }}
                 >
-                  <Avatar className="w-20 h-20 ring-2 ring-white/20 flex-shrink-0">
+                  <Avatar className="w-12 h-12 sm:w-20 sm:h-20 ring-2 ring-white/20 flex-shrink-0">
                     <AvatarImage src={avatarUrl} alt={username} />
-                    <AvatarFallback className="bg-gradient-to-br from-primary/60 to-accent/60 text-2xl font-bold">
+                    <AvatarFallback className="bg-gradient-to-br from-primary/60 to-accent/60 text-lg sm:text-2xl font-bold">
                       {username?.charAt(0).toUpperCase() || 'A'}
                     </AvatarFallback>
                   </Avatar>
@@ -1129,9 +1129,9 @@ export const ShareableBetCard = ({
                     <img 
                       src={fadeLogo} 
                       alt="FADE" 
-                      className="h-10 mb-1.5 brightness-0 invert" 
+                      className="h-6 sm:h-10 mb-1 sm:mb-1.5 brightness-0 invert" 
                     />
-                    <p className="text-white font-semibold text-lg tracking-wide">
+                    <p className="text-white font-semibold text-sm sm:text-lg tracking-wide truncate">
                       @{username || 'anonymous'}
                     </p>
                   </div>
@@ -1154,7 +1154,7 @@ export const ShareableBetCard = ({
                   
                   return (
                     <div 
-                      className="relative overflow-hidden p-6 rounded-3xl border border-fade-fire/40 backdrop-blur-xl"
+                      className="relative overflow-hidden p-3 sm:p-6 rounded-2xl sm:rounded-3xl border border-fade-fire/40 backdrop-blur-xl"
                       style={{ 
                         boxShadow: '0 0 40px rgba(255, 12, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1)'
                       }}
@@ -1164,29 +1164,30 @@ export const ShareableBetCard = ({
                       {/* Top shine */}
                       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
                       
-                      <div className="relative flex items-center gap-6">
+                      <div className="relative flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
                         {/* Probability Display - Trophy Style */}
-                        <div className="flex-shrink-0">
+                        <div className="flex-shrink-0 w-full sm:w-auto">
                           <div className="text-center">
-                            <p className="text-xs text-white/50 uppercase tracking-widest font-bold mb-3">Likelihood to Cash</p>
-                            <div className="flex items-center justify-center gap-3 mb-3">
-                              <Target className="w-10 h-10 text-fade-ice drop-shadow-[0_0_15px_rgba(0,96,255,0.6)]" />
-                              <span className="text-6xl font-black bg-gradient-to-r from-fade-fire via-purple-400 to-fade-ice bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,12,0,0.5)]">
+                            <p className="text-[10px] sm:text-xs text-white/50 uppercase tracking-widest font-bold mb-2 sm:mb-3">Likelihood to Cash</p>
+                            <div className="flex items-center justify-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                              <Target className="w-6 h-6 sm:w-10 sm:h-10 text-fade-ice drop-shadow-[0_0_15px_rgba(0,96,255,0.6)]" />
+                              <span className="text-4xl sm:text-6xl font-black bg-gradient-to-r from-fade-fire via-purple-400 to-fade-ice bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(255,12,0,0.5)]">
                                 {likelihood.probability}%
                               </span>
                             </div>
-                            <Badge variant="outline" className="px-4 py-1.5 text-fade-ice border-fade-ice/60 bg-fade-ice/10 backdrop-blur-sm font-bold">
+                            <Badge variant="outline" className="px-2 sm:px-4 py-1 sm:py-1.5 text-xs sm:text-sm text-fade-ice border-fade-ice/60 bg-fade-ice/10 backdrop-blur-sm font-bold">
                               {confidenceLabel} Confidence
                             </Badge>
                           </div>
                         </div>
                         
                         {/* Divider with gradient */}
-                        <div className="w-px h-24 bg-gradient-to-b from-transparent via-white/30 to-transparent" />
+                        <div className="hidden sm:block w-px h-24 bg-gradient-to-b from-transparent via-white/30 to-transparent" />
+                        <div className="block sm:hidden h-px w-full bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                         
                         {/* Written Synopsis */}
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm text-white/80 leading-relaxed font-medium">
+                          <p className="text-xs sm:text-sm text-white/80 leading-relaxed font-medium text-center sm:text-left">
                             {synopsis}
                           </p>
                         </div>
@@ -1196,22 +1197,22 @@ export const ShareableBetCard = ({
                 })()}
 
                 {/* Bet Details Card - Premium Trophy Style */}
-                <div className="relative overflow-hidden bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-black/80 backdrop-blur-xl rounded-3xl p-6 space-y-5 border border-white/10">
+                <div className="relative overflow-hidden bg-gradient-to-br from-gray-800/80 via-gray-900/80 to-black/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-3 sm:p-6 space-y-3 sm:space-y-5 border border-white/10">
                   {/* Glassmorphic glow overlay */}
                   <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none" />
                   
                   {/* Top Row: Bet Type + Odds - Enhanced Typography */}
-                  <div className="relative flex items-center justify-between">
-                    <div className="flex-1">
-                      <p className="text-xs text-white/50 mb-2 uppercase tracking-widest font-bold">Bet Type</p>
-                      <h3 className="text-2xl font-black text-white uppercase tracking-wider bg-gradient-to-r from-white to-white/80 bg-clip-text">
+                  <div className="relative flex items-center justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[10px] sm:text-xs text-white/50 mb-1 sm:mb-2 uppercase tracking-widest font-bold">Bet Type</p>
+                      <h3 className="text-lg sm:text-2xl font-black text-white uppercase tracking-wider bg-gradient-to-r from-white to-white/80 bg-clip-text truncate">
                         {marketLabels[displayBet.market] || displayBet.market}
                       </h3>
                     </div>
-                    <div className="text-right">
-                      <p className="text-xs text-white/50 mb-2 uppercase tracking-widest font-bold">Odds</p>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-[10px] sm:text-xs text-white/50 mb-1 sm:mb-2 uppercase tracking-widest font-bold">Odds</p>
                       <div className="flex items-center justify-end">
-                        <p className="text-5xl font-black bg-gradient-to-br from-primary via-primary to-primary/70 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(0,96,255,0.5)]">
+                        <p className="text-3xl sm:text-5xl font-black bg-gradient-to-br from-primary via-primary to-primary/70 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(0,96,255,0.5)]">
                           {formatOdds(displayBet.odds)}
                         </p>
                       </div>
@@ -1222,27 +1223,27 @@ export const ShareableBetCard = ({
                   <div className="h-px bg-white/10" />
 
                   {/* Team/Selection - Trophy Style */}
-                  <div className="relative overflow-hidden flex items-center gap-4 p-5 bg-gradient-to-br from-black/60 via-black/40 to-black/60 backdrop-blur-sm rounded-2xl border border-white/20">
+                  <div className="relative overflow-hidden flex items-center gap-2 sm:gap-4 p-3 sm:p-5 bg-gradient-to-br from-black/60 via-black/40 to-black/60 backdrop-blur-sm rounded-xl sm:rounded-2xl border border-white/20">
                     {/* Glassmorphic shine */}
                     <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
                     
-                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center text-3xl flex-shrink-0 border border-white/10">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-white/20 to-white/5 flex items-center justify-center text-2xl sm:text-3xl flex-shrink-0 border border-white/10">
                       {getSportEmoji(displayBet.sport)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-2xl font-black text-white mb-1 tracking-wide">
+                      <p className="text-lg sm:text-2xl font-black text-white mb-0.5 sm:mb-1 tracking-wide truncate">
                         {displayBet.selection}
                       </p>
-                      <p className="text-xs text-white/40 uppercase tracking-widest font-bold">
+                      <p className="text-[10px] sm:text-xs text-white/40 uppercase tracking-widest font-bold">
                         {marketLabels[displayBet.market] || displayBet.market}
                       </p>
                     </div>
                   </div>
                   
                   {/* Event */}
-                  <div className="px-4">
-                    <p className="text-xs text-white/40 uppercase tracking-widest font-bold mb-2">Event</p>
-                    <p className="text-base text-white/90 font-semibold">
+                  <div className="px-2 sm:px-4">
+                    <p className="text-[10px] sm:text-xs text-white/40 uppercase tracking-widest font-bold mb-1 sm:mb-2">Event</p>
+                    <p className="text-sm sm:text-base text-white/90 font-semibold line-clamp-2">
                       {displayBet.event_name}
                     </p>
                   </div>
@@ -1251,25 +1252,25 @@ export const ShareableBetCard = ({
                   <div className="h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
                   {/* Stake + Return - Trophy Style with Dramatic Gradients */}
-                  <div className="relative overflow-hidden p-5 bg-gradient-to-br from-primary/10 via-transparent to-green-500/10 rounded-2xl border border-white/10">
+                  <div className="relative overflow-hidden p-3 sm:p-5 bg-gradient-to-br from-primary/10 via-transparent to-green-500/10 rounded-xl sm:rounded-2xl border border-white/10">
                     {/* Trophy glow overlay */}
                     <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/5 to-transparent pointer-events-none" />
                     
-                    <div className="relative flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-white/40 mb-2 uppercase tracking-widest font-bold">Stake</p>
-                        <p className="text-3xl font-black bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
+                    <div className="relative flex items-center justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[10px] sm:text-xs text-white/40 mb-1 sm:mb-2 uppercase tracking-widest font-bold">Stake</p>
+                        <p className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent">
                           ${displayBet.stake_units}
                         </p>
                       </div>
                       
-                      <div className="flex items-center gap-2">
-                        <TrendingUp className="w-8 h-8 text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]" />
+                      <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+                        <TrendingUp className="w-5 h-5 sm:w-8 sm:h-8 text-green-400 drop-shadow-[0_0_10px_rgba(74,222,128,0.5)]" />
                       </div>
                       
-                      <div className="text-right">
-                        <p className="text-xs text-white/40 mb-2 uppercase tracking-widest font-bold">Potential Win</p>
-                        <p className="text-3xl font-black bg-gradient-to-r from-green-400 via-emerald-400 to-green-300 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(74,222,128,0.4)]">
+                      <div className="text-right flex-1 min-w-0">
+                        <p className="text-[10px] sm:text-xs text-white/40 mb-1 sm:mb-2 uppercase tracking-widest font-bold">Potential Win</p>
+                        <p className="text-2xl sm:text-3xl font-black bg-gradient-to-r from-green-400 via-emerald-400 to-green-300 bg-clip-text text-transparent drop-shadow-[0_0_20px_rgba(74,222,128,0.4)]">
                           ${(() => {
                             const stake = displayBet.stake_units;
                             const odds = displayBet.odds;
@@ -1283,11 +1284,11 @@ export const ShareableBetCard = ({
                 </div>
 
                 {/* Action Buttons: FADE + TAIL */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2 sm:gap-3">
                   <Button
                     onClick={() => onFade?.(currentBet)}
                     disabled={!onFade}
-                    className="w-full h-16 p-0 overflow-hidden rounded-xl"
+                    className="w-full h-12 sm:h-16 p-0 overflow-hidden rounded-lg sm:rounded-xl"
                     data-testid="button-fade"
                   >
                     <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
@@ -1295,7 +1296,7 @@ export const ShareableBetCard = ({
                   <Button
                     onClick={() => onTail?.(currentBet)}
                     disabled={!onTail}
-                    className="w-full h-16 p-0 overflow-hidden rounded-xl"
+                    className="w-full h-12 sm:h-16 p-0 overflow-hidden rounded-lg sm:rounded-xl"
                     data-testid="button-tail"
                   >
                     <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
