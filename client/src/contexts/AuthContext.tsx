@@ -33,6 +33,10 @@ interface UserProfile {
   losses: number | null;
   total_bets: number | null;
   fade_score: number | null;
+  bio: string | null;
+  current_streak: number | null;
+  streak_type: string | null;
+  most_successful_sport: string | null;
 }
 
 interface AuthContextType {
@@ -44,6 +48,7 @@ interface AuthContextType {
   signInWithGoogle: () => Promise<{ error: any }>;
   signInWithApple: () => Promise<{ error: any }>;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   loading: boolean;
 }
 
@@ -80,7 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('avatar_url, display_name, username, wins, losses, total_bets, fade_score')
+        .select('avatar_url, display_name, username, wins, losses, total_bets, fade_score, bio, current_streak, streak_type, most_successful_sport')
         .eq('user_id', userId)
         .maybeSingle();
 
@@ -449,6 +454,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const refreshProfile = async () => {
+    if (user?.id) {
+      await loadUserProfile(user.id);
+    }
+  };
+
   const value: AuthContextType = {
     user,
     session,
@@ -458,6 +469,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     signInWithGoogle,
     signInWithApple,
     signOut,
+    refreshProfile,
     loading,
   };
 
