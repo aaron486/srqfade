@@ -5,6 +5,8 @@ import fadeLogoUrl from '@assets/Fade Black_1761882235365.png';
 import tailButtonUrl from '@assets/Firefly_make this say tail 526738_1762073775545.png';
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
+import tailFlashLogo from '@assets/Tail icon button_1762484446865.png';
+import fadeFlashLogo from '@assets/Fade icon button_1762484446865.png';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BetAnalyticsCard } from '@/components/BetAnalyticsCard';
 import { BetOutcomeAnalysis } from '@/components/BetOutcomeAnalysis';
@@ -2053,7 +2055,7 @@ export const BetsPage = () => {
         </DialogContent>
       </Dialog>
 
-      {/* Full-Screen Flash Animation with Text */}
+      {/* Full-Screen Flash Animation with Logo */}
       {flashColor && (
         <div 
           className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center"
@@ -2064,31 +2066,31 @@ export const BetsPage = () => {
             animation: 'flash 800ms ease-in-out'
           }}
         >
-          {/* Animated Text */}
+          {/* Animated Logo */}
           <div className="relative">
-            {/* Glow effect behind text */}
+            {/* Glow effect behind logo */}
             <div 
               className="absolute inset-0 blur-3xl"
               style={{
                 background: 'white',
-                opacity: 0.3,
+                opacity: 0.4,
                 animation: 'pulse-glow 800ms ease-in-out'
               }}
             />
             
-            {/* Main text */}
-            <h1 
-              className="relative text-white font-black tracking-wider"
+            {/* Logo Image */}
+            <img 
+              src={flashColor === 'blue' ? fadeFlashLogo : tailFlashLogo}
+              alt={flashColor === 'blue' ? 'FADE' : 'TAIL'}
+              className="relative"
               style={{
-                fontSize: '15vw',
-                textShadow: '0 0 40px rgba(255,255,255,0.5), 0 0 80px rgba(255,255,255,0.3)',
+                width: '70vw',
+                maxWidth: '600px',
+                height: 'auto',
+                filter: 'drop-shadow(0 0 40px rgba(255,255,255,0.6))',
                 animation: 'text-pop 800ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-                fontFamily: 'Proxima Nova Condensed, sans-serif',
-                WebkitTextStroke: '2px rgba(255,255,255,0.3)'
               }}
-            >
-              {flashColor === 'blue' ? 'FADE' : 'TAIL'}
-            </h1>
+            />
             
             {/* Particle burst effect */}
             <div className="absolute inset-0 flex items-center justify-center">
