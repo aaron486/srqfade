@@ -10,6 +10,7 @@ FADE is a social-first sports betting platform designed to validate the hypothes
   - **Upcoming Games**: All remaining games sorted by commence time (soonest first)
   - **Visual Indicators**: Ice blue ring for friend picks, fire red ring for live games
   - **Dynamic Re-sorting**: Games automatically re-sort as friend picks update
+  - **Logo Filtering**: Only displays games where team logos are available (NFL & NBA teams only)
 - **Bet Story Viewer TAIL/FADE Actions** (November 7, 2025): Added branded action buttons to bet story viewer
   - **Custom Branded Buttons**: Uses official FADE (blue/ice) and TAIL (red/fire) button images
   - **Proper Button Order**: FADE on left (bet opposite), TAIL on right (copy bet)

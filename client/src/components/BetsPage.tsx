@@ -421,8 +421,13 @@ export const BetsPage = () => {
           return gameWithoutScores;
         });
         
+        // Filter out games where we don't have logos for both teams
+        const gamesWithLogos = transformedGames.filter((game: Game) => 
+          hasTeamLogos(game.home_team, game.away_team)
+        );
+        
         // Sort games by relevance: Friends > Live (NFL/NBA/CFB) > Upcoming (All Sports)
-        const sortedGames = sortGamesByRelevance(transformedGames, friendPicks);
+        const sortedGames = sortGamesByRelevance(gamesWithLogos, friendPicks);
         setGames(sortedGames);
       } else {
         setGames([]);
@@ -868,37 +873,41 @@ export const BetsPage = () => {
     return <Circle {...iconProps} />;
   };
 
+  // Team name to abbreviation mapping (shared between functions)
+  const teamAbbreviations: Record<string, string> = {
+    // NFL
+    'Arizona Cardinals': 'ari', 'Atlanta Falcons': 'atl', 'Baltimore Ravens': 'bal',
+    'Buffalo Bills': 'buf', 'Carolina Panthers': 'car', 'Chicago Bears': 'chi',
+    'Cincinnati Bengals': 'cin', 'Cleveland Browns': 'cle', 'Dallas Cowboys': 'dal',
+    'Denver Broncos': 'den', 'Detroit Lions': 'det', 'Green Bay Packers': 'gb',
+    'Houston Texans': 'hou', 'Indianapolis Colts': 'ind', 'Jacksonville Jaguars': 'jax',
+    'Kansas City Chiefs': 'kc', 'Las Vegas Raiders': 'lv', 'Los Angeles Chargers': 'lac',
+    'Los Angeles Rams': 'lar', 'Miami Dolphins': 'mia', 'Minnesota Vikings': 'min',
+    'New England Patriots': 'ne', 'New Orleans Saints': 'no', 'New York Giants': 'nyg',
+    'New York Jets': 'nyj', 'Philadelphia Eagles': 'phi', 'Pittsburgh Steelers': 'pit',
+    'San Francisco 49ers': 'sf', 'Seattle Seahawks': 'sea', 'Tampa Bay Buccaneers': 'tb',
+    'Tennessee Titans': 'ten', 'Washington Commanders': 'wsh',
+    // NBA
+    'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn',
+    'Charlotte Hornets': 'cha', 'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle',
+    'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den', 'Detroit Pistons': 'det',
+    'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind',
+    'Los Angeles Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem',
+    'Miami Heat': 'mia', 'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min',
+    'New Orleans Pelicans': 'no', 'New York Knicks': 'ny', 'Oklahoma City Thunder': 'okc',
+    'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx',
+    'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa',
+    'Toronto Raptors': 'tor', 'Utah Jazz': 'utah', 'Washington Wizards': 'wsh',
+  };
+
+  // Check if we have logos for both teams
+  const hasTeamLogos = (homeTeam: string, awayTeam: string): boolean => {
+    return teamAbbreviations.hasOwnProperty(homeTeam) && teamAbbreviations.hasOwnProperty(awayTeam);
+  };
+
   // Get team logo URL from ESPN CDN
   const getTeamLogo = (teamName: string, sportTitle: string) => {
     const sport = sportTitle.toLowerCase();
-    
-    // Team name to abbreviation mapping
-    const teamAbbreviations: Record<string, string> = {
-      // NFL
-      'Arizona Cardinals': 'ari', 'Atlanta Falcons': 'atl', 'Baltimore Ravens': 'bal',
-      'Buffalo Bills': 'buf', 'Carolina Panthers': 'car', 'Chicago Bears': 'chi',
-      'Cincinnati Bengals': 'cin', 'Cleveland Browns': 'cle', 'Dallas Cowboys': 'dal',
-      'Denver Broncos': 'den', 'Detroit Lions': 'det', 'Green Bay Packers': 'gb',
-      'Houston Texans': 'hou', 'Indianapolis Colts': 'ind', 'Jacksonville Jaguars': 'jax',
-      'Kansas City Chiefs': 'kc', 'Las Vegas Raiders': 'lv', 'Los Angeles Chargers': 'lac',
-      'Los Angeles Rams': 'lar', 'Miami Dolphins': 'mia', 'Minnesota Vikings': 'min',
-      'New England Patriots': 'ne', 'New Orleans Saints': 'no', 'New York Giants': 'nyg',
-      'New York Jets': 'nyj', 'Philadelphia Eagles': 'phi', 'Pittsburgh Steelers': 'pit',
-      'San Francisco 49ers': 'sf', 'Seattle Seahawks': 'sea', 'Tampa Bay Buccaneers': 'tb',
-      'Tennessee Titans': 'ten', 'Washington Commanders': 'wsh',
-      // NBA
-      'Atlanta Hawks': 'atl', 'Boston Celtics': 'bos', 'Brooklyn Nets': 'bkn',
-      'Charlotte Hornets': 'cha', 'Chicago Bulls': 'chi', 'Cleveland Cavaliers': 'cle',
-      'Dallas Mavericks': 'dal', 'Denver Nuggets': 'den', 'Detroit Pistons': 'det',
-      'Golden State Warriors': 'gs', 'Houston Rockets': 'hou', 'Indiana Pacers': 'ind',
-      'Los Angeles Clippers': 'lac', 'Los Angeles Lakers': 'lal', 'Memphis Grizzlies': 'mem',
-      'Miami Heat': 'mia', 'Milwaukee Bucks': 'mil', 'Minnesota Timberwolves': 'min',
-      'New Orleans Pelicans': 'no', 'New York Knicks': 'ny', 'Oklahoma City Thunder': 'okc',
-      'Orlando Magic': 'orl', 'Philadelphia 76ers': 'phi', 'Phoenix Suns': 'phx',
-      'Portland Trail Blazers': 'por', 'Sacramento Kings': 'sac', 'San Antonio Spurs': 'sa',
-      'Toronto Raptors': 'tor', 'Utah Jazz': 'utah', 'Washington Wizards': 'wsh',
-    };
-
     const abbreviation = teamAbbreviations[teamName] || teamName.toLowerCase().replace(/\s+/g, '');
     
     // Determine sport league
