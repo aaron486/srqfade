@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LogOut, Edit, Camera, UserPlus, Search, Users, Instagram, Twitter, MessageCircle, TrendingUp } from 'lucide-react';
@@ -30,6 +31,7 @@ export const ProfileView = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editUsername, setEditUsername] = useState('');
   const [editDisplayName, setEditDisplayName] = useState('');
+  const [editBio, setEditBio] = useState('');
   const [editInstagram, setEditInstagram] = useState('');
   const [editTiktok, setEditTiktok] = useState('');
   const [editTwitter, setEditTwitter] = useState('');
@@ -50,6 +52,7 @@ export const ProfileView = () => {
     if (userProfile && editDialogOpen) {
       setEditUsername(userProfile.username || '');
       setEditDisplayName(userProfile.display_name || '');
+      setEditBio(userProfile.bio || '');
       setEditInstagram('');
       setEditTiktok('');
       setEditTwitter('');
@@ -258,6 +261,7 @@ export const ProfileView = () => {
         .update({
           username: editUsername || null,
           display_name: editDisplayName || null,
+          bio: editBio || null,
         })
         .eq('user_id', user.id);
 
@@ -365,6 +369,13 @@ export const ProfileView = () => {
                   {tier.label}
                 </span>
               </div>
+
+              {/* Bio */}
+              {userProfile.bio && (
+                <p className="text-sm text-foreground/80 text-center max-w-xs" data-testid="text-bio">
+                  {userProfile.bio}
+                </p>
+              )}
             </div>
           </div>
 
@@ -429,6 +440,21 @@ export const ProfileView = () => {
                     />
                   </div>
                   
+                  <div className="space-y-2">
+                    <Label htmlFor="bio">Betting Bio</Label>
+                    <Textarea
+                      id="bio"
+                      placeholder="Share your betting strategy, favorite sports, or what makes you a sharp bettor..."
+                      value={editBio}
+                      onChange={(e) => setEditBio(e.target.value)}
+                      rows={3}
+                      maxLength={200}
+                      data-testid="input-edit-bio"
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      {editBio.length}/200 characters
+                    </p>
+                  </div>
                   
                   <Button
                     onClick={handleSaveProfile}
