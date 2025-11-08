@@ -1958,47 +1958,27 @@ export const BetsPage = () => {
                             
                             return (
                               <div 
-                                className="pt-6 border-t space-y-4"
+                                className="pt-3 border-t"
                                 style={{
                                   borderColor: 'rgba(255, 255, 255, 0.1)'
                                 }}
                               >
-                                {/* Collapsible Market Header */}
+                                {/* Compact Collapsible Header */}
                                 <button
-                                  className="w-full flex items-center justify-between hover:opacity-80 transition-opacity p-2 -m-2 rounded-xl"
+                                  className="w-full flex items-center justify-between hover:opacity-80 transition-opacity p-1 -m-1 rounded-xl"
                                   onClick={() => setExpandedMarkets(prev => ({ ...prev, [marketKey]: !prev[marketKey] }))}
                                   data-testid={`button-toggle-totals-${game.id}`}
                                 >
-                                  <div className="flex items-center gap-3">
-                                    <Badge 
-                                      className="bg-gradient-to-r from-fade-fire/20 to-fade-fire/10 text-fade-fire border-fade-fire/30 font-bold text-xs px-3 py-1 uppercase tracking-wider"
-                                    >
-                                      Total
-                                    </Badge>
-                                    <span className="text-lg font-black text-white/70">{primaryBetType} {primaryPoint}</span>
-                                  </div>
-                                  <div className="flex items-center gap-3">
-                                    <span 
-                                      className="text-3xl font-black tracking-tight"
-                                      style={{
-                                        background: 'linear-gradient(135deg, #FF0C00 0%, #FF6B6B 100%)',
-                                        WebkitBackgroundClip: 'text',
-                                        WebkitTextFillColor: 'transparent',
-                                        filter: 'drop-shadow(0 0 12px rgba(255, 12, 0, 0.5))'
-                                      }}
-                                    >
-                                      {formatOdds(primaryOdds)}
-                                    </span>
-                                    {isExpanded ? 
-                                      <ChevronUp className="w-5 h-5 text-white/60" /> : 
-                                      <ChevronDown className="w-5 h-5 text-white/60" />
-                                    }
-                                  </div>
+                                  <span className="text-sm font-bold text-white/70">{totalsHeadline}</span>
+                                  {isExpanded ? 
+                                    <ChevronUp className="w-4 h-4 text-white/60" /> : 
+                                    <ChevronDown className="w-4 h-4 text-white/60" />
+                                  }
                                 </button>
                                 
                                 {isExpanded && (
                                 <div 
-                                  className="relative p-5 rounded-2xl overflow-hidden"
+                                  className="relative p-4 rounded-2xl overflow-hidden mt-3"
                                   style={{
                                     background: 'linear-gradient(145deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.4))',
                                     border: '1px solid',
@@ -2006,7 +1986,7 @@ export const BetsPage = () => {
                                     boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05)'
                                   }}
                                 >
-                                  <div className="space-y-4">
+                                  <div className="space-y-3">
                                     {/* Selection Display with Slang Headline */}
                                     <div className="flex items-center gap-3">
                                       <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
@@ -2034,67 +2014,66 @@ export const BetsPage = () => {
                                       }}
                                     />
 
-                                    {/* Stake Control with Fire-Ice Capsule */}
-                                    <div 
-                                      className="flex items-center justify-center gap-3 p-3 rounded-full"
-                                      style={{
-                                        background: 'linear-gradient(90deg, rgba(255, 12, 0, 0.15), rgba(0, 96, 255, 0.15))',
-                                        border: '1px solid rgba(255, 255, 255, 0.2)',
-                                        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)'
-                                      }}
-                                    >
-                                      <Button
-                                        size="icon"
-                                        variant="ghost"
-                                        onClick={() => updateStakeAmount(game.id, 'totals', Math.max(1, stakeAmount - 1))}
-                                        className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20"
-                                        data-testid={`button-decrease-stake-totals-${game.id}`}
+                                    {/* Compact 2-Column Grid: Stake + Payout */}
+                                    <div className="grid grid-cols-2 gap-3">
+                                      {/* Stake Control */}
+                                      <div 
+                                        className="flex items-center justify-center gap-2 p-2 rounded-full"
+                                        style={{
+                                          background: 'linear-gradient(90deg, rgba(255, 12, 0, 0.15), rgba(0, 96, 255, 0.15))',
+                                          border: '1px solid rgba(255, 255, 255, 0.2)',
+                                          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)'
+                                        }}
                                       >
-                                        <Minus className="w-4 h-4 text-white" />
-                                      </Button>
-                                      <span className="text-xl font-black text-white min-w-[80px] text-center">${stakeAmount}</span>
-                                      <Button
-                                        size="icon"
-                                        variant="ghost"
-                                        onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
-                                        className="h-8 w-8 rounded-full bg-white/10 hover:bg-white/20"
-                                        data-testid={`button-increase-stake-totals-${game.id}`}
+                                        <Button
+                                          size="icon"
+                                          variant="ghost"
+                                          onClick={() => updateStakeAmount(game.id, 'totals', Math.max(1, stakeAmount - 1))}
+                                          className="h-6 w-6 rounded-full bg-white/10 hover:bg-white/20"
+                                          data-testid={`button-decrease-stake-totals-${game.id}`}
+                                        >
+                                          <Minus className="w-3 h-3 text-white" />
+                                        </Button>
+                                        <span className="text-base font-black text-white min-w-[60px] text-center">${stakeAmount}</span>
+                                        <Button
+                                          size="icon"
+                                          variant="ghost"
+                                          onClick={() => updateStakeAmount(game.id, 'totals', stakeAmount + 1)}
+                                          className="h-6 w-6 rounded-full bg-white/10 hover:bg-white/20"
+                                          data-testid={`button-increase-stake-totals-${game.id}`}
+                                        >
+                                          <Plus className="w-3 h-3 text-white" />
+                                        </Button>
+                                      </div>
+
+                                      {/* Payout Display */}
+                                      <div 
+                                        className="p-2 rounded-xl flex flex-col justify-center"
+                                        style={{
+                                          background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.1), rgba(255, 12, 0, 0.05))',
+                                          border: '1px solid rgba(255, 12, 0, 0.3)'
+                                        }}
                                       >
-                                        <Plus className="w-4 h-4 text-white" />
-                                      </Button>
+                                        <div className="flex items-center justify-between text-xs">
+                                          <span className="text-white/60 uppercase tracking-wide font-medium">Win</span>
+                                          <span className="font-black text-fade-fire">${calculateReturn(primaryOdds, stakeAmount).toFixed(2)}</span>
+                                        </div>
+                                      </div>
                                     </div>
 
-                                    {/* Payout Display */}
-                                    <div 
-                                      className="p-3 rounded-xl space-y-2"
-                                      style={{
-                                        background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.1), rgba(255, 12, 0, 0.05))',
-                                        border: '1px solid rgba(255, 12, 0, 0.3)'
-                                      }}
-                                    >
-                                      <div className="flex items-center justify-between text-sm">
-                                        <span className="text-white/60 uppercase tracking-wide font-medium">Payout</span>
-                                        <span className="font-black text-fade-fire">${calculateReturn(primaryOdds, stakeAmount).toFixed(2)}</span>
-                                      </div>
-                                      <div className="flex items-center justify-between text-sm">
-                                        <span className="text-white/60 uppercase tracking-wide font-medium">Profit</span>
-                                        <span className="font-black text-green-400">+${(calculateReturn(primaryOdds, stakeAmount) - stakeAmount).toFixed(2)}</span>
-                                      </div>
-                                    </div>
-
-                                    {/* Action Buttons */}
+                                    {/* Compact Action Buttons */}
                                     <div className="grid grid-cols-2 gap-3">
                                       <Button
-                                        size="lg"
-                                        className="h-14 p-0 overflow-hidden rounded-2xl ring-2 ring-white/10 hover:ring-white/30 transition-all hover:scale-105"
+                                        size="default"
+                                        className="h-12 p-0 overflow-hidden rounded-xl ring-2 ring-white/10 hover:ring-white/30 transition-all hover:scale-105"
                                         onClick={() => handleQuickBet(game, `${oppositeBetType} ${oppositePoint}`, oppositeOdds, `Total ${oppositeBetType} ${oppositePoint}`, 'fade')}
                                         data-testid={`button-fade-totals-${game.id}`}
                                       >
                                         <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
                                       </Button>
                                       <Button
-                                        size="lg"
-                                        className="h-14 p-0 overflow-hidden rounded-2xl ring-2 ring-white/10 hover:ring-white/30 transition-all hover:scale-105"
+                                        size="default"
+                                        className="h-12 p-0 overflow-hidden rounded-xl ring-2 ring-white/10 hover:ring-white/30 transition-all hover:scale-105"
                                         onClick={() => handleQuickBet(game, `${primaryBetType} ${primaryPoint}`, primaryOdds, `Total ${primaryBetType} ${primaryPoint}`, 'tail')}
                                         data-testid={`button-tail-totals-${game.id}`}
                                       >
