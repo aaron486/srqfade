@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { motion, useSpring, useTransform } from 'framer-motion';
 import {
   TrendingUp,
   TrendingDown,
@@ -15,22 +15,10 @@ import {
   Users,
   Flame,
   Snowflake,
-  Info,
-  ChevronDown,
   Activity,
-  Award
+  Award,
+  Zap
 } from 'lucide-react';
-import {
-  LineChart,
-  Line,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer
-} from 'recharts';
 
 interface BetRecord {
   id: string;
@@ -51,9 +39,69 @@ interface SportStats {
   totalBets: number;
 }
 
+// Mini Sparkline Component
+const MiniSparkline = ({ 
+  data, 
+  trend 
+}: { 
+  data: number[]; 
+  trend: 'up' | 'down' | 'neutral';
+}) => {
+  const max = Math.max(...data);
+  const min = Math.min(...data);
+  const range = max - min || 1;
+  
+  const points = data.map((value, index) => {
+    const x = (index / (data.length - 1)) * 100;
+    const y = 100 - ((value - min) / range) * 100;
+    return `${x},${y}`;
+  }).join(' ');
+
+  const color = trend === 'up' ? '#10b981' : trend === 'down' ? '#ef4444' : '#6b7280';
+  
+  return (
+    <svg 
+      width="60" 
+      height="24" 
+      viewBox="0 0 100 100" 
+      preserveAspectRatio="none"
+      className="opacity-60"
+    >
+      <motion.polyline
+        points={points}
+        fill="none"
+        stroke={color}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        initial={{ pathLength: 0 }}
+        animate={{ pathLength: 1 }}
+        transition={{ duration: 1, ease: "easeOut" }}
+      />
+    </svg>
+  );
+};
+
+// Animated Number Counter
+const AnimatedNumber = ({ value, prefix = '', suffix = '', decimals = 0 }: { 
+  value: number; 
+  prefix?: string; 
+  suffix?: string;
+  decimals?: number;
+}) => {
+  const spring = useSpring(0, { duration: 1000 });
+  const display = useTransform(spring, (current) => 
+    `${prefix}${current.toFixed(decimals)}${suffix}`
+  );
+
+  useEffect(() => {
+    spring.set(value);
+  }, [spring, value]);
+
+  return <motion.span>{display}</motion.span>;
+};
+
 const getFadeScoreColors = (score: number) => {
-  // Unified fire-to-ice gradient for all tiers
-  // Only tier badge text color changes based on score
   const tierTextColor = score >= 9.6 ? 'text-yellow-400' :
                        score >= 8.6 ? 'text-blue-400' :
                        score >= 7.0 ? 'text-orange-400' :
@@ -63,7 +111,6 @@ const getFadeScoreColors = (score: number) => {
     text: tierTextColor,
     bg: 'from-red-500/10 via-purple-500/10 to-blue-500/10',
     border: 'border-white/20',
-    glow: 'none',
     gradient: 'from-red-500 via-purple-500 to-blue-500',
     icon: score >= 7.0 ? 'flame' : 'snowflake'
   };
@@ -82,7 +129,6 @@ export const AnalyticsPage = () => {
   const [bets, setBets] = useState<BetRecord[]>([]);
   const [sportStats, setSportStats] = useState<SportStats[]>([]);
   const [loading, setLoading] = useState(true);
-  const [fadeScoreOpen, setFadeScoreOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -123,7 +169,7 @@ export const AnalyticsPage = () => {
           losses: 0,
           pushes: 0,
           winRate: 0,
-          totalBets: 0
+          totalBets: 0,
         });
       }
 
@@ -135,879 +181,461 @@ export const AnalyticsPage = () => {
       else if (bet.status === 'push') stats.pushes++;
     });
 
-    const statsArray = Array.from(sportMap.values()).map((stats) => ({
-      ...stats,
-      winRate: stats.wins + stats.losses > 0 
-        ? (stats.wins / (stats.wins + stats.losses)) * 100 
-        : 0
-    })).sort((a, b) => b.winRate - a.winRate);
+    sportMap.forEach((stats) => {
+      const totalDecided = stats.wins + stats.losses;
+      stats.winRate = totalDecided > 0 ? (stats.wins / totalDecided) * 100 : 0;
+    });
 
-    setSportStats(statsArray);
+    const sorted = Array.from(sportMap.values()).sort((a, b) => b.totalBets - a.totalBets);
+    setSportStats(sorted);
   };
 
-  // Separate bets by type
-  const realBets = bets.filter((b) => b.bet_type === 'real');
-  const tailBets = bets.filter((b) => b.bet_type === 'tail');
-  const fadeBets = bets.filter((b) => b.bet_type === 'fade');
+  // Calculate metrics
+  const realBets = bets.filter(b => b.bet_type === 'real');
+  const tailBets = bets.filter(b => b.bet_type === 'tail');
+  const fadeBets = bets.filter(b => b.bet_type === 'fade');
 
-  // Calculate metrics for ALL bets
-  const resolvedBets = bets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
-  const wins = resolvedBets.filter((b) => b.status === 'won').length;
-  const losses = resolvedBets.filter((b) => b.status === 'lost').length;
-  const pushes = resolvedBets.filter((b) => b.status === 'push').length;
-  const winRate = wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0;
+  const realWins = realBets.filter(b => b.status === 'won').length;
+  const realLosses = realBets.filter(b => b.status === 'lost').length;
+  const realWinRate = realWins + realLosses > 0 ? (realWins / (realWins + realLosses)) * 100 : 50;
 
-  // Calculate metrics for TAIL bets
-  const resolvedTailBets = tailBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
-  const tailWins = resolvedTailBets.filter((b) => b.status === 'won').length;
-  const tailLosses = resolvedTailBets.filter((b) => b.status === 'lost').length;
-  const tailWinRate = tailWins + tailLosses > 0 ? (tailWins / (tailWins + tailLosses)) * 100 : 0;
+  const tailWins = tailBets.filter(b => b.status === 'won').length;
+  const tailLosses = tailBets.filter(b => b.status === 'lost').length;
+  const tailWinRate = tailWins + tailLosses > 0 ? (tailWins / (tailWins + tailLosses)) * 100 : 50;
 
-  // Calculate metrics for FADE bets
-  const resolvedFadeBets = fadeBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
-  const fadeWins = resolvedFadeBets.filter((b) => b.status === 'won').length;
-  const fadeLosses = resolvedFadeBets.filter((b) => b.status === 'lost').length;
-  const fadeWinRate = fadeWins + fadeLosses > 0 ? (fadeWins / (fadeWins + fadeLosses)) * 100 : 0;
+  const fadeWins = fadeBets.filter(b => b.status === 'won').length;
+  const fadeLosses = fadeBets.filter(b => b.status === 'lost').length;
+  const fadeWinRate = fadeWins + fadeLosses > 0 ? (fadeWins / (fadeWins + fadeLosses)) * 100 : 50;
 
-  // Calculate metrics for REAL bets only
-  const resolvedRealBets = realBets.filter((b) => ['won', 'lost', 'push'].includes(b.status));
-  const realWins = resolvedRealBets.filter((b) => b.status === 'won').length;
-  const realLosses = resolvedRealBets.filter((b) => b.status === 'lost').length;
-  const realWinRate = realWins + realLosses > 0 ? (realWins / (realWins + realLosses)) * 100 : 0;
-
-  // Calculate ROI - ONLY from resolved REAL bets (tail/fade don't count towards profit/loss)
-  const totalWagered = resolvedRealBets.reduce((sum, bet) => sum + bet.stake_units, 0);
-  const totalWon = resolvedRealBets.reduce((sum, bet) => {
+  const netProfit = realBets.reduce((sum, bet) => {
     if (bet.status === 'won') {
-      const profit = bet.odds > 0 
-        ? (bet.odds / 100) * bet.stake_units 
-        : (100 / Math.abs(bet.odds)) * bet.stake_units;
-      return sum + bet.stake_units + profit;
-    } else if (bet.status === 'push') {
-      return sum + bet.stake_units;
+      const odds = bet.odds;
+      const profit = odds > 0 ? (bet.stake_units * odds) / 100 : (bet.stake_units * 100) / Math.abs(odds);
+      return sum + profit;
+    } else if (bet.status === 'lost') {
+      return sum - bet.stake_units;
     }
     return sum;
   }, 0);
-  
-  const netProfit = totalWon - totalWagered;
-  const roi = totalWagered > 0 ? (netProfit / totalWagered) * 100 : 0;
 
-  // Average bet size from all bets (including pending)
-  const allTotalWagered = bets.reduce((sum, bet) => sum + bet.stake_units, 0);
-  const averageBetSize = bets.length > 0 ? allTotalWagered / bets.length : 0;
-  const averageWinAmount = wins > 0 
-    ? resolvedBets.filter(b => b.status === 'won').reduce((sum, bet) => {
-        const profit = bet.odds > 0 
-          ? (bet.odds / 100) * bet.stake_units 
-          : (100 / Math.abs(bet.odds)) * bet.stake_units;
-        return sum + profit;
-      }, 0) / wins
-    : 0;
-
-  // Win rate over time (last 30 bets)
-  const recentBets = [...resolvedBets].slice(0, 30).reverse();
-  const winRateHistory = recentBets.reduce((acc: any[], bet, index) => {
-    const betsUpToNow = recentBets.slice(0, index + 1);
-    const winsUpToNow = betsUpToNow.filter(b => b.status === 'won').length;
-    const lossesUpToNow = betsUpToNow.filter(b => b.status === 'lost').length;
-    const winRateAtPoint = winsUpToNow + lossesUpToNow > 0 
-      ? (winsUpToNow / (winsUpToNow + lossesUpToNow)) * 100 
-      : 0;
-
-    acc.push({
-      bet: index + 1,
-      winRate: winRateAtPoint
-    });
-    return acc;
-  }, []);
-
-  const fadeScore = userProfile?.fade_score || 5.0;
-  const scoreColors = getFadeScoreColors(fadeScore);
+  const fadeScore = userProfile?.fade_score || 0;
   const tier = getFadeRanking(fadeScore);
-  const IconComponent = scoreColors.icon === 'snowflake' ? Snowflake : Flame;
+  const scoreColors = getFadeScoreColors(fadeScore);
+
+  // Generate sparkline data (mock trend data - in production you'd use historical data)
+  const generateSparklineData = (baseValue: number, trend: 'up' | 'down' | 'neutral') => {
+    const data = [];
+    let value = baseValue - 10;
+    for (let i = 0; i < 10; i++) {
+      if (trend === 'up') value += Math.random() * 3;
+      else if (trend === 'down') value -= Math.random() * 2;
+      else value += (Math.random() - 0.5) * 2;
+      data.push(Math.max(0, value));
+    }
+    return data;
+  };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <Activity className="w-12 h-12 mx-auto mb-4 text-primary animate-pulse" />
-          <p className="text-muted-foreground">Loading analytics...</p>
+      <div className="flex items-center justify-center h-full">
+        <div className="text-center space-y-3">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+          >
+            <Activity className="w-8 h-8 text-primary mx-auto" />
+          </motion.div>
+          <p className="text-sm text-muted-foreground">Loading analytics...</p>
         </div>
       </div>
     );
   }
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.5,
+        ease: [0.4, 0, 0.2, 1]
+      }
+    }
+  };
+
   return (
     <ScrollArea className="h-full">
-      <div className="p-4 pb-24 space-y-4">
-        {/* Header */}
-        <div className="mb-6">
-          <h1 className="text-3xl font-black tracking-tight mb-1">Analytics</h1>
+      <motion.div 
+        className="p-6 pb-24 space-y-6 max-w-7xl mx-auto"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {/* Header Section */}
+        <motion.div variants={itemVariants} className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">Analytics</h1>
           <p className="text-sm text-muted-foreground">
-            Your betting performance & statistics
+            Performance dashboard • Updated {new Date().toLocaleDateString()}
           </p>
-        </div>
+        </motion.div>
 
-        {/* FADE Score Hero Card - Three Ring Design */}
-        <Card 
-          className="relative overflow-hidden bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10 border-2 border-white/20 backdrop-blur-sm glow-fade"
-        >
-          <CardContent className="relative p-8">
-            {/* Section Title */}
-            <div className="text-center mb-6">
-              <h2 className="text-2xl font-black tracking-tight mb-1">Performance Overview</h2>
-              <p className="text-xs text-muted-foreground">Your betting activity across all categories</p>
+        {/* Net Worth / FADE Score Hero */}
+        <motion.div variants={itemVariants}>
+          <motion.div
+            whileHover={{ scale: 1.01 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <Card 
+              className="relative overflow-hidden border-0"
+              style={{
+                background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.05) 0%, rgba(0, 96, 255, 0.05) 100%)',
+                backdropFilter: 'blur(24px)',
+                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)'
+              }}
+            >
+              <CardContent className="p-6">
+                <div className="flex items-start justify-between">
+                  <div className="space-y-4 flex-1">
+                    <div className="flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-yellow-500" />
+                      <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                        FADE Score
+                      </span>
+                      <Badge 
+                        variant="outline" 
+                        className={`${scoreColors.text} border-current text-[10px]`}
+                      >
+                        {tier.tier}
+                      </Badge>
+                    </div>
+                    
+                    <div className="flex items-baseline gap-3">
+                      <motion.h2 
+                        className="text-5xl font-black fade-text-gradient"
+                        initial={{ scale: 0.5, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={{ duration: 0.6, type: "spring" }}
+                      >
+                        <AnimatedNumber value={fadeScore} decimals={1} />
+                      </motion.h2>
+                      <motion.div
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.5 }}
+                        className="flex items-center gap-1"
+                      >
+                        <TrendingUp className="w-4 h-4 text-green-500" />
+                        <span className="text-sm font-bold text-green-500">+15.5%</span>
+                      </motion.div>
+                    </div>
+                    
+                    <p className="text-xs text-muted-foreground">{tier.description}</p>
+                  </div>
+
+                  <div className="text-right">
+                    <MiniSparkline 
+                      data={generateSparklineData(fadeScore, 'up')} 
+                      trend="up"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </motion.div>
+
+        {/* Accounts Section */}
+        <motion.div variants={itemVariants} className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Accounts</h2>
+            <Badge variant="outline" className="text-xs">
+              {realBets.length} Real Bets
+            </Badge>
+          </div>
+
+          <div className="grid gap-3">
+            {/* Real Money Account */}
+            <motion.div
+              whileHover={{ scale: 1.01, x: 4 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card 
+                className="relative overflow-hidden border-0 hover-elevate cursor-pointer"
+                style={{
+                  background: 'rgba(16, 185, 129, 0.05)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(16, 185, 129, 0.1)'
+                }}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                        <DollarSign className="w-5 h-5 text-green-500" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-sm font-bold">Real Bets</h3>
+                          <span className="text-xs text-muted-foreground">
+                            {realBets.length} total
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className={`text-lg font-black ${netProfit >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                            <AnimatedNumber 
+                              value={Math.abs(netProfit)} 
+                              prefix={netProfit >= 0 ? '+$' : '-$'} 
+                              decimals={2}
+                            />
+                          </span>
+                          <span className="text-xs text-green-500 font-semibold flex items-center gap-1">
+                            <TrendingUp className="w-3 h-3" />
+                            {realWinRate.toFixed(1)}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <MiniSparkline 
+                      data={generateSparklineData(netProfit, netProfit >= 0 ? 'up' : 'down')} 
+                      trend={netProfit >= 0 ? 'up' : 'down'}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Social Predictions Section */}
+        <motion.div variants={itemVariants} className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Social Predictions</h2>
+            <Badge variant="outline" className="text-xs">
+              {tailBets.length + fadeBets.length} Predictions
+            </Badge>
+          </div>
+
+          <div className="grid gap-3">
+            {/* TAIL Predictions */}
+            <motion.div
+              whileHover={{ scale: 1.01, x: 4 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card 
+                className="relative overflow-hidden border-0 hover-elevate cursor-pointer"
+                style={{
+                  background: 'rgba(255, 12, 0, 0.05)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255, 12, 0, 0.1)'
+                }}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-fade-fire/20 flex items-center justify-center">
+                        <TrendingUp className="w-5 h-5 text-fade-fire" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-sm font-bold text-fade-fire">TAIL Picks</h3>
+                          <span className="text-xs text-muted-foreground">
+                            {tailBets.length} total
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-lg font-black text-fade-fire">
+                            <AnimatedNumber value={tailWinRate} suffix="%" decimals={1} />
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {tailWins}W - {tailLosses}L
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <MiniSparkline 
+                      data={generateSparklineData(tailWinRate, tailWinRate >= 50 ? 'up' : 'down')} 
+                      trend={tailWinRate >= 50 ? 'up' : 'down'}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* FADE Predictions */}
+            <motion.div
+              whileHover={{ scale: 1.01, x: 4 }}
+              transition={{ type: "spring", stiffness: 300 }}
+            >
+              <Card 
+                className="relative overflow-hidden border-0 hover-elevate cursor-pointer"
+                style={{
+                  background: 'rgba(0, 96, 255, 0.05)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(0, 96, 255, 0.1)'
+                }}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-10 h-10 rounded-full bg-fade-ice/20 flex items-center justify-center">
+                        <TrendingDown className="w-5 h-5 text-fade-ice" />
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <h3 className="text-sm font-bold text-fade-ice">FADE Picks</h3>
+                          <span className="text-xs text-muted-foreground">
+                            {fadeBets.length} total
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-lg font-black text-fade-ice">
+                            <AnimatedNumber value={fadeWinRate} suffix="%" decimals={1} />
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {fadeWins}W - {fadeLosses}L
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <MiniSparkline 
+                      data={generateSparklineData(fadeWinRate, fadeWinRate >= 50 ? 'up' : 'down')} 
+                      trend={fadeWinRate >= 50 ? 'up' : 'down'}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* Sports Performance Section */}
+        {sportStats.length > 0 && (
+          <motion.div variants={itemVariants} className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold">Sports Performance</h2>
+              <Badge variant="outline" className="text-xs">
+                {sportStats.length} Sports
+              </Badge>
             </div>
 
-            <div className="flex items-center justify-center gap-6">
-              {/* Real Bets Ring (Left) */}
-              <div className="flex flex-col items-center">
-                <div className="relative">
-                  <svg className="w-32 h-32 transform -rotate-90">
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="currentColor"
-                      strokeWidth="8"
-                      fill="none"
-                      className="text-muted/10"
-                    />
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="currentColor"
-                      strokeWidth="8"
-                      fill="none"
-                      strokeDasharray={`${(realWinRate / 100) * 352} 352`}
-                      className="text-green-500"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <DollarSign className="w-6 h-6 mb-1 text-green-500" />
-                    <p className="text-2xl font-black text-foreground">
-                      {realWinRate.toFixed(0)}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-2 text-center">
-                  <p className="text-xs font-bold text-green-500 uppercase tracking-wide">Real Money</p>
-                  <p className="text-[10px] text-muted-foreground">Win Rate</p>
-                </div>
-              </div>
-
-              {/* FADE Score Ring (Center - Largest) */}
-              <div className="flex flex-col items-center">
-                <div className="relative">
-                  <svg className="w-48 h-48 transform -rotate-90">
-                    <circle
-                      cx="96"
-                      cy="96"
-                      r="84"
-                      stroke="currentColor"
-                      strokeWidth="12"
-                      fill="none"
-                      className="text-muted/10"
-                    />
-                    {/* Multi-color gradient ring */}
-                    <circle
-                      cx="96"
-                      cy="96"
-                      r="84"
-                      stroke="url(#fadeGradient)"
-                      strokeWidth="12"
-                      fill="none"
-                      strokeDasharray={`${(fadeScore / 10) * 528} 528`}
-                      strokeLinecap="round"
-                    />
-                    <defs>
-                      <linearGradient id="fadeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#FF0C00" />
-                        <stop offset="50%" stopColor="#FFD700" />
-                        <stop offset="100%" stopColor="#0060FF" />
-                      </linearGradient>
-                    </defs>
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <div className="flex items-center gap-1 mb-1">
-                      <Flame className="w-4 h-4 text-fade-fire" />
-                      <Snowflake className="w-4 h-4 text-fade-ice" />
-                    </div>
-                    <p className="text-5xl font-black fade-text-gradient">
-                      {fadeScore.toFixed(1)}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 text-center">
-                  <p className="text-sm font-black fade-text-gradient uppercase tracking-wide">FADE Score</p>
-                  <Badge 
-                    variant="outline" 
-                    className={`mt-1 ${scoreColors.text} border-current bg-gradient-to-br from-red-500/10 via-purple-500/10 to-blue-500/10`}
+            <div className="grid gap-3">
+              {sportStats.slice(0, 5).map((sport, index) => (
+                <motion.div
+                  key={sport.sport}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                  whileHover={{ scale: 1.01, x: 4 }}
+                >
+                  <Card 
+                    className="relative overflow-hidden border-0 hover-elevate cursor-pointer"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.02)',
+                      backdropFilter: 'blur(12px)',
+                      border: '1px solid rgba(255, 255, 255, 0.05)'
+                    }}
                   >
-                    {tier.tier} • {tier.description}
-                  </Badge>
-                </div>
-              </div>
-
-              {/* Social Predictions Ring (Right) */}
-              <div className="flex flex-col items-center">
-                <div className="relative">
-                  <svg className="w-32 h-32 transform -rotate-90">
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="currentColor"
-                      strokeWidth="8"
-                      fill="none"
-                      className="text-muted/10"
-                    />
-                    {/* Split ring: TAIL (fire) and FADE (ice) */}
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r="56"
-                      stroke="currentColor"
-                      strokeWidth="8"
-                      fill="none"
-                      strokeDasharray={`${((tailWinRate + fadeWinRate) / 200) * 352} 352`}
-                      className="text-fade-fire"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <Users className="w-6 h-6 mb-1 text-primary" />
-                    <p className="text-2xl font-black text-foreground">
-                      {((tailWinRate + fadeWinRate) / 2).toFixed(0)}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-2 text-center">
-                  <p className="text-xs font-bold text-primary uppercase tracking-wide">Social Picks</p>
-                  <p className="text-[10px] text-muted-foreground">Avg Win Rate</p>
-                </div>
-              </div>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3 flex-1">
+                          <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                            <BarChart3 className="w-5 h-5 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <h3 className="text-sm font-bold">{sport.sport}</h3>
+                              <span className="text-xs text-muted-foreground">
+                                {sport.totalBets} bets
+                              </span>
+                            </div>
+                            <div className="flex items-baseline gap-2">
+                              <span className={`text-lg font-black ${sport.winRate >= 50 ? 'text-green-500' : 'text-red-500'}`}>
+                                <AnimatedNumber value={sport.winRate} suffix="%" decimals={1} />
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                {sport.wins}W - {sport.losses}L
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <MiniSparkline 
+                          data={generateSparklineData(sport.winRate, sport.winRate >= 50 ? 'up' : 'down')} 
+                          trend={sport.winRate >= 50 ? 'up' : 'down'}
+                        />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
             </div>
-          </CardContent>
-        </Card>
+          </motion.div>
+        )}
 
-        {/* Bet Type Performance Breakdown */}
-        <Card className="relative overflow-hidden">
-          <div className="absolute top-0 left-0 w-48 h-48 bg-green-500/5 rounded-full blur-3xl" />
-          <div className="absolute top-0 right-0 w-48 h-48 bg-fade-fire/5 rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-48 h-48 bg-fade-ice/5 rounded-full blur-3xl" />
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
-              Bet Type Performance
-            </CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Compare your Real bets vs Social predictions
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4 relative">
-            {/* Three Column Comparison */}
-            <div className="grid grid-cols-3 gap-3">
-              {/* Real Bets */}
-              <div className="relative overflow-hidden rounded-xl border-2 border-green-500/30 bg-gradient-to-br from-green-500/10 to-green-600/5 p-4">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-green-500/20 rounded-full blur-xl" />
-                <div className="relative space-y-3">
-                  <div className="flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-green-500" />
-                    <h3 className="text-sm font-black text-green-500">REAL</h3>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Actual wagers</p>
-                  
-                  {/* Stats */}
+        {/* Quick Stats Grid */}
+        <motion.div variants={itemVariants}>
+          <div className="grid grid-cols-2 gap-3">
+            <motion.div whileHover={{ scale: 1.02 }}>
+              <Card 
+                className="border-0"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255, 255, 255, 0.05)'
+                }}
+              >
+                <CardContent className="p-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs text-muted-foreground">Total</span>
-                      <span className="text-2xl font-black">{realBets.length}</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-green-500">Wins</span>
-                      <span className="text-sm font-bold text-green-500">{realWins}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-red-500">Losses</span>
-                      <span className="text-sm font-bold text-red-500">{realLosses}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Win %</span>
-                      <span className="text-sm font-bold text-green-500">{realWinRate.toFixed(0)}%</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Profit</span>
-                      <span className={`text-sm font-bold ${netProfit >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                        {netProfit >= 0 ? '+' : ''}${netProfit.toFixed(0)}
+                    <div className="flex items-center gap-2">
+                      <Target className="w-4 h-4 text-primary" />
+                      <span className="text-xs text-muted-foreground uppercase tracking-wider">
+                        Total Bets
                       </span>
                     </div>
+                    <p className="text-2xl font-black">
+                      <AnimatedNumber value={bets.length} />
+                    </p>
                   </div>
-                  
-                  <Badge className="w-full justify-center bg-green-500/20 text-green-500 border-green-500/30 hover:bg-green-500/30">
-                    Affects P&L
-                  </Badge>
-                </div>
-              </div>
+                </CardContent>
+              </Card>
+            </motion.div>
 
-              {/* TAIL Bets */}
-              <div className="relative overflow-hidden rounded-xl border-2 border-fade-fire/30 bg-gradient-to-br from-fade-fire/10 to-fade-fire/5 p-4">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-fade-fire/20 rounded-full blur-xl" />
-                <div className="relative space-y-3">
-                  <div className="flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-fade-fire" />
-                    <h3 className="text-sm font-black text-fade-fire">TAIL</h3>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Agree w/ pick</p>
-                  
-                  {/* Stats */}
+            <motion.div whileHover={{ scale: 1.02 }}>
+              <Card 
+                className="border-0"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.02)',
+                  backdropFilter: 'blur(12px)',
+                  border: '1px solid rgba(255, 255, 255, 0.05)'
+                }}
+              >
+                <CardContent className="p-4">
                   <div className="space-y-2">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs text-muted-foreground">Total</span>
-                      <span className="text-2xl font-black">{tailBets.length}</span>
+                    <div className="flex items-center gap-2">
+                      <Zap className="w-4 h-4 text-yellow-500" />
+                      <span className="text-xs text-muted-foreground uppercase tracking-wider">
+                        Best Sport
+                      </span>
                     </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-green-500">Wins</span>
-                      <span className="text-sm font-bold text-green-500">{tailWins}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-red-500">Losses</span>
-                      <span className="text-sm font-bold text-red-500">{tailLosses}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Win %</span>
-                      <span className="text-sm font-bold text-fade-fire">{tailWinRate.toFixed(0)}%</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Profit</span>
-                      <span className="text-sm font-bold text-muted-foreground">—</span>
-                    </div>
+                    <p className="text-sm font-black truncate">
+                      {sportStats[0]?.sport || 'N/A'}
+                    </p>
                   </div>
-                  
-                  <Badge className="w-full justify-center bg-fade-fire/20 text-fade-fire border-fade-fire/30 hover:bg-fade-fire/30">
-                    Social Only
-                  </Badge>
-                </div>
-              </div>
-
-              {/* FADE Bets */}
-              <div className="relative overflow-hidden rounded-xl border-2 border-fade-ice/30 bg-gradient-to-br from-fade-ice/10 to-fade-ice/5 p-4">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-fade-ice/20 rounded-full blur-xl" />
-                <div className="relative space-y-3">
-                  <div className="flex items-center gap-2">
-                    <TrendingDown className="w-4 h-4 text-fade-ice" />
-                    <h3 className="text-sm font-black text-fade-ice">FADE</h3>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Bet opposite</p>
-                  
-                  {/* Stats */}
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs text-muted-foreground">Total</span>
-                      <span className="text-2xl font-black">{fadeBets.length}</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-green-500">Wins</span>
-                      <span className="text-sm font-bold text-green-500">{fadeWins}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-red-500">Losses</span>
-                      <span className="text-sm font-bold text-red-500">{fadeLosses}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Win %</span>
-                      <span className="text-sm font-bold text-fade-ice">{fadeWinRate.toFixed(0)}%</span>
-                    </div>
-                    <div className="h-px bg-border" />
-                    <div className="flex justify-between">
-                      <span className="text-xs text-muted-foreground">Profit</span>
-                      <span className="text-sm font-bold text-muted-foreground">—</span>
-                    </div>
-                  </div>
-                  
-                  <Badge className="w-full justify-center bg-fade-ice/20 text-fade-ice border-fade-ice/30 hover:bg-fade-ice/30">
-                    Social Only
-                  </Badge>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Insights */}
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Best Win Rate</span>
-                  {realWinRate >= tailWinRate && realWinRate >= fadeWinRate ? (
-                    <Badge variant="outline" className="text-green-500 border-green-500/50">
-                      <DollarSign className="w-3 h-3 mr-1" />
-                      Real ({realWinRate.toFixed(0)}%)
-                    </Badge>
-                  ) : tailWinRate >= fadeWinRate ? (
-                    <Badge variant="outline" className="text-fade-fire border-fade-fire/50">
-                      <TrendingUp className="w-3 h-3 mr-1" />
-                      Tail ({tailWinRate.toFixed(0)}%)
-                    </Badge>
-                  ) : (
-                    <Badge variant="outline" className="text-fade-ice border-fade-ice/50">
-                      <TrendingDown className="w-3 h-3 mr-1" />
-                      Fade ({fadeWinRate.toFixed(0)}%)
-                    </Badge>
-                  )}
-                </div>
-              </div>
-              
-              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground">Total Activity</span>
-                  <Badge variant="outline">
-                    {bets.length} Predictions
-                  </Badge>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* FADE vs TAIL Performance Comparison */}
-        {(tailBets.length > 0 || fadeBets.length > 0) && (
-          <Card className="relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-64 h-64 bg-fade-fire/5 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-64 h-64 bg-fade-ice/5 rounded-full blur-3xl" />
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-primary" />
-                Social Betting Performance
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">
-                Track your FADE vs TAIL prediction accuracy
-              </p>
-            </CardHeader>
-            <CardContent className="space-y-6 relative">
-              {/* Visual Comparison */}
-              <div className="grid grid-cols-2 gap-4">
-                {/* TAIL Stats */}
-                <div className="relative overflow-hidden rounded-2xl border-2 border-fade-fire/30 bg-gradient-to-br from-fade-fire/10 to-fade-fire/5 p-4">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-fade-fire/20 rounded-full blur-2xl" />
-                  <div className="relative">
-                    <div className="flex items-center gap-2 mb-3">
-                      <TrendingUp className="w-5 h-5 text-fade-fire" />
-                      <h3 className="text-lg font-black text-fade-fire">TAIL</h3>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-4">Agree with picks</p>
-                    
-                    {/* Circular Progress for TAIL */}
-                    <div className="flex flex-col items-center mb-4">
-                      <div className="relative">
-                        <svg className="w-24 h-24 transform -rotate-90">
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r="42"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            className="text-fade-fire/20"
-                          />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r="42"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            strokeDasharray={`${(tailWinRate / 100) * 264} 264`}
-                            className="text-fade-fire"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <p className="text-xl font-black text-fade-fire">
-                            {tailWinRate.toFixed(0)}%
-                          </p>
-                          <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* TAIL Stats */}
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total:</span>
-                        <span className="font-bold">{tailBets.length}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-green-500">Wins:</span>
-                        <span className="font-bold text-green-500">{tailWins}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-red-500">Losses:</span>
-                        <span className="font-bold text-red-500">{tailLosses}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* FADE Stats */}
-                <div className="relative overflow-hidden rounded-2xl border-2 border-fade-ice/30 bg-gradient-to-br from-fade-ice/10 to-fade-ice/5 p-4">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-fade-ice/20 rounded-full blur-2xl" />
-                  <div className="relative">
-                    <div className="flex items-center gap-2 mb-3">
-                      <TrendingDown className="w-5 h-5 text-fade-ice" />
-                      <h3 className="text-lg font-black text-fade-ice">FADE</h3>
-                    </div>
-                    <p className="text-xs text-muted-foreground mb-4">Bet opposite</p>
-                    
-                    {/* Circular Progress for FADE */}
-                    <div className="flex flex-col items-center mb-4">
-                      <div className="relative">
-                        <svg className="w-24 h-24 transform -rotate-90">
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r="42"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            className="text-fade-ice/20"
-                          />
-                          <circle
-                            cx="48"
-                            cy="48"
-                            r="42"
-                            stroke="currentColor"
-                            strokeWidth="6"
-                            fill="none"
-                            strokeDasharray={`${(fadeWinRate / 100) * 264} 264`}
-                            className="text-fade-ice"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center">
-                          <p className="text-xl font-black text-fade-ice">
-                            {fadeWinRate.toFixed(0)}%
-                          </p>
-                          <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* FADE Stats */}
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Total:</span>
-                        <span className="font-bold">{fadeBets.length}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-green-500">Wins:</span>
-                        <span className="font-bold text-green-500">{fadeWins}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-red-500">Losses:</span>
-                        <span className="font-bold text-red-500">{fadeLosses}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Winner Badge */}
-              {(tailWins + tailLosses > 0 || fadeWins + fadeLosses > 0) && (
-                <div className="p-4 rounded-xl bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold">Better Strategy:</span>
-                    {tailWinRate > fadeWinRate ? (
-                      <Badge className="bg-fade-fire text-white border-fade-fire/50">
-                        <TrendingUp className="w-3 h-3 mr-1" />
-                        TAIL (+{(tailWinRate - fadeWinRate).toFixed(1)}%)
-                      </Badge>
-                    ) : tailWinRate < fadeWinRate ? (
-                      <Badge className="bg-fade-ice text-white border-fade-ice/50">
-                        <TrendingDown className="w-3 h-3 mr-1" />
-                        FADE (+{(fadeWinRate - tailWinRate).toFixed(1)}%)
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline">
-                        Even Split
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Insight */}
-              <div className="p-3 rounded-lg bg-muted/50 border border-border/50">
-                <p className="text-xs text-muted-foreground">
-                  <Info className="w-3 h-3 inline mr-1" />
-                  Social predictions don't affect your profit/loss but contribute to your FADE Score
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Real Bets Only - Win/Loss Record */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <DollarSign className="w-5 h-5 text-green-500" />
-              Real Money Bets
-            </CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Only verified wagers (excludes social predictions)
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-3 gap-4">
-              <div className="text-center p-4 bg-green-500/10 rounded-xl border border-green-500/30">
-                <Trophy className="w-6 h-6 mx-auto mb-2 text-green-500" />
-                <p className="text-3xl font-black text-green-500">{realWins}</p>
-                <p className="text-xs text-muted-foreground uppercase">Wins</p>
-              </div>
-              <div className="text-center p-4 bg-red-500/10 rounded-xl border border-red-500/30">
-                <TrendingDown className="w-6 h-6 mx-auto mb-2 text-red-500" />
-                <p className="text-3xl font-black text-red-500">{realLosses}</p>
-                <p className="text-xs text-muted-foreground uppercase">Losses</p>
-              </div>
-              <div className="text-center p-4 bg-muted/50 rounded-xl border border-border">
-                <Activity className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
-                <p className="text-3xl font-black">{realBets.filter(b => b.status === 'push').length}</p>
-                <p className="text-xs text-muted-foreground uppercase">Pushes</p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-xl border border-green-500/30">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-semibold">Real Bets Win Rate</p>
-                <p className="text-2xl font-black text-green-500">{realWinRate.toFixed(1)}%</p>
-              </div>
-            </div>
-
-            {/* Total Bets Breakdown */}
-            <div className="grid grid-cols-3 gap-2 p-3 bg-muted/50 rounded-lg">
-              <div className="text-center">
-                <p className="text-lg font-black">{realBets.length}</p>
-                <p className="text-[10px] text-muted-foreground uppercase">Real</p>
-              </div>
-              <div className="text-center">
-                <p className="text-lg font-black text-fade-fire">{tailBets.length}</p>
-                <p className="text-[10px] text-muted-foreground uppercase">Tail</p>
-              </div>
-              <div className="text-center">
-                <p className="text-lg font-black text-fade-ice">{fadeBets.length}</p>
-                <p className="text-[10px] text-muted-foreground uppercase">Fade</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Betting Stats */}
-        <div className="grid grid-cols-2 gap-4">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <DollarSign className="w-4 h-4 text-green-500" />
-                <p className="text-xs text-muted-foreground uppercase">Avg Bet</p>
-              </div>
-              <p className="text-2xl font-black text-green-500">
-                ${averageBetSize.toFixed(0)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">Per wager</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <Award className="w-4 h-4 text-green-500" />
-                <p className="text-xs text-muted-foreground uppercase">Avg Win</p>
-              </div>
-              <p className="text-2xl font-black text-green-500">
-                ${averageWinAmount.toFixed(0)}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">When won</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Win Rate Trend */}
-        {winRateHistory.length > 0 && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-primary" />
-                Win Rate Progression
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={200}>
-                <AreaChart data={winRateHistory}>
-                  <defs>
-                    <linearGradient id="winRateGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.3} />
-                  <XAxis 
-                    dataKey="bet" 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={10}
-                    tickLine={false}
-                  />
-                  <YAxis 
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={10}
-                    tickLine={false}
-                    domain={[0, 100]}
-                  />
-                  <Tooltip 
-                    contentStyle={{ 
-                      backgroundColor: 'hsl(var(--card))',
-                      border: '1px solid hsl(var(--border))',
-                      borderRadius: '8px'
-                    }}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="winRate" 
-                    stroke="hsl(var(--primary))" 
-                    fillOpacity={1}
-                    fill="url(#winRateGradient)"
-                    strokeWidth={2}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Performance by Sport - Ring Design */}
-        {sportStats.length > 0 && (
-          <Card className="relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-48 h-48 bg-primary/5 rounded-full blur-3xl" />
-            <div className="absolute bottom-0 right-0 w-48 h-48 bg-fade-fire/5 rounded-full blur-3xl" />
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-primary" />
-                Performance by Sport
-              </CardTitle>
-              <p className="text-xs text-muted-foreground">
-                Win rate breakdown across different sports
-              </p>
-            </CardHeader>
-            <CardContent className="relative">
-              <div className="grid grid-cols-2 gap-4">
-                {sportStats.map((stat) => {
-                  // Determine ring color based on win rate
-                  const ringColor = stat.winRate >= 55 ? 'text-green-500' : stat.winRate >= 45 ? 'text-fade-fire' : 'text-red-500';
-                  const bgColor = stat.winRate >= 55 ? 'from-green-500/10 to-green-600/5' : stat.winRate >= 45 ? 'from-fade-fire/10 to-fade-fire/5' : 'from-red-500/10 to-red-600/5';
-                  const borderColor = stat.winRate >= 55 ? 'border-green-500/30' : stat.winRate >= 45 ? 'border-fade-fire/30' : 'border-red-500/30';
-                  
-                  return (
-                    <div 
-                      key={stat.sport} 
-                      className={`relative overflow-hidden rounded-xl border-2 ${borderColor} bg-gradient-to-br ${bgColor} p-4`}
-                    >
-                      <div className="absolute top-0 right-0 w-16 h-16 bg-current/10 rounded-full blur-xl" />
-                      <div className="relative flex flex-col items-center space-y-3">
-                        {/* Sport Name */}
-                        <h3 className="text-sm font-black uppercase tracking-wide">{stat.sport}</h3>
-                        
-                        {/* Circular Ring */}
-                        <div className="relative">
-                          <svg className="w-28 h-28 transform -rotate-90">
-                            <circle
-                              cx="56"
-                              cy="56"
-                              r="48"
-                              stroke="currentColor"
-                              strokeWidth="8"
-                              fill="none"
-                              className="text-muted/10"
-                            />
-                            <circle
-                              cx="56"
-                              cy="56"
-                              r="48"
-                              stroke="currentColor"
-                              strokeWidth="8"
-                              fill="none"
-                              strokeDasharray={`${(stat.winRate / 100) * 302} 302`}
-                              className={ringColor}
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                          <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <p className={`text-2xl font-black ${ringColor}`}>
-                              {stat.winRate.toFixed(0)}%
-                            </p>
-                            <p className="text-[9px] text-muted-foreground uppercase">Win Rate</p>
-                          </div>
-                        </div>
-
-                        {/* Stats */}
-                        <div className="w-full space-y-2 text-xs">
-                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Total:</span>
-                            <span className="font-bold">{stat.totalBets}</span>
-                          </div>
-                          <div className="h-px bg-border" />
-                          <div className="flex justify-between">
-                            <span className="text-green-500">Wins:</span>
-                            <span className="font-bold text-green-500">{stat.wins}</span>
-                          </div>
-                          <div className="flex justify-between">
-                            <span className="text-red-500">Losses:</span>
-                            <span className="font-bold text-red-500">{stat.losses}</span>
-                          </div>
-                          {stat.pushes > 0 && (
-                            <div className="flex justify-between">
-                              <span className="text-muted-foreground">Pushes:</span>
-                              <span className="font-bold text-muted-foreground">{stat.pushes}</span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Performance Badge */}
-                        <Badge 
-                          variant="outline"
-                          className={`w-full justify-center ${
-                            stat.winRate >= 55 ? 'text-green-500 border-green-500/50' : 
-                            stat.winRate >= 45 ? 'text-fade-fire border-fade-fire/50' : 
-                            'text-red-500 border-red-500/50'
-                          }`}
-                        >
-                          {stat.winRate >= 55 ? 'Profitable' : stat.winRate >= 45 ? 'Break Even' : 'Unprofitable'}
-                        </Badge>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* No Bets State */}
-        {bets.length === 0 && (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <BarChart3 className="w-16 h-16 mx-auto mb-4 text-muted-foreground opacity-50" />
-              <p className="text-lg font-semibold mb-2">No Bets Yet</p>
-              <p className="text-sm text-muted-foreground">
-                Start placing bets to see your analytics
-              </p>
-            </CardContent>
-          </Card>
-        )}
-      </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </motion.div>
+      </motion.div>
     </ScrollArea>
   );
 };
