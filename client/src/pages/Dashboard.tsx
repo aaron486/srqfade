@@ -134,16 +134,7 @@ const Dashboard = () => {
                   data-testid="badge-dashboard-fade-score"
                 >
                   <img src={fadeLogo} alt="FADE" className="h-6" />
-                  <div className="flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-fade-fire" />
-                    <Snowflake className="w-4 h-4 text-fade-ice" />
-                  </div>
                   <div className="h-6 w-px bg-white/20" />
-                  <span className={`text-sm font-bold ${color}`}>{tier}</span>
-                  <span className="text-2xl font-black bg-gradient-to-r from-fade-fire to-fade-ice bg-clip-text text-transparent">
-                    {score.toFixed(1)}
-                  </span>
-                  <span className="text-xs text-muted-foreground">{percentile} of all Bettors</span>
                 </button>
               );
             })()}

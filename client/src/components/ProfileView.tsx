@@ -466,51 +466,17 @@ export const ProfileView = () => {
                 )}
               </div>
 
-              {/* FADE Score Badge */}
-              <div className="flex items-center gap-2">
-                <Badge variant="default" className="text-lg px-4 py-1.5">
-                  <TrendingUp className="h-4 w-4 mr-1" />
-                  {fadeScore.toFixed(1)} FADE
-                </Badge>
-                <span className={`text-sm font-semibold ${tier.color}`}>
-                  {tier.label}
-                </span>
-              </div>
-
               {/* Bio */}
               {userProfile.bio && (
-                <p className="text-sm text-foreground/80 text-center max-w-xs" data-testid="text-bio">
+                <p className="text-sm text-foreground/80 text-center max-w-xs mt-2 mb-4" data-testid="text-bio">
                   {userProfile.bio}
                 </p>
               )}
             </div>
           </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-3 gap-4 p-6 -mt-10 relative z-10">
-            <Card className="glass-card p-3">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-primary">{wins}</p>
-                <p className="text-xs text-muted-foreground">Wins</p>
-              </div>
-            </Card>
-            <Card className="glass-card p-3">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-accent">{losses}</p>
-                <p className="text-xs text-muted-foreground">Losses</p>
-              </div>
-            </Card>
-            <Card className="glass-card p-3">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-foreground">{winRate}%</p>
-                <p className="text-xs text-muted-foreground">Win Rate</p>
-              </div>
-            </Card>
-          </div>
-
-
           {/* Action Buttons */}
-          <div className="px-6 pb-6 space-y-2">
+          <div className="px-6 pt-4 pb-6 space-y-2">
             <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
               <DialogTrigger asChild>
                 <Button variant="outline" size="sm" className="w-full" data-testid="button-edit-profile">
