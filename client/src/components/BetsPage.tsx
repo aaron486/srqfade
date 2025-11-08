@@ -2081,22 +2081,25 @@ export const BetsPage = () => {
                               via {bookmaker.title}
                             </div>
                           )}
+
+                          {/* Skip to Next Game - Compact */}
+                          <div className="pt-4">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setCurrentGameIndex(Math.min(filteredGames.length - 1, currentGameIndex + 1))}
+                              disabled={currentGameIndex === filteredGames.length - 1}
+                              className="w-full bg-white/5 border-white/20 text-white/80 hover:bg-white/10 hover:text-white"
+                              data-testid="button-skip-game"
+                            >
+                              <SkipForward className="w-4 h-4 mr-2" />
+                              Skip to Next Game
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     
                     <div className="space-y-3 pt-2">
-                      {/* Skip to Next Button */}
-                      <Button
-                        variant="default"
-                        size="lg"
-                        onClick={() => setCurrentGameIndex(Math.min(filteredGames.length - 1, currentGameIndex + 1))}
-                        disabled={currentGameIndex === filteredGames.length - 1}
-                        className="w-full bg-gradient-to-r from-fade-fire to-fade-ice hover:brightness-110 transition-all"
-                        data-testid="button-skip-game"
-                      >
-                        <SkipForward className="w-5 h-5 mr-2" />
-                        Skip to Next Game
-                      </Button>
                       
                       {/* Navigation Controls */}
                       <div className="flex items-center justify-between gap-2">
