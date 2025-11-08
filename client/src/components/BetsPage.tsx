@@ -1828,21 +1828,19 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-3">
-                                    {/* Team Selection with Slang Headline */}
-                                    <div className="flex items-center gap-3">
-                                      <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
+                                    {/* Premium Betting Headline */}
+                                    <div className="text-center space-y-2 py-2">
+                                      <h3 className="text-xl font-black text-white tracking-tight leading-tight">{betHeadline}</h3>
+                                      <div className="flex items-center justify-center gap-2">
                                         <img 
                                           src={getTeamLogo(underdogTeam, game.sport_title)} 
                                           alt={underdogTeam}
-                                          className="w-7 h-7 object-contain"
+                                          className="w-5 h-5 object-contain"
                                           onError={(e) => {
                                             e.currentTarget.style.display = 'none';
                                           }}
                                         />
-                                      </div>
-                                      <div>
-                                        <p className="font-bold text-white tracking-tight leading-tight">{betHeadline}</p>
-                                        <p className="text-xs text-white/40 uppercase tracking-wider font-medium">
+                                        <p className="text-sm text-white/60 uppercase tracking-wider font-bold">
                                           {underdogTeam} {spreadText} • {formatOdds(underdogSpread?.price || 0)}
                                         </p>
                                       </div>
@@ -1987,14 +1985,14 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-3">
-                                    {/* Selection Display with Slang Headline */}
-                                    <div className="flex items-center gap-3">
-                                      <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
-                                        {getSportIcon(game.sport_title)}
-                                      </div>
-                                      <div>
-                                        <p className="font-bold text-white tracking-tight leading-tight">{totalsHeadline}</p>
-                                        <p className="text-xs text-white/40 uppercase tracking-wider font-medium">
+                                    {/* Premium Betting Headline */}
+                                    <div className="text-center space-y-2 py-2">
+                                      <h3 className="text-xl font-black text-white tracking-tight leading-tight">{totalsHeadline}</h3>
+                                      <div className="flex items-center justify-center gap-2">
+                                        <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center">
+                                          {getSportIcon(game.sport_title)}
+                                        </div>
+                                        <p className="text-sm text-white/60 uppercase tracking-wider font-bold">
                                           {primaryBetType} {primaryPoint} • {formatOdds(primaryOdds)}
                                         </p>
                                       </div>
