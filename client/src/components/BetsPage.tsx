@@ -322,6 +322,69 @@ const MOCK_GAMES: Game[] = [
   }
 ];
 
+// Generate authentic sports-betting slang headlines
+const generateBetHeadline = (params: {
+  teamName: string;
+  betType: 'spread_favorite' | 'spread_underdog' | 'moneyline_favorite' | 'moneyline_underdog' | 'over' | 'under';
+  point?: number;
+  isHome?: boolean;
+}): string => {
+  const { teamName, betType, point, isHome } = params;
+  
+  // Extract team nickname/mascot (last word usually)
+  const teamParts = teamName.split(' ');
+  const nickname = teamParts[teamParts.length - 1];
+  const shortName = teamParts.length > 2 ? teamParts.slice(-2).join(' ') : teamName;
+  
+  const slangTemplates = {
+    spread_favorite: [
+      `Roll with the ${nickname}${isHome ? ' at Home' : ''}`,
+      `Riding ${shortName} Minus the Points`,
+      `${nickname} by a Mile`,
+      `Backing ${shortName} to Cover`,
+      `Lock in ${shortName}${isHome ? ' at the Crib' : ' on the Road'}`,
+    ],
+    spread_underdog: [
+      `Taking the Points with ${shortName}`,
+      `Dogs Bark Here — ${nickname} Plus ${point}`,
+      `${nickname} Keep It Close`,
+      `Sprinkle ${shortName} to Cover`,
+      `Underdog Energy with the ${nickname}`,
+    ],
+    moneyline_favorite: [
+      `Backing ${shortName} Straight Up`,
+      `Ride the Wave with ${nickname}`,
+      `${shortName} Handle Business`,
+      `Lock ${nickname} to Win`,
+      `Moneyline Magic with ${shortName}`,
+    ],
+    moneyline_underdog: [
+      `Sprinkle the Upset with ${shortName}`,
+      `${nickname} Shock the World`,
+      `Underdog Energy in ${isHome ? 'Their House' : 'Enemy Territory'}`,
+      `${shortName} Pull the Upset`,
+      `Believe in ${nickname}`,
+    ],
+    over: [
+      `Points Party Incoming (Over ${point})`,
+      `Hammer the Over at ${point}`,
+      `Offense Wins Here — Over ${point}`,
+      `Scoreboard Lights Up (O ${point})`,
+      `Over ${point} Hits Again`,
+    ],
+    under: [
+      `Defense Wins Here (Under ${point})`,
+      `Lock the Under at ${point}`,
+      `Low-Scoring Battle (U ${point})`,
+      `Take Under ${point} to the Bank`,
+      `Grind it Out — Under ${point}`,
+    ],
+  };
+  
+  const templates = slangTemplates[betType];
+  return templates[Math.floor(Math.random() * templates.length)];
+};
+
 export const BetsPage = () => {
   const { user, userProfile } = useAuth();
   const { toast } = useToast();
@@ -1725,6 +1788,14 @@ export const BetsPage = () => {
                             const favoriteSpreadText = favoriteSpread?.point && favoriteSpread.point < 0 ? favoriteSpread.point : favoriteSpread?.point;
                             const stakeAmount = getStakeAmount(game.id, 'spread');
                             
+                            // Generate betting slang headline
+                            const betHeadline = generateBetHeadline({
+                              teamName: underdogTeam,
+                              betType: 'spread_underdog',
+                              point: Math.abs(underdogSpread?.point || 0),
+                              isHome: underdogTeam === game.home_team
+                            });
+                            
                             return (
                               <div 
                                 className="pt-6 border-t space-y-4"
@@ -1732,29 +1803,6 @@ export const BetsPage = () => {
                                   borderColor: 'rgba(255, 255, 255, 0.1)'
                                 }}
                               >
-                                {/* Market Header with Trophy Odds */}
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-3">
-                                    <Badge 
-                                      className="bg-gradient-to-r from-fade-ice/20 to-fade-ice/10 text-fade-ice border-fade-ice/30 font-bold text-xs px-3 py-1 uppercase tracking-wider"
-                                    >
-                                      Spread
-                                    </Badge>
-                                    <span className="text-lg font-black text-white/70">{spreadText}</span>
-                                  </div>
-                                  <span 
-                                    className="text-3xl font-black tracking-tight"
-                                    style={{
-                                      background: 'linear-gradient(135deg, #0060FF 0%, #4A9FFF 100%)',
-                                      WebkitBackgroundClip: 'text',
-                                      WebkitTextFillColor: 'transparent',
-                                      filter: 'drop-shadow(0 0 12px rgba(0, 96, 255, 0.5))'
-                                    }}
-                                  >
-                                    {formatOdds(underdogSpread?.price || 0)}
-                                  </span>
-                                </div>
-                                
                                 {/* Dark Concave Podium */}
                                 <div 
                                   className="relative p-5 rounded-2xl overflow-hidden"
@@ -1766,7 +1814,7 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-4">
-                                    {/* Team Selection */}
+                                    {/* Team Selection with Slang Headline */}
                                     <div className="flex items-center gap-3">
                                       <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
                                         <img 
@@ -1779,9 +1827,9 @@ export const BetsPage = () => {
                                         />
                                       </div>
                                       <div>
-                                        <p className="font-bold text-white tracking-tight">{underdogTeam} {spreadText}</p>
+                                        <p className="font-bold text-white tracking-tight leading-tight">{betHeadline}</p>
                                         <p className="text-xs text-white/40 uppercase tracking-wider font-medium">
-                                          Getting {Math.abs(underdogSpread?.point || 0)} points to cover
+                                          {underdogTeam} {spreadText} • {formatOdds(underdogSpread?.price || 0)}
                                         </p>
                                       </div>
                                     </div>
@@ -1887,6 +1935,13 @@ export const BetsPage = () => {
                             const marketKey = `${game.id}-totals`;
                             const isExpanded = expandedMarkets[marketKey] ?? false;
                             
+                            // Generate betting slang headline for totals
+                            const totalsHeadline = generateBetHeadline({
+                              teamName: game.home_team,
+                              betType: primaryBetType.toLowerCase() as 'over' | 'under',
+                              point: primaryPoint
+                            });
+                            
                             return (
                               <div 
                                 className="pt-6 border-t space-y-4"
@@ -1938,15 +1993,15 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-4">
-                                    {/* Selection Display */}
+                                    {/* Selection Display with Slang Headline */}
                                     <div className="flex items-center gap-3">
                                       <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center">
                                         {getSportIcon(game.sport_title)}
                                       </div>
                                       <div>
-                                        <p className="font-bold text-white tracking-tight">{primaryBetType.toUpperCase()} {primaryPoint}</p>
+                                        <p className="font-bold text-white tracking-tight leading-tight">{totalsHeadline}</p>
                                         <p className="text-xs text-white/40 uppercase tracking-wider font-medium">
-                                          Combined score goes {primaryBetType.toLowerCase()} {primaryPoint} points
+                                          {primaryBetType} {primaryPoint} • {formatOdds(primaryOdds)}
                                         </p>
                                       </div>
                                     </div>
