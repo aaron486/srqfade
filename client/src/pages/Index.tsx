@@ -52,12 +52,6 @@ const Index = () => {
                 className="h-24 md:h-32 lg:h-40 mx-auto drop-shadow-2xl animate-pulse"
                 data-testid="img-logo-landing"
               />
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-logo text-foreground tracking-wide">
-                The Social Betting Network
-              </h1>
-              <p className="text-lg md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-                Share picks. Follow winners. Fade losers. Build your reputation as a sports betting expert.
-              </p>
             </div>
 
             {/* CTA Button */}
