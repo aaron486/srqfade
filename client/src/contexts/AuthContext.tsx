@@ -152,9 +152,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, newSession) => {
       if (!mountedRef.current) return;
       
+      // Log auth events in development
+      if (import.meta.env.DEV) {
+        console.log('[Auth]', event, newSession ? 'with session' : 'no session');
+      }
+      
       // Debounce to prevent rapid-fire auth events
       const now = Date.now();
       if (now - lastEventTime < DEBOUNCE_MS && event !== 'SIGNED_OUT') {
+        if (import.meta.env.DEV) {
+          console.log('[Auth] Debounced event:', event);
+        }
         return;
       }
       lastEventTime = now;
@@ -164,6 +172,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (event === 'SIGNED_IN') {
         // Only update if session actually changed
         if (!currentSession || currentSession.access_token !== newSession?.access_token) {
+          if (import.meta.env.DEV) {
+            console.log('[Auth] Processing SIGNED_IN event');
+          }
           currentSession = newSession;
           setSession(newSession);
           setUser(newSession?.user || null);
@@ -178,6 +189,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
       } else if (event === 'SIGNED_OUT') {
+        if (import.meta.env.DEV) {
+          console.warn('[Auth] SIGNED_OUT event - clearing session');
+        }
         currentSession = null;
         setSession(null);
         setUser(null);

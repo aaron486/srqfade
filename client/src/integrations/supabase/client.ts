@@ -24,7 +24,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
     detectSessionInUrl: true,
     flowType: 'pkce',
     storageKey: 'fade-bet-auth',
-    debug: false,
+    debug: import.meta.env.DEV,
   },
   global: {
     fetch: async (url, options = {}) => {
