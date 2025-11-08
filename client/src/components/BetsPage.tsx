@@ -1960,82 +1960,89 @@ export const BetsPage = () => {
                 friendPicks.map((pick) => (
                   <Card 
                     key={pick.id}
-                    className="border-l-4 border-l-blue-500/50"
                     data-testid={`card-friend-pick-${pick.id}`}
                   >
-                    <CardContent className="p-4">
-                      {/* Friend Header */}
-                      <div className="flex items-center gap-3 mb-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage src={pick.friend_avatar} />
-                          <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
-                            {pick.friend_name.charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1">
-                          <p className="font-semibold text-sm">{pick.friend_name}</p>
-                          <p className="text-xs text-muted-foreground">{pick.sport}</p>
+                    <CardContent className="p-4 space-y-4">
+                      {/* Pick Header - Similar to Game Header */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          {/* Friend Avatar */}
+                          <Avatar className="h-10 w-10">
+                            <AvatarImage src={pick.friend_avatar} />
+                            <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
+                              {pick.friend_name.charAt(0).toUpperCase()}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <h3 className="font-bold text-lg">{pick.friend_name}</h3>
+                            <p className="text-xs text-muted-foreground">
+                              {new Date(pick.placed_at).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} • {new Date(pick.placed_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                            </p>
+                          </div>
                         </div>
-                        <Badge variant="outline" className="font-bold">
-                          PENDING
-                        </Badge>
+                        <Badge variant="outline" className="font-bold">PENDING</Badge>
                       </div>
 
-                      {/* Event & Selection */}
-                      <div className="space-y-2 mb-3">
-                        <p className="text-sm text-muted-foreground">
-                          {pick.event_name}
-                        </p>
-                        <p className="text-base font-bold">
-                          {pick.selection}
-                        </p>
+                      {/* Event Info */}
+                      <div className="p-2 rounded-lg bg-muted/30">
+                        <p className="text-xs text-muted-foreground mb-1">{pick.sport}</p>
+                        <p className="font-semibold">{pick.event_name}</p>
                       </div>
 
-                      {/* Bet Details Grid */}
-                      <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-muted/30 mb-3">
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Market</p>
-                          <p className="font-bold text-sm">{pick.market}</p>
+                      {/* Market Section - Similar to Spread/Totals Market */}
+                      <div className="pt-3 border-t">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <Badge variant="outline" className="font-bold">{pick.market.toUpperCase()}</Badge>
+                          </div>
+                          <span className="text-xl font-black text-fade-ice">{formatOdds(pick.odds)}</span>
                         </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Odds</p>
-                          <p className="font-bold text-sm">{formatOdds(pick.odds)}</p>
-                        </div>
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Stake</p>
-                          <p className="font-bold text-sm" data-testid={`text-stake-${pick.id}`}>${pick.stake_units}</p>
-                        </div>
-                      </div>
+                        
+                        <div className="p-3 rounded-lg bg-muted/50">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={pick.friend_avatar} />
+                              <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-xs">
+                                {pick.friend_name.charAt(0).toUpperCase()}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="font-bold">{pick.selection}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground mb-3">
+                            {pick.friend_name}'s pick
+                          </p>
+                          
+                          {/* Stake Info */}
+                          <div className="p-2 rounded-md bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="text-muted-foreground">Stake:</span>
+                              <span className="font-bold">${pick.stake_units}</span>
+                            </div>
+                            <div className="flex items-center justify-between text-xs mt-1">
+                              <span className="text-muted-foreground">Potential Win:</span>
+                              <span className="font-bold text-green-500">+${(calculateReturn(pick.odds, pick.stake_units) - pick.stake_units).toFixed(2)}</span>
+                            </div>
+                          </div>
 
-                      {/* Timestamp */}
-                      <div className="flex items-center justify-between pb-3 border-b mb-3">
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(pick.placed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                        </p>
-                      </div>
-                      
-                      {/* Tail/Fade Buttons */}
-                      <div className="flex gap-2">
-                        <Button
-                          variant="default"
-                          size="sm"
-                          className="flex-1"
-                          onClick={() => handleTailFade(pick, 'tail')}
-                          data-testid={`button-tail-${pick.id}`}
-                        >
-                          <TrendingUp className="w-4 h-4 mr-1" />
-                          Tail
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="flex-1"
-                          onClick={() => handleTailFade(pick, 'fade')}
-                          data-testid={`button-fade-${pick.id}`}
-                        >
-                          <TrendingDown className="w-4 h-4 mr-1" />
-                          Fade
-                        </Button>
+                          {/* Tail/Fade Buttons - Same style as Games */}
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <Button
+                              className="h-12 p-0 overflow-hidden"
+                              onClick={() => handleTailFade(pick, 'tail')}
+                              data-testid={`button-tail-${pick.id}`}
+                            >
+                              <img src={tailIconButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="h-12 p-0 overflow-hidden"
+                              onClick={() => handleTailFade(pick, 'fade')}
+                              data-testid={`button-fade-${pick.id}`}
+                            >
+                              <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
+                            </Button>
+                          </div>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>
