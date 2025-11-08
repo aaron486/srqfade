@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { LogOut, Edit, Camera, UserPlus, Search, Users, Instagram, Twitter, MessageCircle, TrendingUp } from 'lucide-react';
+import { LogOut, Edit, Camera, UserPlus, Search, Users, Instagram, Twitter, MessageCircle, TrendingUp, Bell, Check, X } from 'lucide-react';
 import { SiTiktok } from 'react-icons/si';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from '@/hooks/useRouter';
@@ -22,6 +22,19 @@ interface SuggestedUser {
   avatar_url: string | null;
   fade_score: number;
   total_bets: number;
+}
+
+interface FriendRequest {
+  id: string;
+  sender_id: string;
+  receiver_id: string;
+  status: string;
+  created_at: string;
+  sender_profile: {
+    username: string;
+    display_name: string;
+    avatar_url?: string;
+  };
 }
 
 export const ProfileView = () => {
@@ -43,9 +56,12 @@ export const ProfileView = () => {
   const [suggestedUsers, setSuggestedUsers] = useState<SuggestedUser[]>([]);
   const [loadingSuggestions, setLoadingSuggestions] = useState(false);
   const [sendingRequests, setSendingRequests] = useState<Set<string>>(new Set());
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+  const [loadingRequests, setLoadingRequests] = useState(false);
 
   useEffect(() => {
     loadSuggestedUsers();
+    loadFriendRequests();
   }, [user]);
 
   useEffect(() => {
@@ -71,6 +87,48 @@ export const ProfileView = () => {
 
     return () => clearTimeout(delayDebounceFn);
   }, [searchQuery]);
+
+  const loadFriendRequests = async () => {
+    if (!user) return;
+
+    setLoadingRequests(true);
+    try {
+      const { data: requests, error: requestsError } = await supabase
+        .from('friend_requests')
+        .select('id, sender_id, receiver_id, status, created_at')
+        .eq('receiver_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false });
+
+      if (requestsError) throw requestsError;
+
+      if (requests && requests.length > 0) {
+        const senderIds = requests.map(r => r.sender_id);
+        const { data: profiles, error: profilesError } = await supabase
+          .from('profiles')
+          .select('user_id, username, display_name, avatar_url')
+          .in('user_id', senderIds);
+
+        if (profilesError) throw profilesError;
+
+        const requestsWithProfiles = requests.map(request => ({
+          ...request,
+          sender_profile: profiles?.find(p => p.user_id === request.sender_id) || {
+            username: 'Unknown',
+            display_name: 'Unknown User',
+          }
+        }));
+
+        setFriendRequests(requestsWithProfiles as any);
+      } else {
+        setFriendRequests([]);
+      }
+    } catch (error) {
+      console.error('Error fetching friend requests:', error);
+    } finally {
+      setLoadingRequests(false);
+    }
+  };
 
   const loadSuggestedUsers = async () => {
     if (!user) return;
@@ -111,6 +169,55 @@ export const ProfileView = () => {
       setSearchResults(data || []);
     } catch (error) {
       console.error('Error searching users:', error);
+    }
+  };
+
+  const handleAcceptRequest = async (requestId: string) => {
+    try {
+      const { error } = await supabase
+        .from('friend_requests')
+        .update({ status: 'accepted' })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Friend Request Accepted",
+        description: "You are now friends!",
+      });
+
+      loadFriendRequests();
+    } catch (error) {
+      console.error('Error accepting friend request:', error);
+      toast({
+        title: "Error",
+        description: "Failed to accept friend request",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleDeclineRequest = async (requestId: string) => {
+    try {
+      const { error } = await supabase
+        .from('friend_requests')
+        .update({ status: 'declined' })
+        .eq('id', requestId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Friend Request Declined",
+      });
+
+      loadFriendRequests();
+    } catch (error) {
+      console.error('Error declining friend request:', error);
+      toast({
+        title: "Error",
+        description: "Failed to decline friend request",
+        variant: "destructive",
+      });
     }
   };
 
@@ -469,6 +576,68 @@ export const ProfileView = () => {
             </Dialog>
           </div>
         </Card>
+
+        {/* Friend Requests Section */}
+        {friendRequests.length > 0 && (
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Bell className="h-5 w-5" />
+                Friend Requests
+                <Badge variant="default" className="ml-auto">
+                  {friendRequests.length}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {friendRequests.map((request) => (
+                <div
+                  key={request.id}
+                  className="flex items-center gap-3 p-3 rounded-lg bg-muted/30"
+                  data-testid={`friend-request-${request.id}`}
+                >
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={request.sender_profile?.avatar_url} />
+                    <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
+                      {(request.sender_profile?.display_name || request.sender_profile?.username || 'U').charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm">
+                      {request.sender_profile?.display_name || request.sender_profile?.username}
+                    </p>
+                    {request.sender_profile?.username && (
+                      <p className="text-xs text-muted-foreground">
+                        @{request.sender_profile.username}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {new Date(request.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="default"
+                      onClick={() => handleAcceptRequest(request.id)}
+                      data-testid={`button-accept-${request.id}`}
+                    >
+                      <Check className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleDeclineRequest(request.id)}
+                      data-testid={`button-decline-${request.id}`}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Find Friends Section */}
         <Card className="glass-card">
