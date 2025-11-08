@@ -823,6 +823,17 @@ Guidelines:
     }
   });
 
+  // Admin Routes - Protected by requireAdmin middleware
+  const { requireAdmin } = await import('./middleware/admin');
+
+  // Test endpoint to verify admin access
+  app.get('/admin/health', requireAdmin, (req: any, res) => {
+    res.json({ 
+      ok: true, 
+      who: req.adminEmail 
+    });
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
