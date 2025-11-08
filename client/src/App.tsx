@@ -12,6 +12,7 @@ import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
 import Setup from "./pages/Setup";
 import PublicBet from "./pages/PublicBet";
+import AccessDenied from "./pages/AccessDenied";
 import NotFound from "./pages/NotFound";
 
 function Router() {
@@ -23,6 +24,7 @@ function Router() {
       <Route path="/auth" component={Auth} />
       <Route path="/bet/:betId" component={PublicBet} />
       <Route path="/c/:betId" component={PublicBet} />
+      <Route path="/access-denied" component={AccessDenied} />
       <Route component={NotFound} />
     </Switch>
   );
