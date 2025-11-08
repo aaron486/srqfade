@@ -3,11 +3,14 @@ import { X, ChevronLeft, ChevronRight, Heart, MessageCircle, TrendingUp, Trendin
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
+import tailFlashLogo from '@assets/Tail icon button_1762484446865.png';
+import fadeFlashLogo from '@assets/Fade icon button_1762484446865.png';
 
 interface BetStory {
   id: string;
