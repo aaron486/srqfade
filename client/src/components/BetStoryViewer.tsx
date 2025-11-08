@@ -54,6 +54,7 @@ const BetStoryViewer = ({
   const { toast } = useToast();
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [flashColor, setFlashColor] = useState<'blue' | 'red' | null>(null);
   const STORY_DURATION = 5000; // 5 seconds
 
   // Reset progress when story changes
@@ -126,6 +127,9 @@ const BetStoryViewer = ({
     }
     setIsPaused(true);
     
+    // Trigger TAIL flash animation (red)
+    setFlashColor('red');
+    
     try {
       console.log('[BetStoryViewer] Starting tail bet creation...', {
         userId: user.id,
@@ -155,6 +159,7 @@ const BetStoryViewer = ({
 
       if (error) {
         console.error('[BetStoryViewer] Supabase error:', error);
+        setFlashColor(null); // Clear flash on error
         throw error;
       }
 
@@ -165,12 +170,14 @@ const BetStoryViewer = ({
         description: `Successfully tailed ${story.userName}'s pick`,
       });
       
-      // Small delay to ensure toast is visible before closing
+      // Flash animation completes, then close story
       setTimeout(() => {
+        setFlashColor(null);
         onClose();
-      }, 500);
+      }, 800);
     } catch (error) {
       console.error('[BetStoryViewer] Error creating tail bet:', error);
+      setFlashColor(null); // Clear flash on error
       toast({
         title: 'Error',
         description: 'Failed to tail this bet. Please try again.',
@@ -190,6 +197,9 @@ const BetStoryViewer = ({
       return;
     }
     setIsPaused(true);
+    
+    // Trigger FADE flash animation (blue)
+    setFlashColor('blue');
     
     try {
       console.log('[BetStoryViewer] Starting fade bet creation...', {
@@ -230,6 +240,7 @@ const BetStoryViewer = ({
 
       if (error) {
         console.error('[BetStoryViewer] Supabase error:', error);
+        setFlashColor(null); // Clear flash on error
         throw error;
       }
 
@@ -240,12 +251,14 @@ const BetStoryViewer = ({
         description: `Successfully faded ${story.userName}'s pick`,
       });
       
-      // Small delay to ensure toast is visible before closing
+      // Flash animation completes, then close story
       setTimeout(() => {
+        setFlashColor(null);
         onClose();
-      }, 500);
+      }, 800);
     } catch (error) {
       console.error('[BetStoryViewer] Error creating fade bet:', error);
+      setFlashColor(null); // Clear flash on error
       toast({
         title: 'Error',
         description: 'Failed to fade this bet. Please try again.',
@@ -342,79 +355,137 @@ const BetStoryViewer = ({
         </Button>
       )}
 
-      {/* Bet Details Card */}
+      {/* Bet Details Card - Games Tab Style */}
       <div className="max-w-md w-full mx-4 cursor-default" onClick={(e) => e.stopPropagation()}>
-        <div className="bg-gradient-to-br from-primary/20 to-accent/20 backdrop-blur-xl rounded-3xl p-8 border border-white/10 shadow-2xl">
-          <div className="space-y-6">
-            {/* Sport Badge */}
-            <Badge className="bg-white/20 text-white border-white/30 text-lg px-4 py-1">
-              {story.betDetails.sport}
-            </Badge>
-
-            {/* Event */}
-            <div>
-              <h3 className="text-white/70 text-sm font-medium mb-2">Event</h3>
-              <p className="text-white text-2xl font-bold">{story.betDetails.eventName}</p>
+        <Card>
+          <CardContent className="p-4 space-y-4">
+            {/* Header - Friend Info */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <Avatar className="h-10 w-10">
+                  <AvatarImage src={story.avatarUrl} />
+                  <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
+                    {story.userName.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <h3 className="font-bold text-lg text-white">{story.userName}</h3>
+                  <p className="text-xs text-white/70">{timeAgo(story.timestamp)}</p>
+                </div>
+              </div>
+              <Badge variant="outline" className="font-bold text-white border-white/30">
+                {story.betDetails.sport}
+              </Badge>
             </div>
 
-            {/* Selection */}
-            <div>
-              <h3 className="text-white/70 text-sm font-medium mb-2">Pick</h3>
-              <p className="text-white text-3xl font-bold">{story.betDetails.selection}</p>
+            {/* Event Info */}
+            <div className="p-2 rounded-lg bg-muted/30">
+              <p className="font-semibold text-white">{story.betDetails.eventName}</p>
             </div>
 
-            {/* Odds & Stake */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white/10 rounded-xl p-4">
-                <p className="text-white/70 text-xs font-medium mb-1">Odds</p>
-                <p className="text-white text-2xl font-bold">{formatOdds(story.betDetails.odds)}</p>
+            {/* Selection Section - Similar to Spread/Totals Market */}
+            <div className="pt-3 border-t border-white/10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="font-bold text-white border-white/30">PICK</Badge>
+                </div>
+                <span className="text-xl font-black text-fade-ice">{formatOdds(story.betDetails.odds)}</span>
               </div>
-              <div className="bg-white/10 rounded-xl p-4">
-                <p className="text-white/70 text-xs font-medium mb-1">Stake</p>
-                <p className="text-white text-2xl font-bold">${story.betDetails.stake}</p>
+              
+              <div className="p-3 rounded-lg bg-muted/50">
+                <div className="flex items-center gap-2 mb-2">
+                  <Avatar className="h-8 w-8">
+                    <AvatarImage src={story.avatarUrl} />
+                    <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-xs">
+                      {story.userName.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-bold text-white">{story.betDetails.selection}</span>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  {story.userName}'s pick
+                </p>
+                
+                {/* Notes */}
+                {story.betDetails.notes && (
+                  <p className="text-xs text-muted-foreground mb-3 italic">
+                    "{story.betDetails.notes}"
+                  </p>
+                )}
+                
+                {/* Stake Info */}
+                <div className="p-2 rounded-md bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">Stake:</span>
+                    <span className="font-bold text-white">${story.betDetails.stake}</span>
+                  </div>
+                </div>
+
+                {/* Tail/Fade Buttons - Same style as Games */}
+                {!isOwnStory && (
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <Button
+                      className="h-12 p-0 overflow-hidden"
+                      onClick={handleTail}
+                      data-testid="button-tail-story"
+                    >
+                      <img src={tailButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="h-12 p-0 overflow-hidden"
+                      onClick={handleFade}
+                      data-testid="button-fade-story"
+                    >
+                      <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
+          </CardContent>
+        </Card>
+      </div>
 
-            {/* Notes */}
-            {story.betDetails.notes && (
-              <div className="bg-white/10 rounded-xl p-4">
-                <p className="text-white/90 text-sm italic">"{story.betDetails.notes}"</p>
-              </div>
-            )}
+      {/* Flash Animation - Same as Games Tab */}
+      {flashColor && (
+        <div 
+          className="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center"
+          style={{
+            background: flashColor === 'blue' 
+              ? 'rgba(0, 96, 255, 0.85)'  // FADE Ice Blue #0060FF
+              : 'rgba(255, 12, 0, 0.85)',  // FADE Fire Red #FF0C00
+            animation: 'flash 800ms ease-in-out'
+          }}
+        >
+          {/* Animated Logo */}
+          <div className="relative">
+            {/* Glow effect behind logo */}
+            <div 
+              className="absolute inset-0 blur-3xl"
+              style={{
+                background: flashColor === 'blue' ? '#0060FF' : '#FF0C00',
+                opacity: 0.6,
+                animation: 'pulse 800ms ease-in-out'
+              }}
+            />
+            
+            {/* Logo Image */}
+            <img 
+              src={flashColor === 'blue' ? fadeFlashLogo : tailFlashLogo}
+              alt={flashColor === 'blue' ? 'FADE' : 'TAIL'}
+              className="relative"
+              style={{
+                width: '70vw',
+                maxWidth: '600px',
+                height: 'auto',
+                filter: 'drop-shadow(0 0 40px rgba(255,255,255,0.6))',
+                animation: 'text-pop 800ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+              }}
+            />
           </div>
         </div>
-
-        {/* Action Buttons - Fixed at Bottom */}
-        {!isOwnStory && (
-          <div className="mt-6 flex items-center justify-center gap-8">
-            {/* FADE Button - Left (Blue/Ice) */}
-            <button 
-              onClick={handleFade} 
-              className="flex flex-col items-center gap-2 group"
-              data-testid="button-fade-story"
-            >
-              <img 
-                src={fadeButtonUrl} 
-                alt="FADE" 
-                className="w-24 h-24 group-hover:brightness-110 group-active:scale-95 transition-all drop-shadow-2xl"
-              />
-            </button>
-            
-            {/* TAIL Button - Right (Red/Fire) */}
-            <button 
-              onClick={handleTail} 
-              className="flex flex-col items-center gap-2 group"
-              data-testid="button-tail-story"
-            >
-              <img 
-                src={tailButtonUrl} 
-                alt="TAIL" 
-                className="w-24 h-24 group-hover:brightness-110 group-active:scale-95 transition-all drop-shadow-2xl"
-              />
-            </button>
-          </div>
-        )}
-      </div>
+      )}
 
     </div>
   );
