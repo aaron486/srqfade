@@ -1065,17 +1065,48 @@ export const ShareableBetCard = ({
                   opacity: { duration: 0.3 }
                 }}
               >
+            {/* Premium Glassmorphic Card with Energy Aura */}
+            <div 
+              className="absolute inset-0 -z-10 rounded-3xl blur-3xl opacity-40"
+              style={{
+                background: displayBet.status === 'win'
+                  ? 'radial-gradient(circle at 50% 40%, rgba(0, 96, 255, 0.6), transparent 70%)'
+                  : displayBet.status === 'loss'
+                  ? 'radial-gradient(circle at 50% 40%, rgba(255, 12, 0, 0.6), transparent 70%)'
+                  : 'radial-gradient(circle at 50% 40%, rgba(100, 100, 100, 0.3), transparent 70%)',
+                animation: displayBet.status === 'win' || displayBet.status === 'loss' ? 'pulse 2s ease-in-out infinite' : 'none'
+              }}
+            />
+
             <motion.div
-              className={`flex flex-col h-full relative border-0 bg-black text-white rounded-3xl overflow-x-hidden ${
-                displayBet.status === 'win' 
-                  ? 'ring-4 ring-green-500 shadow-[0_0_60px_20px_rgba(34,197,94,0.8)] animate-pulse-green' 
-                  : displayBet.status === 'loss' 
-                  ? 'ring-4 ring-red-500 shadow-[0_0_60px_20px_rgba(239,68,68,0.8)] animate-pulse-red'
-                  : 'shadow-2xl'
-              }`}
+              className="flex flex-col h-full relative border rounded-3xl overflow-x-hidden"
+              style={{
+                background: 'rgba(255, 255, 255, 0.05)',
+                backdropFilter: 'blur(24px)',
+                borderColor: displayBet.status === 'win'
+                  ? 'rgba(0, 96, 255, 0.5)'
+                  : displayBet.status === 'loss'
+                  ? 'rgba(255, 12, 0, 0.5)'
+                  : 'rgba(255, 255, 255, 0.1)',
+                boxShadow: displayBet.status === 'win'
+                  ? '0 40px 120px rgba(0, 96, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                  : displayBet.status === 'loss'
+                  ? '0 40px 120px rgba(255, 12, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                  : '0 20px 80px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+              }}
               whileTap={{ scale: 0.98 }}
               transition={{ type: "spring", stiffness: 400, damping: 25 }}
             >
+              {/* Animated Shimmer Overlay */}
+              <div 
+                className="absolute inset-0 pointer-events-none opacity-10 z-0"
+                style={{
+                  background: 'linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.3) 55%, transparent 100%)',
+                  animation: 'shimmer 6s infinite linear',
+                  transform: 'translateX(-100%)',
+                }}
+              />
+            
               <div ref={isCurrentPage ? scrollContainerRef : null} className="relative flex-1 p-3 sm:p-6 space-y-3 sm:space-y-5 z-10 overflow-y-auto">
                 {/* Momentum Indicator Badge - Premium Feature */}
                 <AnimatePresence>

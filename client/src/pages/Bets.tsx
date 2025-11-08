@@ -211,48 +211,152 @@ const Bets = () => {
                     </CardContent>
                   </Card>
                 ) : (
-                  filterBetsByStatus(status).map((bet) => (
-                    <Card key={bet.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="flex justify-between items-start mb-4">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <Badge variant="outline">{bet.sport}</Badge>
-                              <Badge variant={getStatusBadgeVariant(bet.status)}>
+                  filterBetsByStatus(status).map((bet) => {
+                    const isWin = bet.status === 'win';
+                    const isLoss = bet.status === 'loss';
+                    const isPending = bet.status === 'pending';
+                    
+                    return (
+                    <div 
+                      key={bet.id} 
+                      className="relative animate-in fade-in slide-in-from-bottom-4 duration-500"
+                    >
+                      {/* Status Glow Effect */}
+                      {(isWin || isLoss) && (
+                        <div 
+                          className="absolute inset-0 -z-10 rounded-3xl blur-3xl opacity-30"
+                          style={{
+                            background: isWin 
+                              ? 'radial-gradient(circle at 50% 40%, rgba(0, 96, 255, 0.4), transparent 70%)'
+                              : 'radial-gradient(circle at 50% 40%, rgba(255, 12, 0, 0.4), transparent 70%)'
+                          }}
+                        />
+                      )}
+
+                      {/* Premium Trophy Bet Card */}
+                      <div 
+                        className="relative overflow-hidden rounded-3xl border transition-all duration-300 hover:scale-[1.02]"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          backdropFilter: 'blur(24px)',
+                          borderColor: isWin 
+                            ? 'rgba(0, 96, 255, 0.5)' 
+                            : isLoss 
+                            ? 'rgba(255, 12, 0, 0.5)' 
+                            : 'rgba(255, 255, 255, 0.1)',
+                          boxShadow: isWin
+                            ? '0 20px 80px rgba(0, 96, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                            : isLoss
+                            ? '0 20px 80px rgba(255, 12, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                            : '0 20px 80px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                        }}
+                      >
+                        {/* Shimmer Effect */}
+                        <div 
+                          className="absolute inset-0 pointer-events-none opacity-10"
+                          style={{
+                            background: 'linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.3) 45%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0.3) 55%, transparent 100%)',
+                            animation: 'shimmer 6s infinite linear',
+                            transform: 'translateX(-100%)',
+                          }}
+                        />
+
+                        <div className="p-6 space-y-4">
+                          {/* Header with Status Badges */}
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <Badge 
+                                className="bg-white/10 text-white/80 border-white/20 font-bold text-xs px-3 py-1 uppercase tracking-wider"
+                              >
+                                {bet.sport}
+                              </Badge>
+                              <Badge 
+                                className={`font-bold text-xs px-3 py-1 uppercase tracking-wider ${
+                                  isWin
+                                    ? 'bg-gradient-to-r from-fade-ice/30 to-fade-ice/20 text-fade-ice border-fade-ice/50'
+                                    : isLoss
+                                    ? 'bg-gradient-to-r from-fade-fire/30 to-fade-fire/20 text-fade-fire border-fade-fire/50'
+                                    : 'bg-white/10 text-white/80 border-white/20'
+                                }`}
+                              >
                                 <div className="flex items-center gap-1">
                                   {getStatusIcon(bet.status)}
                                   {bet.status.toUpperCase()}
                                 </div>
                               </Badge>
                             </div>
-                            <h3 className="font-semibold text-lg mb-1">{bet.event_name}</h3>
-                            <p className="text-muted-foreground mb-2">
-                              {bet.market}: {bet.selection}
+                            
+                            {/* Trophy Odds Display */}
+                            <span 
+                              className="text-2xl font-black tracking-tight"
+                              style={{
+                                background: isWin
+                                  ? 'linear-gradient(135deg, #0060FF 0%, #4A9FFF 100%)'
+                                  : isLoss
+                                  ? 'linear-gradient(135deg, #FF0C00 0%, #FF6B6B 100%)'
+                                  : 'linear-gradient(135deg, #FFFFFF 0%, #AAAAAA 100%)',
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                filter: isWin
+                                  ? 'drop-shadow(0 0 8px rgba(0, 96, 255, 0.5))'
+                                  : isLoss
+                                  ? 'drop-shadow(0 0 8px rgba(255, 12, 0, 0.5))'
+                                  : 'none'
+                              }}
+                            >
+                              {formatOdds(bet.odds)}
+                            </span>
+                          </div>
+
+                          {/* Gradient Hairline */}
+                          <div 
+                            className="h-px w-full"
+                            style={{
+                              background: 'linear-gradient(90deg, rgba(255, 12, 0, 0.3) 0%, rgba(0, 96, 255, 0.3) 100%)'
+                            }}
+                          />
+
+                          {/* Event & Selection Info */}
+                          <div className="space-y-2">
+                            <h3 className="font-bold text-lg text-white tracking-tight leading-tight">
+                              {bet.event_name}
+                            </h3>
+                            <p className="text-white/60 font-medium">
+                              <span className="uppercase text-xs tracking-wider text-white/40">{bet.market}</span>
+                              <span className="mx-2 text-white/30">→</span>
+                              <span className="font-bold text-white/80">{bet.selection}</span>
                             </p>
                             {bet.notes && (
-                              <p className="text-sm text-muted-foreground italic">
+                              <p 
+                                className="text-sm text-white/50 italic px-3 py-2 rounded-lg"
+                                style={{
+                                  background: 'rgba(255, 255, 255, 0.05)',
+                                  borderLeft: '2px solid rgba(255, 255, 255, 0.2)'
+                                }}
+                              >
                                 "{bet.notes}"
                               </p>
                             )}
                           </div>
-                          <div className="text-right">
-                            <div className="text-lg font-semibold">
-                              {formatOdds(bet.odds)}
+
+                          {/* Stake & Dates Footer */}
+                          <div className="flex items-center justify-between text-xs pt-3 border-t" style={{ borderColor: 'rgba(255, 255, 255, 0.1)' }}>
+                            <div className="flex items-center gap-4 text-white/50 uppercase tracking-wider font-medium">
+                              <span>{bet.stake_units} {bet.stake_units === 1 ? 'unit' : 'units'}</span>
+                              <span>•</span>
+                              <span>Placed {formatDate(bet.placed_at)}</span>
                             </div>
-                            <div className="text-sm text-muted-foreground">
-                              {bet.stake_units} {bet.stake_units === 1 ? 'unit' : 'units'}
-                            </div>
+                            {bet.resolved_at && (
+                              <span className="text-white/50 uppercase tracking-wider font-medium">
+                                Resolved {formatDate(bet.resolved_at)}
+                              </span>
+                            )}
                           </div>
                         </div>
-                        <div className="flex justify-between items-center text-sm text-muted-foreground">
-                          <span>Placed: {formatDate(bet.placed_at)}</span>
-                          {bet.resolved_at && (
-                            <span>Resolved: {formatDate(bet.resolved_at)}</span>
-                          )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
+                      </div>
+                    </div>
+                    );
+                  })
                 )}
               </div>
             </TabsContent>
