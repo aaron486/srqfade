@@ -89,7 +89,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       const { data, error } = await supabase
         .from('profiles')
-        .select('avatar_url, display_name, username, wins, losses, total_bets, fade_score, current_streak, streak_type, most_successful_sport')
+        .select('avatar_url, display_name, username, wins, losses, total_bets, fade_score, current_streak, streak_type, most_successful_sport, bio, instagram_url, tiktok_url, x_url, discord_url')
         .eq('user_id', userId)
         .maybeSingle();
 
