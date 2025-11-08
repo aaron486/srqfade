@@ -355,96 +355,208 @@ const BetStoryViewer = ({
         </Button>
       )}
 
-      {/* Bet Details Card - Games Tab Style */}
-      <div className="max-w-md w-full mx-4 cursor-default" onClick={(e) => e.stopPropagation()}>
-        <Card>
-          <CardContent className="p-4 space-y-4">
-            {/* Header - Friend Info */}
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
-                  <AvatarImage src={story.avatarUrl} />
-                  <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
-                    {story.userName.charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
-                <div>
-                  <h3 className="font-bold text-lg text-white">{story.userName}</h3>
-                  <p className="text-xs text-white/70">{timeAgo(story.timestamp)}</p>
-                </div>
-              </div>
-              <Badge variant="outline" className="font-bold text-white border-white/30">
-                {story.betDetails.sport}
-              </Badge>
-            </div>
+      {/* Premium Glassmorphic Bet Card */}
+      <div className="max-w-md w-full mx-6 cursor-default relative" onClick={(e) => e.stopPropagation()}>
+        {/* Background Energy Burst */}
+        <div 
+          className="absolute inset-0 -z-10 rounded-3xl blur-3xl opacity-30"
+          style={{
+            background: 'radial-gradient(circle at 50% 40%, rgba(255, 12, 0, 0.4), rgba(0, 96, 255, 0.4), transparent 70%)'
+          }}
+        />
 
-            {/* Event Info */}
-            <div className="p-2 rounded-lg bg-muted/30">
-              <p className="font-semibold text-white">{story.betDetails.eventName}</p>
-            </div>
+        {/* Main Glass Card */}
+        <div 
+          className="relative overflow-hidden rounded-3xl border shadow-2xl"
+          style={{
+            background: 'rgba(255, 255, 255, 0.05)',
+            backdropFilter: 'blur(24px)',
+            borderColor: 'rgba(255, 255, 255, 0.1)',
+            boxShadow: '0 40px 120px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+          }}
+        >
+          {/* Animated Gradient Sheen */}
+          <div 
+            className="absolute inset-0 pointer-events-none opacity-20"
+            style={{
+              background: 'linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.2) 45%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.2) 55%, transparent 100%)',
+              animation: 'shimmer 3s infinite linear',
+              transform: 'translateX(-100%)',
+            }}
+          />
 
-            {/* Selection Section - Similar to Spread/Totals Market */}
-            <div className="pt-3 border-t border-white/10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="font-bold text-white border-white/30">PICK</Badge>
-                </div>
-                <span className="text-xl font-black text-fade-ice">{formatOdds(story.betDetails.odds)}</span>
-              </div>
-              
-              <div className="p-3 rounded-lg bg-muted/50">
-                <div className="flex items-center gap-2 mb-2">
-                  <Avatar className="h-8 w-8">
+          <div className="p-6 space-y-6">
+            {/* BAND 1: Social Header */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Avatar className="h-12 w-12 ring-2 ring-white/20 ring-offset-2 ring-offset-black/50">
                     <AvatarImage src={story.avatarUrl} />
-                    <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-xs">
+                    <AvatarFallback className="bg-gradient-to-br from-fade-fire to-fade-ice text-white font-bold">
                       {story.userName.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <span className="font-bold text-white">{story.betDetails.selection}</span>
+                  <div>
+                    <h3 className="font-bold text-base text-white tracking-tight">{story.userName}</h3>
+                    <p className="text-xs text-white/60 uppercase tracking-wider font-medium">{timeAgo(story.timestamp)}</p>
+                  </div>
                 </div>
-                <p className="text-xs text-muted-foreground mb-3">
-                  {story.userName}'s pick
-                </p>
-                
-                {/* Notes */}
-                {story.betDetails.notes && (
-                  <p className="text-xs text-muted-foreground mb-3 italic">
-                    "{story.betDetails.notes}"
-                  </p>
-                )}
-                
-                {/* Stake Info */}
-                <div className="p-2 rounded-md bg-gradient-to-r from-fade-fire/10 to-fade-ice/10 border border-white/10">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">Stake:</span>
-                    <span className="font-bold text-white">${story.betDetails.stake}</span>
+                <Badge 
+                  className="bg-gradient-to-r from-fade-fire/20 to-fade-ice/20 text-white border-white/30 font-bold text-xs px-3 py-1 backdrop-blur-sm uppercase tracking-wider"
+                >
+                  {story.betDetails.sport}
+                </Badge>
+              </div>
+              
+              {/* Gradient Hairline */}
+              <div 
+                className="h-px w-full"
+                style={{
+                  background: 'linear-gradient(90deg, rgba(255, 12, 0, 0.5) 0%, rgba(0, 96, 255, 0.5) 100%)'
+                }}
+              />
+            </div>
+
+            {/* BAND 2: Hero Selection Panel */}
+            <div className="space-y-4">
+              {/* Event Name */}
+              <div className="text-center">
+                <p className="text-xs text-white/50 uppercase tracking-widest font-semibold mb-1">Event</p>
+                <p className="text-sm text-white/90 font-medium">{story.betDetails.eventName}</p>
+              </div>
+
+              {/* Trophy Selection Podium */}
+              <div 
+                className="relative p-6 rounded-2xl overflow-hidden"
+                style={{
+                  background: 'linear-gradient(145deg, #1B1B1F 0%, #0E0E12 100%)',
+                  boxShadow: 'inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 8px 32px rgba(0, 0, 0, 0.4)'
+                }}
+              >
+                {/* Fire-to-Ice Border Glow */}
+                <div 
+                  className="absolute inset-0 rounded-2xl"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.3), rgba(0, 96, 255, 0.3))',
+                    mask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    maskComposite: 'exclude',
+                    padding: '1px'
+                  }}
+                />
+
+                {/* Mini Avatar Medallion */}
+                <div className="flex justify-center mb-4">
+                  <Avatar className="h-10 w-10 ring-2 ring-white/30 shadow-lg">
+                    <AvatarImage src={story.avatarUrl} />
+                    <AvatarFallback className="bg-gradient-to-br from-fade-fire to-fade-ice text-white text-xs font-bold">
+                      {story.userName.charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </div>
+
+                {/* Odds Badge with Gradient */}
+                <div className="text-center mb-4">
+                  <div 
+                    className="inline-block px-6 py-3 rounded-xl"
+                    style={{
+                      background: 'linear-gradient(135deg, rgba(0, 96, 255, 0.2), rgba(0, 96, 255, 0.1))',
+                      boxShadow: '0 0 20px rgba(0, 96, 255, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
+                    }}
+                  >
+                    <p 
+                      className="font-black tracking-tight"
+                      style={{
+                        fontSize: '2rem',
+                        background: 'linear-gradient(135deg, #0060FF 0%, #00A3FF 100%)',
+                        WebkitBackgroundClip: 'text',
+                        WebkitTextFillColor: 'transparent',
+                        filter: 'drop-shadow(0 0 8px rgba(0, 96, 255, 0.5))'
+                      }}
+                    >
+                      {formatOdds(story.betDetails.odds)}
+                    </p>
                   </div>
                 </div>
 
-                {/* Tail/Fade Buttons - Same style as Games */}
-                {!isOwnStory && (
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    <Button
-                      className="h-12 p-0 overflow-hidden"
-                      onClick={handleTail}
-                      data-testid="button-tail-story"
-                    >
-                      <img src={tailButtonUrl} alt="TAIL" className="h-full w-full object-cover" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="h-12 p-0 overflow-hidden"
-                      onClick={handleFade}
-                      data-testid="button-fade-story"
-                    >
-                      <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover" />
-                    </Button>
+                {/* Selection Text */}
+                <div className="text-center space-y-2">
+                  <p className="text-xl font-bold text-white leading-tight">
+                    {story.betDetails.selection}
+                  </p>
+                  <p className="text-xs text-white/50 uppercase tracking-wider font-medium">
+                    {story.userName}'s Pick
+                  </p>
+                </div>
+
+                {/* Notes Ribbon */}
+                {story.betDetails.notes && (
+                  <div 
+                    className="mt-4 p-3 rounded-lg backdrop-blur-sm"
+                    style={{
+                      background: 'rgba(255, 255, 255, 0.05)',
+                      border: '1px solid rgba(255, 255, 255, 0.1)'
+                    }}
+                  >
+                    <p className="text-xs text-white/70 italic text-center">
+                      "{story.betDetails.notes}"
+                    </p>
                   </div>
                 )}
               </div>
             </div>
-          </CardContent>
-        </Card>
+
+            {/* BAND 3: Action Rail */}
+            <div className="space-y-4">
+              {/* Stake Capsule */}
+              <div 
+                className="p-4 rounded-xl backdrop-blur-sm"
+                style={{
+                  background: 'linear-gradient(90deg, rgba(255, 12, 0, 0.1), rgba(0, 96, 255, 0.1))',
+                  border: '1px solid rgba(255, 255, 255, 0.1)'
+                }}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-white/60 font-semibold uppercase tracking-wide">Stake</span>
+                  <span className="text-2xl font-black text-white">${story.betDetails.stake}</span>
+                </div>
+              </div>
+
+              {/* TAIL/FADE CTA Buttons */}
+              {!isOwnStory && (
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    className="h-14 p-0 overflow-hidden relative group"
+                    onClick={handleTail}
+                    data-testid="button-tail-story"
+                    style={{
+                      boxShadow: '0 4px 16px rgba(255, 12, 0, 0.3)'
+                    }}
+                  >
+                    <img src={tailButtonUrl} alt="TAIL" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+                    <div 
+                      className="absolute inset-0 bg-gradient-to-t from-fade-fire/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="h-14 p-0 overflow-hidden relative group border-2"
+                    onClick={handleFade}
+                    data-testid="button-fade-story"
+                    style={{
+                      borderColor: 'rgba(0, 96, 255, 0.5)',
+                      boxShadow: '0 4px 16px rgba(0, 96, 255, 0.3)'
+                    }}
+                  >
+                    <img src={fadeButtonUrl} alt="FADE" className="h-full w-full object-cover group-hover:scale-105 transition-transform" />
+                    <div 
+                      className="absolute inset-0 bg-gradient-to-t from-fade-ice/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"
+                    />
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Flash Animation - Same as Games Tab */}

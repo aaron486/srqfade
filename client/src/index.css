@@ -565,6 +565,15 @@
   }
 
   /* Particle burst effect */
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
   @keyframes particle-burst {
     0% {
       transform: translateY(0) scale(0);
