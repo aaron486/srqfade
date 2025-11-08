@@ -12,6 +12,7 @@ import { BetAnalyticsCard } from '@/components/BetAnalyticsCard';
 import { BetOutcomeAnalysis } from '@/components/BetOutcomeAnalysis';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import {
@@ -82,7 +83,9 @@ interface FriendPick {
   id: string;
   friend_name: string;
   friend_avatar?: string;
+  sport: string;
   event_name: string;
+  market: string;
   selection: string;
   odds: number;
   stake_units: number;
@@ -644,7 +647,9 @@ export const BetsPage = () => {
           id: bet.id,
           friend_name: profile?.display_name || profile?.username || 'Friend',
           friend_avatar: profile?.avatar_url ?? undefined,
+          sport: bet.sport,
           event_name: bet.event_name,
+          market: bet.market,
           selection: bet.selection,
           odds: bet.odds,
           stake_units: bet.stake_units,
@@ -1953,32 +1958,70 @@ export const BetsPage = () => {
                 </Card>
               ) : (
                 friendPicks.map((pick) => (
-                  <Card key={pick.id}>
+                  <Card 
+                    key={pick.id}
+                    className="border-l-4 border-l-blue-500/50"
+                    data-testid={`card-friend-pick-${pick.id}`}
+                  >
                     <CardContent className="p-4">
-                      <div className="flex items-start justify-between mb-3">
+                      {/* Friend Header */}
+                      <div className="flex items-center gap-3 mb-3">
+                        <Avatar className="h-10 w-10">
+                          <AvatarImage src={pick.friend_avatar} />
+                          <AvatarFallback className="bg-gradient-to-br from-accent to-primary text-white text-sm">
+                            {pick.friend_name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="font-semibold text-sm">{pick.friend_name}</span>
-                            <Badge variant="outline" className="text-xs">
-                              {formatOdds(pick.odds)}
-                            </Badge>
-                          </div>
-                          <p className="text-sm text-muted-foreground mb-1">
-                            {pick.event_name}
-                          </p>
-                          <p className="font-medium">{pick.selection}</p>
-                          <p className="text-xs text-muted-foreground mt-1">
-                            {pick.stake_units} units • {formatTime(pick.placed_at)}
-                          </p>
+                          <p className="font-semibold text-sm">{pick.friend_name}</p>
+                          <p className="text-xs text-muted-foreground">{pick.sport}</p>
+                        </div>
+                        <Badge variant="outline" className="font-bold">
+                          PENDING
+                        </Badge>
+                      </div>
+
+                      {/* Event & Selection */}
+                      <div className="space-y-2 mb-3">
+                        <p className="text-sm text-muted-foreground">
+                          {pick.event_name}
+                        </p>
+                        <p className="text-base font-bold">
+                          {pick.selection}
+                        </p>
+                      </div>
+
+                      {/* Bet Details Grid */}
+                      <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-muted/30 mb-3">
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Market</p>
+                          <p className="font-bold text-sm">{pick.market}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Odds</p>
+                          <p className="font-bold text-sm">{formatOdds(pick.odds)}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Stake</p>
+                          <p className="font-bold text-sm" data-testid={`text-stake-${pick.id}`}>${pick.stake_units}</p>
                         </div>
                       </div>
+
+                      {/* Timestamp */}
+                      <div className="flex items-center justify-between pb-3 border-b mb-3">
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(pick.placed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                        </p>
+                      </div>
                       
+                      {/* Tail/Fade Buttons */}
                       <div className="flex gap-2">
                         <Button
                           variant="default"
                           size="sm"
                           className="flex-1"
                           onClick={() => handleTailFade(pick, 'tail')}
+                          data-testid={`button-tail-${pick.id}`}
                         >
                           <TrendingUp className="w-4 h-4 mr-1" />
                           Tail
@@ -1988,6 +2031,7 @@ export const BetsPage = () => {
                           size="sm"
                           className="flex-1"
                           onClick={() => handleTailFade(pick, 'fade')}
+                          data-testid={`button-fade-${pick.id}`}
                         >
                           <TrendingDown className="w-4 h-4 mr-1" />
                           Fade
