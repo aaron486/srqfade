@@ -49,21 +49,10 @@ const Index = () => {
               <img 
                 src={fadeLogo} 
                 alt="FADE" 
-                className="h-24 md:h-32 lg:h-40 mx-auto drop-shadow-2xl animate-pulse"
+                className="h-24 md:h-32 lg:h-40 mx-auto drop-shadow-2xl animate-pulse cursor-pointer hover:scale-105 transition-transform"
                 data-testid="img-logo-landing"
-              />
-            </div>
-
-            {/* CTA Button */}
-            <div className="pt-4">
-              <Button 
                 onClick={() => navigate('/auth')}
-                size="lg"
-                className="text-xl md:text-2xl px-12 md:px-16 py-8 md:py-10 h-auto font-logo tracking-wider fade-gradient hover:opacity-90 transition-all duration-300 hover:scale-110 fade-glow shadow-2xl"
-                data-testid="button-get-started"
-              >
-                GET STARTED
-              </Button>
+              />
             </div>
           </div>
         </section>
