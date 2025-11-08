@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
@@ -222,18 +222,76 @@ export const AnalyticsPage = () => {
   const tier = getFadeRanking(fadeScore);
   const scoreColors = getFadeScoreColors(fadeScore);
 
-  // Generate sparkline data (mock trend data - in production you'd use historical data)
-  const generateSparklineData = (baseValue: number, trend: 'up' | 'down' | 'neutral') => {
-    const data = [];
-    let value = baseValue - 10;
-    for (let i = 0; i < 10; i++) {
-      if (trend === 'up') value += Math.random() * 3;
-      else if (trend === 'down') value -= Math.random() * 2;
-      else value += (Math.random() - 0.5) * 2;
-      data.push(Math.max(0, value));
-    }
-    return data;
-  };
+  // Calculate real sparkline data from historical bets
+  const sparklineData = useMemo(() => {
+    const SPARKLINE_POINTS = 10;
+    
+    // Filter bets by type inside memo to avoid dependency issues
+    const realBets = bets.filter(b => b.bet_type === 'real');
+    const tailBets = bets.filter(b => b.bet_type === 'tail');
+    const fadeBets = bets.filter(b => b.bet_type === 'fade');
+    
+    // Helper to calculate cumulative values over time for a bet set
+    const calculateCumulativeMetric = (
+      betSet: BetRecord[], 
+      metricType: 'profit' | 'winRate'
+    ): number[] => {
+      if (betSet.length === 0) {
+        return Array(SPARKLINE_POINTS).fill(metricType === 'profit' ? 0 : 50);
+      }
+
+      // Sort bets by date
+      const sortedBets = [...betSet].sort((a, b) => 
+        new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime()
+      );
+
+      const points: number[] = [];
+
+      // Include ALL bets by using ceil to properly distribute them across points
+      for (let i = 0; i < SPARKLINE_POINTS; i++) {
+        const endIndex = Math.ceil(((i + 1) / SPARKLINE_POINTS) * sortedBets.length);
+        const segmentBets = sortedBets.slice(0, endIndex);
+        
+        if (metricType === 'profit') {
+          // Calculate cumulative profit
+          const profit = segmentBets.reduce((sum, bet) => {
+            if (bet.status === 'won') {
+              const odds = bet.odds;
+              const betProfit = odds > 0 
+                ? (bet.stake_units * odds) / 100 
+                : (bet.stake_units * 100) / Math.abs(odds);
+              return sum + betProfit;
+            } else if (bet.status === 'lost') {
+              return sum - bet.stake_units;
+            }
+            return sum;
+          }, 0);
+          points.push(profit);
+        } else {
+          // Calculate cumulative win rate
+          const wins = segmentBets.filter(b => b.status === 'won').length;
+          const losses = segmentBets.filter(b => b.status === 'lost').length;
+          const winRate = wins + losses > 0 ? (wins / (wins + losses)) * 100 : 50;
+          points.push(winRate);
+        }
+      }
+
+      return points;
+    };
+
+    // Calculate sparklines for each metric
+    return {
+      fadeScore: calculateCumulativeMetric(bets, 'winRate'), // Using overall win rate as proxy
+      realProfit: calculateCumulativeMetric(realBets, 'profit'),
+      tailWinRate: calculateCumulativeMetric(tailBets, 'winRate'),
+      fadeWinRate: calculateCumulativeMetric(fadeBets, 'winRate'),
+      sportStats: sportStats.reduce((acc, sport) => {
+        const sportBets = bets.filter(b => b.sport === sport.sport);
+        acc[sport.sport] = calculateCumulativeMetric(sportBets, 'winRate');
+        return acc;
+      }, {} as Record<string, number[]>)
+    };
+  }, [bets, sportStats]);
 
   if (loading) {
     return (
@@ -344,8 +402,10 @@ export const AnalyticsPage = () => {
 
                   <div className="text-right">
                     <MiniSparkline 
-                      data={generateSparklineData(fadeScore, 'up')} 
-                      trend="up"
+                      data={sparklineData.fadeScore} 
+                      trend={sparklineData.fadeScore.length >= 2 && 
+                        sparklineData.fadeScore[sparklineData.fadeScore.length - 1] > sparklineData.fadeScore[0] 
+                        ? 'up' : 'down'}
                     />
                   </div>
                 </div>
@@ -406,8 +466,10 @@ export const AnalyticsPage = () => {
                       </div>
                     </div>
                     <MiniSparkline 
-                      data={generateSparklineData(netProfit, netProfit >= 0 ? 'up' : 'down')} 
-                      trend={netProfit >= 0 ? 'up' : 'down'}
+                      data={sparklineData.realProfit} 
+                      trend={sparklineData.realProfit.length >= 2 && 
+                        sparklineData.realProfit[sparklineData.realProfit.length - 1] > sparklineData.realProfit[0] 
+                        ? 'up' : 'down'}
                     />
                   </div>
                 </CardContent>
@@ -463,8 +525,10 @@ export const AnalyticsPage = () => {
                       </div>
                     </div>
                     <MiniSparkline 
-                      data={generateSparklineData(tailWinRate, tailWinRate >= 50 ? 'up' : 'down')} 
-                      trend={tailWinRate >= 50 ? 'up' : 'down'}
+                      data={sparklineData.tailWinRate} 
+                      trend={sparklineData.tailWinRate.length >= 2 && 
+                        sparklineData.tailWinRate[sparklineData.tailWinRate.length - 1] > sparklineData.tailWinRate[0] 
+                        ? 'up' : 'down'}
                     />
                   </div>
                 </CardContent>
@@ -508,8 +572,10 @@ export const AnalyticsPage = () => {
                       </div>
                     </div>
                     <MiniSparkline 
-                      data={generateSparklineData(fadeWinRate, fadeWinRate >= 50 ? 'up' : 'down')} 
-                      trend={fadeWinRate >= 50 ? 'up' : 'down'}
+                      data={sparklineData.fadeWinRate} 
+                      trend={sparklineData.fadeWinRate.length >= 2 && 
+                        sparklineData.fadeWinRate[sparklineData.fadeWinRate.length - 1] > sparklineData.fadeWinRate[0] 
+                        ? 'up' : 'down'}
                     />
                   </div>
                 </CardContent>
@@ -569,8 +635,11 @@ export const AnalyticsPage = () => {
                           </div>
                         </div>
                         <MiniSparkline 
-                          data={generateSparklineData(sport.winRate, sport.winRate >= 50 ? 'up' : 'down')} 
-                          trend={sport.winRate >= 50 ? 'up' : 'down'}
+                          data={sparklineData.sportStats[sport.sport] || Array(10).fill(50)} 
+                          trend={sparklineData.sportStats[sport.sport]?.length >= 2 && 
+                            sparklineData.sportStats[sport.sport][sparklineData.sportStats[sport.sport].length - 1] > 
+                            sparklineData.sportStats[sport.sport][0] 
+                            ? 'up' : 'down'}
                         />
                       </div>
                     </CardContent>
