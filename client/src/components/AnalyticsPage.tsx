@@ -222,6 +222,33 @@ export const AnalyticsPage = () => {
   const tier = getFadeRanking(fadeScore);
   const scoreColors = getFadeScoreColors(fadeScore);
 
+  // Calculate performance change (comparing recent vs earlier performance)
+  const calculatePerformanceChange = (betSet: BetRecord[]): number => {
+    if (betSet.length < 2) return 0;
+    
+    const sortedBets = [...betSet].sort((a, b) => 
+      new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime()
+    );
+    
+    const splitPoint = Math.floor(sortedBets.length / 2);
+    const earlierBets = sortedBets.slice(0, splitPoint);
+    const recentBets = sortedBets.slice(splitPoint);
+    
+    const calculateWinRate = (bets: BetRecord[]) => {
+      const wins = bets.filter(b => b.status === 'won').length;
+      const losses = bets.filter(b => b.status === 'lost').length;
+      return wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0;
+    };
+    
+    const earlierWinRate = calculateWinRate(earlierBets);
+    const recentWinRate = calculateWinRate(recentBets);
+    
+    if (earlierWinRate === 0) return 0;
+    return ((recentWinRate - earlierWinRate) / earlierWinRate) * 100;
+  };
+
+  const performanceChange = calculatePerformanceChange(bets);
+
   // Calculate real sparkline data from historical bets
   const sparklineData = useMemo(() => {
     const SPARKLINE_POINTS = 10;
@@ -386,15 +413,23 @@ export const AnalyticsPage = () => {
                       >
                         <AnimatedNumber value={fadeScore} decimals={1} />
                       </motion.h2>
-                      <motion.div
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.5 }}
-                        className="flex items-center gap-1"
-                      >
-                        <TrendingUp className="w-4 h-4 text-green-500" />
-                        <span className="text-sm font-bold text-green-500">+15.5%</span>
-                      </motion.div>
+                      {performanceChange !== 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.5 }}
+                          className="flex items-center gap-1"
+                        >
+                          {performanceChange > 0 ? (
+                            <TrendingUp className="w-4 h-4 text-green-500" />
+                          ) : (
+                            <TrendingDown className="w-4 h-4 text-red-500" />
+                          )}
+                          <span className={`text-sm font-bold ${performanceChange > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                            {performanceChange > 0 ? '+' : ''}{performanceChange.toFixed(1)}%
+                          </span>
+                        </motion.div>
+                      )}
                     </div>
                     
                     <p className="text-xs text-muted-foreground">{tier.description}</p>
@@ -458,8 +493,12 @@ export const AnalyticsPage = () => {
                               decimals={2}
                             />
                           </span>
-                          <span className="text-xs text-green-500 font-semibold flex items-center gap-1">
-                            <TrendingUp className="w-3 h-3" />
+                          <span className={`text-xs font-semibold flex items-center gap-1 ${realWinRate >= 50 ? 'text-green-500' : 'text-red-500'}`}>
+                            {realWinRate >= 50 ? (
+                              <TrendingUp className="w-3 h-3" />
+                            ) : (
+                              <TrendingDown className="w-3 h-3" />
+                            )}
                             {realWinRate.toFixed(1)}%
                           </span>
                         </div>
