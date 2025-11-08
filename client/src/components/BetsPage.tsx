@@ -1828,18 +1828,32 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-3">
-                                    {/* Premium Betting Headline */}
-                                    <div className="text-center space-y-2 py-2">
-                                      <h3 className="text-xl font-black text-white tracking-tight leading-tight">{betHeadline}</h3>
-                                      <div className="flex items-center justify-center gap-2">
-                                        <img 
-                                          src={getTeamLogo(underdogTeam, game.sport_title)} 
-                                          alt={underdogTeam}
-                                          className="w-5 h-5 object-contain"
-                                          onError={(e) => {
-                                            e.currentTarget.style.display = 'none';
+                                    {/* Premium Betting Headline with Team Photo */}
+                                    <div className="text-center space-y-3 py-2">
+                                      {/* Large Team Logo */}
+                                      <div className="flex justify-center">
+                                        <div 
+                                          className="relative w-20 h-20 rounded-full flex items-center justify-center"
+                                          style={{
+                                            background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.2), rgba(0, 96, 255, 0.2))',
+                                            padding: '3px'
                                           }}
-                                        />
+                                        >
+                                          <div className="w-full h-full rounded-full bg-black/60 backdrop-blur-sm border border-white/10 flex items-center justify-center p-3">
+                                            <img 
+                                              src={getTeamLogo(underdogTeam, game.sport_title)} 
+                                              alt={underdogTeam}
+                                              className="w-full h-full object-contain"
+                                              onError={(e) => {
+                                                e.currentTarget.style.display = 'none';
+                                              }}
+                                            />
+                                          </div>
+                                        </div>
+                                      </div>
+                                      
+                                      <div className="space-y-2">
+                                        <h3 className="text-xl font-black text-white tracking-tight leading-tight">{betHeadline}</h3>
                                         <p className="text-sm text-white/60 uppercase tracking-wider font-bold">
                                           {underdogTeam} {spreadText} • {formatOdds(underdogSpread?.price || 0)}
                                         </p>
@@ -1985,13 +1999,25 @@ export const BetsPage = () => {
                                   }}
                                 >
                                   <div className="space-y-3">
-                                    {/* Premium Betting Headline */}
-                                    <div className="text-center space-y-2 py-2">
-                                      <h3 className="text-xl font-black text-white tracking-tight leading-tight">{totalsHeadline}</h3>
-                                      <div className="flex items-center justify-center gap-2">
-                                        <div className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center">
-                                          {getSportIcon(game.sport_title)}
+                                    {/* Premium Betting Headline with Sport Icon */}
+                                    <div className="text-center space-y-3 py-2">
+                                      {/* Large Sport Icon */}
+                                      <div className="flex justify-center">
+                                        <div 
+                                          className="relative w-20 h-20 rounded-full flex items-center justify-center"
+                                          style={{
+                                            background: 'linear-gradient(135deg, rgba(255, 12, 0, 0.2), rgba(0, 96, 255, 0.2))',
+                                            padding: '3px'
+                                          }}
+                                        >
+                                          <div className="w-full h-full rounded-full bg-black/60 backdrop-blur-sm border border-white/10 flex items-center justify-center text-4xl">
+                                            {getSportIcon(game.sport_title)}
+                                          </div>
                                         </div>
+                                      </div>
+                                      
+                                      <div className="space-y-2">
+                                        <h3 className="text-xl font-black text-white tracking-tight leading-tight">{totalsHeadline}</h3>
                                         <p className="text-sm text-white/60 uppercase tracking-wider font-bold">
                                           {primaryBetType} {primaryPoint} • {formatOdds(primaryOdds)}
                                         </p>
