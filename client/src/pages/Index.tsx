@@ -55,19 +55,6 @@ const Index = () => {
             </h2>
           </div>
 
-          {/* Feature Pills */}
-          <div className="flex flex-wrap justify-center gap-4 text-lg md:text-xl font-logo">
-            <div className="px-6 py-3 rounded-full bg-accent/10 border border-accent/30 text-accent backdrop-blur-sm hover:bg-accent/20 transition-all cursor-default">
-              FADE
-            </div>
-            <div className="px-6 py-3 rounded-full bg-primary/10 border border-primary/30 text-primary backdrop-blur-sm hover:bg-primary/20 transition-all cursor-default">
-              FOLLOW
-            </div>
-            <div className="px-6 py-3 rounded-full bg-gradient-to-r from-accent/10 to-primary/10 border border-white/20 text-foreground backdrop-blur-sm hover:scale-105 transition-all cursor-default">
-              CASH
-            </div>
-          </div>
-
           {/* CTA Button */}
           <div className="pt-8">
             <Button 
