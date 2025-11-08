@@ -50,10 +50,10 @@ export const ProfileView = () => {
     if (userProfile && editDialogOpen) {
       setEditUsername(userProfile.username || '');
       setEditDisplayName(userProfile.display_name || '');
-      setEditInstagram(userProfile.instagram_url || '');
-      setEditTiktok(userProfile.tiktok_url || '');
-      setEditTwitter(userProfile.x_url || '');
-      setEditDiscord(userProfile.discord_url || '');
+      setEditInstagram('');
+      setEditTiktok('');
+      setEditTwitter('');
+      setEditDiscord('');
     }
   }, [userProfile, editDialogOpen]);
 
@@ -258,10 +258,6 @@ export const ProfileView = () => {
         .update({
           username: editUsername || null,
           display_name: editDisplayName || null,
-          instagram_url: editInstagram || null,
-          tiktok_url: editTiktok || null,
-          x_url: editTwitter || null,
-          discord_url: editDiscord || null,
         })
         .eq('user_id', user.id);
 
@@ -394,57 +390,6 @@ export const ProfileView = () => {
             </Card>
           </div>
 
-          {/* Social Links */}
-          {(userProfile.instagram_url || userProfile.tiktok_url || userProfile.x_url || userProfile.discord_url) && (
-            <div className="px-6 pb-6">
-              <div className="flex flex-wrap justify-center gap-2">
-                {userProfile.instagram_url && (
-                  <a 
-                    href={`https://instagram.com/${userProfile.instagram_url}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white text-sm hover:opacity-90 transition"
-                  >
-                    <Instagram className="h-3.5 w-3.5" />
-                    @{userProfile.instagram_url}
-                  </a>
-                )}
-                {userProfile.tiktok_url && (
-                  <a 
-                    href={`https://tiktok.com/@${userProfile.tiktok_url}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black text-white text-sm hover:opacity-90 transition"
-                  >
-                    <SiTiktok className="h-3.5 w-3.5" />
-                    @{userProfile.tiktok_url}
-                  </a>
-                )}
-                {userProfile.x_url && (
-                  <a 
-                    href={`https://x.com/${userProfile.x_url}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black text-white text-sm hover:opacity-90 transition"
-                  >
-                    <Twitter className="h-3.5 w-3.5" />
-                    @{userProfile.x_url}
-                  </a>
-                )}
-                {userProfile.discord_url && (
-                  <a 
-                    href={`https://discord.com/users/${userProfile.discord_url}`} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-500 text-white text-sm hover:opacity-90 transition"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    Discord
-                  </a>
-                )}
-              </div>
-            </div>
-          )}
 
           {/* Action Buttons */}
           <div className="px-6 pb-6 space-y-2">
@@ -484,58 +429,6 @@ export const ProfileView = () => {
                     />
                   </div>
                   
-                  <div className="space-y-3 pt-2">
-                    <Label className="text-base">Social Media</Label>
-                    <div className="space-y-2">
-                      <Label htmlFor="instagram" className="text-sm text-muted-foreground">Instagram</Label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">@</span>
-                        <Input
-                          id="instagram"
-                          placeholder="username"
-                          value={editInstagram}
-                          onChange={(e) => setEditInstagram(e.target.value)}
-                          data-testid="input-edit-instagram"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="tiktok" className="text-sm text-muted-foreground">TikTok</Label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">@</span>
-                        <Input
-                          id="tiktok"
-                          placeholder="username"
-                          value={editTiktok}
-                          onChange={(e) => setEditTiktok(e.target.value)}
-                          data-testid="input-edit-tiktok"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="twitter" className="text-sm text-muted-foreground">X (Twitter)</Label>
-                      <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">@</span>
-                        <Input
-                          id="twitter"
-                          placeholder="username"
-                          value={editTwitter}
-                          onChange={(e) => setEditTwitter(e.target.value)}
-                          data-testid="input-edit-twitter"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="discord" className="text-sm text-muted-foreground">Discord</Label>
-                      <Input
-                        id="discord"
-                        placeholder="username#0000"
-                        value={editDiscord}
-                        onChange={(e) => setEditDiscord(e.target.value)}
-                        data-testid="input-edit-discord"
-                      />
-                    </div>
-                  </div>
                   
                   <Button
                     onClick={handleSaveProfile}
