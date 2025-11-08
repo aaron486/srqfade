@@ -181,7 +181,6 @@ const Auth = () => {
             className="h-20 md:h-24 mx-auto mb-4 drop-shadow-2xl"
             data-testid="img-logo-auth"
           />
-          <p className="text-foreground/60 text-lg font-medium">Premium Sports Betting</p>
         </div>
 
         <Tabs defaultValue="signin" className="w-full">
