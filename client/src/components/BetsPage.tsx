@@ -1701,38 +1701,7 @@ export const BetsPage = () => {
                             />
                           </div>
                           
-                          {/* Live Score Trophy Box */}
-                          {gameLive && (
-                            <div 
-                              className="relative p-4 rounded-2xl overflow-hidden"
-                              style={{
-                                background: 'linear-gradient(145deg, rgba(255, 12, 0, 0.15), rgba(255, 12, 0, 0.05))',
-                                border: '1px solid rgba(255, 12, 0, 0.3)',
-                                boxShadow: '0 0 30px rgba(255, 12, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.1)'
-                              }}
-                            >
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold text-fade-fire uppercase tracking-widest">Live Score</span>
-                                {game.scores ? (
-                                  <span 
-                                    className="text-3xl font-black tracking-tight"
-                                    style={{
-                                      background: 'linear-gradient(135deg, #FF0C00 0%, #FF6B6B 100%)',
-                                      WebkitBackgroundClip: 'text',
-                                      WebkitTextFillColor: 'transparent',
-                                      filter: 'drop-shadow(0 0 8px rgba(255, 12, 0, 0.5))'
-                                    }}
-                                  >
-                                    {game.scores.away_score} - {game.scores.home_score}
-                                  </span>
-                                ) : (
-                                  <span className="text-sm font-semibold text-fade-fire/70 animate-pulse uppercase tracking-wide">
-                                    Updating...
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          )}
+                          
 
                           {/* No Markets Available Message */}
                           {(!bookmaker || (!spreadsMarket && !totalsMarket)) && (
