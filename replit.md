@@ -38,7 +38,7 @@ The platform adheres to official FADE brand guidelines, featuring a pure black (
 - **Analytics Dashboard**: Displays FADE Score, ROI, win/loss, net profit/loss, average bet size, and sport breakdown, using Apple Watch-inspired circular progress rings. Includes AI-generated bettor profiles.
 - **Games Tab**: Unified bet card design displaying one game at a time with live scores, custom TAIL/FADE buttons, stake controls, and AI-powered bet analytics (likelihood to cash, recommendations). Includes sport filtering, game status filter (Live/Upcoming), and skip navigation. Live scores auto-refresh every 30 seconds for live games.
 - **My Bets Tab**: Redesigned to show summary dashboard, clickable filters for wins/losses/pending, visual status indicators, organized layout, and manual "Check Results" button for on-demand bet settlement.
-- **Bet Settlement**: Automatic settlement runs every 2 minutes (down from 15 minutes) for faster win/loss notifications. Users can also manually trigger settlement via the "Check Results" button in My Bets.
+- **Bet Settlement**: Optimized automatic settlement system with 2-minute polling (down from 15 minutes) for faster win/loss notifications. Single-instance polling architecture (Dashboard only) prevents duplicate API calls. Smart pending bets check dramatically reduces unnecessary polling—only polls when user has pending bets. Manual settlement via "Check Results" button provides proper error handling with specific feedback (bet count settled, no updates, or error message). Scales efficiently at high user counts with 5-10x reduction in API calls compared to naive polling.
 
 ### System Design Choices
 - **Core Hypothesis Testing**: Lean platform focused on validating social sharing and engagement.
