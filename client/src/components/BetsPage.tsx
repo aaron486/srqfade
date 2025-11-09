@@ -29,6 +29,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useToast } from '@/hooks/use-toast';
+import { useBetSettlement } from '@/hooks/useBetSettlement';
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -388,6 +389,7 @@ const generateBetHeadline = (params: {
 export const BetsPage = () => {
   const { user, userProfile } = useAuth();
   const { toast } = useToast();
+  const { settleBets } = useBetSettlement();
   const [games, setGames] = useState<Game[]>([]);
   const [currentGameIndex, setCurrentGameIndex] = useState(0);
   const [selectedSport, setSelectedSport] = useState<string>('all');
@@ -420,6 +422,9 @@ export const BetsPage = () => {
   
   // Filter for My Bets tab
   const [betStatusFilter, setBetStatusFilter] = useState<'all' | 'win' | 'loss' | 'pending'>('all');
+  
+  // Bet settlement state
+  const [checkingResults, setCheckingResults] = useState(false);
   
   // Flash animation state (Fire Red for TAIL, Ice Blue for FADE)
   const [flashColor, setFlashColor] = useState<'blue' | 'red' | null>(null);
@@ -638,6 +643,34 @@ export const BetsPage = () => {
       setUserBets(bets);
     } catch (error) {
       console.error('Error loading user bets:', error);
+    }
+  };
+
+  const handleCheckResults = async () => {
+    setCheckingResults(true);
+    try {
+      const result = await settleBets(false);
+      await loadUserBets(); // Reload bets to show updated results
+      if (result.settled > 0) {
+        toast({
+          title: 'Bets Settled',
+          description: `${result.settled} bet(s) have been settled`,
+        });
+      } else {
+        toast({
+          title: 'No Updates',
+          description: 'All bets are up to date',
+        });
+      }
+    } catch (error) {
+      console.error('Settlement error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to check results. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setCheckingResults(false);
     }
   };
 
@@ -1286,6 +1319,20 @@ export const BetsPage = () => {
                 </Card>
               ) : (
                 <>
+                  {/* Check Results Button */}
+                  <div className="flex justify-end">
+                    <Button 
+                      variant="outline" 
+                      onClick={handleCheckResults}
+                      disabled={checkingResults}
+                      className="gap-2"
+                      data-testid="button-check-results"
+                    >
+                      <RefreshCw className={`w-4 h-4 ${checkingResults ? 'animate-spin' : ''}`} />
+                      {checkingResults ? 'Checking...' : 'Check Results'}
+                    </Button>
+                  </div>
+
                   {/* Recent Record Summary */}
                   <Card className="bg-gradient-to-br from-fade-fire/5 via-purple-500/5 to-fade-ice/5">
                     <CardContent className="p-4">
