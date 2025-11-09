@@ -878,6 +878,46 @@ Guidelines:
     }
   });
 
+  // Delete all pending bets endpoint (admin only - temporary no auth for cleanup)
+  app.delete('/api/bets/pending', async (req, res) => {
+    try {
+      // Temporary: Allow deletion without auth for cleanup
+      console.log('[Delete Pending] Starting deletion of all pending bets...');
+
+      // Get count of pending bets first
+      const { count, error: countError } = await supabase
+        .from('bets')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'pending');
+
+      if (countError) {
+        throw countError;
+      }
+
+      // Delete all pending bets
+      const { error: deleteError } = await supabase
+        .from('bets')
+        .delete()
+        .eq('status', 'pending');
+
+      if (deleteError) {
+        throw deleteError;
+      }
+
+      res.json({ 
+        success: true, 
+        message: `Deleted ${count} pending bets`,
+        deletedCount: count 
+      });
+
+    } catch (error) {
+      console.error('Error deleting pending bets:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to delete pending bets'
+      });
+    }
+  });
+
   // Settle bets with fuzzy matching endpoint
   app.post('/api/settle-bets', async (req, res) => {
     try {
