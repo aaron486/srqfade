@@ -883,13 +883,34 @@ Guidelines:
     try {
       console.log('[Settle Bets] Starting bet settlement with fuzzy matching...');
       
+      // Common team name abbreviations and their full names
+      const teamAbbreviations: { [key: string]: string } = {
+        'miami fl': 'miami hurricanes',
+        'miami (fl)': 'miami hurricanes',
+        'usc': 'usc trojans',
+        'syracuse': 'syracuse orange',
+        'bc': 'boston college eagles',
+        'tcu': 'tcu horned frogs',
+        'smu': 'smu mustangs',
+        'ucf': 'ucf knights',
+        'byu': 'byu cougars',
+        'ole miss': 'mississippi rebels',
+      };
+
       // Normalize team names for matching
       const normalizeTeamName = (name: string): string => {
-        return name
+        let normalized = name
           .toLowerCase()
           .replace(/\s+/g, ' ')
           .replace(/[^\w\s]/g, '')
           .trim();
+        
+        // Check if this is a known abbreviation
+        if (teamAbbreviations[normalized]) {
+          return teamAbbreviations[normalized];
+        }
+        
+        return normalized;
       };
 
       // Extract team names from event string (handles "Team A vs Team B", "Team A @ Team B", etc.)
