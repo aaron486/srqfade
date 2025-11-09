@@ -823,6 +823,229 @@ Guidelines:
     }
   });
 
+  // Settle bets with fuzzy matching endpoint
+  app.post('/api/settle-bets', async (req, res) => {
+    try {
+      console.log('[Settle Bets] Starting bet settlement with fuzzy matching...');
+      
+      // Normalize team names for matching
+      const normalizeTeamName = (name: string): string => {
+        return name
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .replace(/[^\w\s]/g, '')
+          .trim();
+      };
+
+      // Extract team names from event string (handles "Team A vs Team B", "Team A @ Team B", etc.)
+      const extractTeams = (eventName: string): string[] => {
+        const normalized = normalizeTeamName(eventName);
+        const separators = [' vs ', ' v ', ' at ', ' @ '];
+        
+        for (const sep of separators) {
+          if (normalized.includes(sep)) {
+            return normalized.split(sep).map(t => t.trim());
+          }
+        }
+        
+        return [normalized];
+      };
+
+      // Check if two event names match (fuzzy)
+      const eventsMatch = (betEvent: string, gameEvent: string): boolean => {
+        const betTeams = extractTeams(betEvent);
+        const gameTeams = extractTeams(gameEvent);
+        
+        // Both events must have 2 teams
+        if (betTeams.length !== 2 || gameTeams.length !== 2) {
+          return false;
+        }
+
+        // Check if both teams appear in both event names (order-independent)
+        const betTeam1 = betTeams[0];
+        const betTeam2 = betTeams[1];
+        const gameTeam1 = gameTeams[0];
+        const gameTeam2 = gameTeams[1];
+
+        // Match if teams appear in either order
+        const match1 = (betTeam1 === gameTeam1 && betTeam2 === gameTeam2);
+        const match2 = (betTeam1 === gameTeam2 && betTeam2 === gameTeam1);
+
+        return match1 || match2;
+      };
+
+      // Fetch all pending bets
+      const { data: pendingBets, error: betsError } = await supabase
+        .from('bets')
+        .select('*')
+        .eq('status', 'pending');
+
+      if (betsError) {
+        console.error('[Settle Bets] Error fetching pending bets:', betsError);
+        throw betsError;
+      }
+
+      console.log('[Settle Bets] Found pending bets:', pendingBets?.length || 0);
+
+      if (!pendingBets || pendingBets.length === 0) {
+        return res.json({ 
+          settled: 0, 
+          betsProcessed: 0, 
+          gamesChecked: 0,
+          message: 'No pending bets to settle' 
+        });
+      }
+
+      // Fetch completed games from Odds API (last 3 days)
+      const threeDaysAgo = new Date();
+      threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+      
+      const sports = ['americanfootball_nfl', 'basketball_nba', 'americanfootball_ncaaf'];
+      const allCompletedGames: any[] = [];
+
+      for (const sport of sports) {
+        try {
+          const { data, error } = await supabase.functions.invoke('get-betting-odds', {
+            body: { sport, daysBack: 3 }
+          });
+
+          if (!error && data?.events) {
+            // Filter for completed games only
+            const completed = data.events.filter((game: any) => game.completed === true);
+            allCompletedGames.push(...completed);
+          }
+        } catch (err) {
+          console.error(`[Settle Bets] Error fetching ${sport}:`, err);
+        }
+      }
+
+      console.log('[Settle Bets] Completed games found:', allCompletedGames.length);
+
+      let settledCount = 0;
+      const settlementResults: any[] = [];
+
+      // Process each pending bet
+      for (const bet of pendingBets) {
+        let matchedGame = null;
+
+        // Try to find matching game using fuzzy matching
+        for (const game of allCompletedGames) {
+          if (eventsMatch(bet.event_name, game.event_name)) {
+            matchedGame = game;
+            console.log('[Settle Bets] Match found!', {
+              betEvent: bet.event_name,
+              gameEvent: game.event_name,
+              betTeams: extractTeams(bet.event_name),
+              gameTeams: extractTeams(game.event_name)
+            });
+            break;
+          }
+        }
+
+        if (!matchedGame) {
+          console.log('[Settle Bets] No match for bet:', bet.event_name);
+          continue;
+        }
+
+        // Determine outcome based on market type
+        let outcome: 'win' | 'loss' | null = null;
+        const homeScore = matchedGame.scores?.home_score;
+        const awayScore = matchedGame.scores?.away_score;
+
+        if (homeScore === undefined || awayScore === undefined) {
+          console.log('[Settle Bets] No scores for game:', matchedGame.event_name);
+          continue;
+        }
+
+        const betTeams = extractTeams(bet.event_name);
+        const gameTeams = extractTeams(matchedGame.event_name);
+        
+        // Determine which team is home/away in the bet vs the game
+        const betTeam1IsHome = betTeams[0] === gameTeams[0] || betTeams[0] === gameTeams[1];
+        
+        if (bet.market === 'h2h' || bet.market === 'moneyline') {
+          const winner = homeScore > awayScore ? gameTeams[0] : gameTeams[1];
+          const selectedTeam = normalizeTeamName(bet.selection);
+          outcome = selectedTeam === normalizeTeamName(winner) ? 'win' : 'loss';
+        } else if (bet.market === 'spreads' || bet.market === 'spread') {
+          // Extract point value from selection (e.g., "+3.5" or "-7")
+          const pointMatch = bet.selection.match(/([+-]?\d+\.?\d*)/);
+          if (pointMatch) {
+            const spread = parseFloat(pointMatch[1]);
+            const selectedTeam = normalizeTeamName(bet.selection.replace(/[+-]?\d+\.?\d*/, '').trim());
+            
+            // Determine if selected team is home or away
+            const isHomeTeam = selectedTeam === gameTeams[0];
+            const adjustedScore = isHomeTeam 
+              ? homeScore + spread 
+              : awayScore + spread;
+            const otherScore = isHomeTeam ? awayScore : homeScore;
+            
+            outcome = adjustedScore > otherScore ? 'win' : 'loss';
+          }
+        } else if (bet.market === 'totals' || bet.market === 'total') {
+          const totalScore = homeScore + awayScore;
+          const pointMatch = bet.selection.match(/(\d+\.?\d*)/);
+          
+          if (pointMatch) {
+            const line = parseFloat(pointMatch[1]);
+            const isOver = bet.selection.toLowerCase().includes('over');
+            
+            outcome = isOver 
+              ? (totalScore > line ? 'win' : 'loss')
+              : (totalScore < line ? 'win' : 'loss');
+          }
+        }
+
+        if (outcome) {
+          // Update bet in database
+          const { error: updateError } = await supabase
+            .from('bets')
+            .update({
+              status: outcome,
+              resolved_at: new Date().toISOString()
+            })
+            .eq('id', bet.id);
+
+          if (!updateError) {
+            settledCount++;
+            settlementResults.push({
+              betId: bet.id,
+              event: bet.event_name,
+              matchedGame: matchedGame.event_name,
+              outcome,
+              market: bet.market,
+              selection: bet.selection
+            });
+            console.log('[Settle Bets] Settled bet:', bet.id, outcome);
+          } else {
+            console.error('[Settle Bets] Error updating bet:', updateError);
+          }
+        }
+      }
+
+      console.log('[Settle Bets] Settlement complete:', {
+        settled: settledCount,
+        betsProcessed: pendingBets.length,
+        gamesChecked: allCompletedGames.length
+      });
+
+      res.json({
+        settled: settledCount,
+        betsProcessed: pendingBets.length,
+        gamesChecked: allCompletedGames.length,
+        results: settlementResults
+      });
+
+    } catch (error) {
+      console.error('[Settle Bets] Error:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to settle bets',
+        details: String(error)
+      });
+    }
+  });
+
   // Admin Routes - Protected by requireAdmin middleware
   const { requireAdmin } = await import('./middleware/admin');
 

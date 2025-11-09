@@ -33,24 +33,29 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
 
   const settleBets = useCallback(async (showToast = false) => {
     try {
-      console.log('[BetSettlement] Invoking settle-bets function...');
-      const { data, error } = await supabase.functions.invoke('settle-bets');
+      console.log('[BetSettlement] Calling backend settle-bets with fuzzy matching...');
       
-      console.log('[BetSettlement] settle-bets response:', {
-        data,
-        error,
-        settled: data?.settled,
-        gamesChecked: data?.gamesChecked,
-        betsProcessed: data?.betsProcessed,
-        details: data?.details
+      const response = await fetch('/api/settle-bets', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
       });
-      
-      if (error) {
-        console.error('[BetSettlement] Error from settle-bets:', error);
-        throw error; // Propagate error for manual triggers
+
+      if (!response.ok) {
+        throw new Error(`Settlement failed: ${response.statusText}`);
       }
 
-      if (showToast && data?.settled > 0) {
+      const data = await response.json();
+      
+      console.log('[BetSettlement] settle-bets response:', {
+        settled: data.settled,
+        gamesChecked: data.gamesChecked,
+        betsProcessed: data.betsProcessed,
+        results: data.results
+      });
+
+      if (showToast && data.settled > 0) {
         toast({
           title: "Bets Settled",
           description: `${data.settled} bet(s) have been automatically settled.`,
@@ -60,7 +65,7 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
       // Recheck pending bets after settlement
       await checkPendingBets();
 
-      return { success: true, settled: data?.settled || 0, data };
+      return { success: true, settled: data.settled || 0, data };
     } catch (error) {
       console.error('[BetSettlement] Error in bet settlement:', error);
       throw error; // Propagate error for proper error handling
