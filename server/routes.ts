@@ -922,9 +922,15 @@ Guidelines:
         const gameTeam1 = gameTeams[0];
         const gameTeam2 = gameTeams[1];
 
+        // Helper to check if two team names match (partial matching)
+        // "tulane" should match "tulane green wave"
+        const teamsMatch = (team1: string, team2: string): boolean => {
+          return team1.includes(team2) || team2.includes(team1);
+        };
+
         // Match if teams appear in either order
-        const match1 = (betTeam1 === gameTeam1 && betTeam2 === gameTeam2);
-        const match2 = (betTeam1 === gameTeam2 && betTeam2 === gameTeam1);
+        const match1 = (teamsMatch(betTeam1, gameTeam1) && teamsMatch(betTeam2, gameTeam2));
+        const match2 = (teamsMatch(betTeam1, gameTeam2) && teamsMatch(betTeam2, gameTeam1));
 
         return match1 || match2;
       };
