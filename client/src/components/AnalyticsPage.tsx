@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { motion, useSpring, useTransform } from 'framer-motion';
+import { useUserAnalytics } from '@/hooks/useUserAnalytics';
 import {
   TrendingUp,
   TrendingDown,
@@ -126,128 +127,36 @@ const getFadeRanking = (score: number) => {
 
 export const AnalyticsPage = () => {
   const { user, userProfile } = useAuth();
-  const [bets, setBets] = useState<BetRecord[]>([]);
-  const [sportStats, setSportStats] = useState<SportStats[]>([]);
-  const [loading, setLoading] = useState(true);
+  const fadeScore = userProfile?.fade_score || 0;
+  const tier = getFadeRanking(fadeScore);
+  const scoreColors = getFadeScoreColors(fadeScore);
+  
+  // Use shared analytics hook for all calculations
+  const { data: analytics, isLoading: loading } = useUserAnalytics(user?.id, fadeScore);
+  
+  // Use analytics data or fallback to defaults
+  const realWinRate = analytics?.realBets.winRate || 50;
+  const tailWinRate = analytics?.tailBets.winRate || 50;
+  const fadeWinRate = analytics?.fadeBets.winRate || 50;
+  const netProfit = analytics?.realBets.netProfit || 0;
+  const sportStats = analytics?.sportStats || [];
 
-  useEffect(() => {
-    if (user) {
-      loadBets();
-    }
-  }, [user]);
+  // Use analytics counts
+  const realWins = analytics?.realBets.wins || 0;
+  const realLosses = analytics?.realBets.losses || 0;
+  const tailWins = analytics?.tailBets.wins || 0;
+  const tailLosses = analytics?.tailBets.losses || 0;
+  const fadeWins = analytics?.fadeBets.wins || 0;
+  const fadeLosses = analytics?.fadeBets.losses || 0;
 
-  const loadBets = async () => {
-    if (!user) return;
-
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('bets')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('placed_at', { ascending: false });
-
-      if (error) throw error;
-
-      setBets(data || []);
-      calculateSportStats(data || []);
-    } catch (error) {
-      console.error('Error loading bets:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const calculateSportStats = (allBets: BetRecord[]) => {
-    const sportMap = new Map<string, SportStats>();
-
-    allBets.forEach((bet) => {
-      if (!sportMap.has(bet.sport)) {
-        sportMap.set(bet.sport, {
-          sport: bet.sport,
-          wins: 0,
-          losses: 0,
-          pushes: 0,
-          winRate: 0,
-          totalBets: 0,
-        });
-      }
-
-      const stats = sportMap.get(bet.sport)!;
-      stats.totalBets++;
-
-      if (bet.status === 'won') stats.wins++;
-      else if (bet.status === 'lost') stats.losses++;
-      else if (bet.status === 'push') stats.pushes++;
-    });
-
-    sportMap.forEach((stats) => {
-      const totalDecided = stats.wins + stats.losses;
-      stats.winRate = totalDecided > 0 ? (stats.wins / totalDecided) * 100 : 0;
-    });
-
-    const sorted = Array.from(sportMap.values()).sort((a, b) => b.totalBets - a.totalBets);
-    setSportStats(sorted);
-  };
-
-  // Calculate metrics
+  // Get bets from analytics hook (no separate fetch needed)
+  const bets = analytics?.bets || [];
   const realBets = bets.filter(b => b.bet_type === 'real');
   const tailBets = bets.filter(b => b.bet_type === 'tail');
   const fadeBets = bets.filter(b => b.bet_type === 'fade');
 
-  const realWins = realBets.filter(b => b.status === 'won').length;
-  const realLosses = realBets.filter(b => b.status === 'lost').length;
-  const realWinRate = realWins + realLosses > 0 ? (realWins / (realWins + realLosses)) * 100 : 50;
-
-  const tailWins = tailBets.filter(b => b.status === 'won').length;
-  const tailLosses = tailBets.filter(b => b.status === 'lost').length;
-  const tailWinRate = tailWins + tailLosses > 0 ? (tailWins / (tailWins + tailLosses)) * 100 : 50;
-
-  const fadeWins = fadeBets.filter(b => b.status === 'won').length;
-  const fadeLosses = fadeBets.filter(b => b.status === 'lost').length;
-  const fadeWinRate = fadeWins + fadeLosses > 0 ? (fadeWins / (fadeWins + fadeLosses)) * 100 : 50;
-
-  const netProfit = realBets.reduce((sum, bet) => {
-    if (bet.status === 'won') {
-      const odds = bet.odds;
-      const profit = odds > 0 ? (bet.stake_units * odds) / 100 : (bet.stake_units * 100) / Math.abs(odds);
-      return sum + profit;
-    } else if (bet.status === 'lost') {
-      return sum - bet.stake_units;
-    }
-    return sum;
-  }, 0);
-
-  const fadeScore = userProfile?.fade_score || 0;
-  const tier = getFadeRanking(fadeScore);
-  const scoreColors = getFadeScoreColors(fadeScore);
-
-  // Calculate performance change (comparing recent vs earlier performance)
-  const calculatePerformanceChange = (betSet: BetRecord[]): number => {
-    if (betSet.length < 2) return 0;
-    
-    const sortedBets = [...betSet].sort((a, b) => 
-      new Date(a.placed_at).getTime() - new Date(b.placed_at).getTime()
-    );
-    
-    const splitPoint = Math.floor(sortedBets.length / 2);
-    const earlierBets = sortedBets.slice(0, splitPoint);
-    const recentBets = sortedBets.slice(splitPoint);
-    
-    const calculateWinRate = (bets: BetRecord[]) => {
-      const wins = bets.filter(b => b.status === 'won').length;
-      const losses = bets.filter(b => b.status === 'lost').length;
-      return wins + losses > 0 ? (wins / (wins + losses)) * 100 : 0;
-    };
-    
-    const earlierWinRate = calculateWinRate(earlierBets);
-    const recentWinRate = calculateWinRate(recentBets);
-    
-    if (earlierWinRate === 0) return 0;
-    return ((recentWinRate - earlierWinRate) / earlierWinRate) * 100;
-  };
-
-  const performanceChange = calculatePerformanceChange(bets);
+  // Use analytics performance change
+  const performanceChange = analytics?.performanceChange || 0;
 
   // Calculate real sparkline data from historical bets
   const sparklineData = useMemo(() => {

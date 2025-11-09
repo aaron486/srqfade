@@ -27,6 +27,7 @@ The platform adheres to official FADE brand guidelines, featuring a pure black (
 - **Date Utilities**: `date-fns`.
 - **Icons**: Lucide React.
 - **PWA**: Configured with `manifest.json`, `sw.js`, and iOS-specific meta tags.
+- **Analytics Architecture**: Shared analytics infrastructure using `client/src/lib/analytics.ts` for all calculations and `client/src/hooks/useUserAnalytics.ts` for data fetching. Single source of truth for all betting analytics across ShareableBetCard and AnalyticsPage, eliminating duplicate Supabase queries. Hook returns both calculated metrics and raw bets array for specialized visualizations. All analytics display 100% real data from Supabase with 5-minute cache window.
 
 ### Feature Specifications
 - **Authentication**: Apple/Google OAuth via Supabase Auth, with a 21+ age gate. Admin access control is email-based with backend middleware and frontend route guards.

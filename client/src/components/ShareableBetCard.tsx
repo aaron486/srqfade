@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getFadeRanking, formatFadeScore } from '@/lib/fadeScore';
 import { getFadeScoreColors, getFadeScoreAnimationClass } from '@/lib/fadeScoreColors';
 import { calculateLikelihoodToCash, getLikelihoodColors, getConfidenceLabel, generateLikelihoodSynopsis } from '@/lib/likelihoodToCash';
+import { useUserAnalytics } from '@/hooks/useUserAnalytics';
 import fadeLogo from '@assets/Fade Black_1761882235365.png';
 import fadeButtonUrl from '@assets/Fade icon button_1762396837836.png';
 import tailIconButtonUrl from '@assets/Tail icon button (1)_1762396862503.png';
@@ -95,6 +96,7 @@ interface WinPercentageData {
 interface ShareableBetCardProps {
   bet: {
     id?: string;
+    user_id?: string;
     sport: string;
     event_name: string;
     market: string;
@@ -108,6 +110,7 @@ interface ShareableBetCardProps {
   };
   bets?: Array<{
     id?: string;
+    user_id?: string;
     sport: string;
     event_name: string;
     market: string;
@@ -118,6 +121,7 @@ interface ShareableBetCardProps {
     card_image_url?: string | null;
     status?: 'pending' | 'win' | 'loss' | 'push';
   }>;
+  userId?: string; // ID of the bet owner (defaults to logged-in user)
   username?: string;
   avatarUrl?: string;
   fadeScore?: number;
@@ -149,6 +153,7 @@ interface ShareableBetCardProps {
 export const ShareableBetCard = ({ 
   bet, 
   bets,
+  userId,
   username, 
   avatarUrl, 
   fadeScore = 5.0, 
@@ -178,6 +183,17 @@ export const ShareableBetCard = ({
 }: ShareableBetCardProps) => {
   const { toast } = useToast();
   const { user, userProfile, refreshProfile } = useAuth();
+  
+  // Determine whose analytics to show: bet owner if specified, otherwise logged-in user
+  const analyticsUserId = userId || bet.user_id || user?.id;
+  const analyticsFadeScore = userId && userId !== user?.id ? fadeScore : (userProfile?.fade_score || fadeScore);
+  
+  // Fetch real user analytics using the shared hook
+  // This will show the bet owner's analytics, which may be a different user than the viewer
+  const { data: realAnalytics, isLoading: analyticsLoading } = useUserAnalytics(
+    analyticsUserId,
+    analyticsFadeScore
+  );
   const [isEditingBio, setIsEditingBio] = useState(false);
   const [bioText, setBioText] = useState(userProfile?.bio || '');
   const [isSavingBio, setIsSavingBio] = useState(false);
@@ -356,13 +372,22 @@ export const ShareableBetCard = ({
     };
   };
 
-  // Generate mock sport record if not provided
-  const actualSportRecord = sportRecord || {
-    sport: abbreviateSport(bet.sport),
-    wins: 15,
-    losses: 8,
-    pushes: 1
-  };
+  // Use real sport record from analytics or fallback to prop
+  const actualSportRecord = sportRecord || (() => {
+    if (!realAnalytics) return { sport: abbreviateSport(bet.sport), wins: 0, losses: 0, pushes: 0 };
+    
+    // Find sport stats for the current bet's sport
+    const sportStat = realAnalytics.sportStats.find(s => s.sport === bet.sport);
+    if (sportStat) {
+      return {
+        sport: abbreviateSport(sportStat.sport),
+        wins: sportStat.wins,
+        losses: sportStat.losses,
+        pushes: sportStat.pushes
+      };
+    }
+    return { sport: abbreviateSport(bet.sport), wins: 0, losses: 0, pushes: 0 };
+  })();
 
   const getBetText = (betData: typeof currentBet = currentBet) => {
     const betUrl = getBetUrl(betData);
@@ -826,18 +851,17 @@ export const ShareableBetCard = ({
     }
   };
 
-  // Use provided data or fallback to default values
-  const actualLast10 = last10Record || { wins: 0, losses: 0 };
+  // Use real analytics data for last 10 performance
+  const actualLast10 = last10Record || realAnalytics?.last10Performance || { wins: 0, losses: 0 };
   const winPercentage = actualLast10.wins + actualLast10.losses > 0 
     ? (actualLast10.wins / (actualLast10.wins + actualLast10.losses)) * 100 
     : 0;
 
-  // Generate Last 10 Bets visualization data with odds-based heights
+  // Generate Last 10 Bets visualization data with real analytics
   const generateLast10VisualizationData = () => {
-    // Use provided last10Bets if available, otherwise generate mock data
+    // Priority: use provided last10Bets prop
     if (last10Bets && last10Bets.length > 0) {
-      const data = last10Bets.slice(-10); // Take last 10
-      // Pad with pending if less than 10
+      const data = last10Bets.slice(-10);
       while (data.length < 10) {
         data.unshift({ status: 'push', odds: 0 } as any);
       }
@@ -848,43 +872,24 @@ export const ShareableBetCard = ({
       }));
     }
     
-    // Fallback: generate mock pattern if no data provided
-    const totalBets = actualLast10.wins + actualLast10.losses;
-    if (totalBets === 0) {
-      return Array(10).fill({ status: 'pending', odds: 0, height: 20 });
-    }
-    
-    const pattern: Array<{ status: 'win' | 'loss' | 'pending'; odds: number; height: number }> = [];
-    const betsToShow = Math.min(totalBets, 10);
-    
-    // Generate mock odds and results
-    for (let i = 0; i < betsToShow; i++) {
-      const isWin = i < actualLast10.wins;
-      const status = isWin ? 'win' : 'loss';
-      // Mock odds: mix of favorites and underdogs
-      const mockOdds = Math.random() > 0.5 ? 
-        Math.floor(Math.random() * 300) + 100 : // Underdog +100 to +400
-        -Math.floor(Math.random() * 200) - 100;  // Favorite -100 to -300
+    // Use real analytics data if available
+    if (realAnalytics?.last10Performance.bets && realAnalytics.last10Performance.bets.length > 0) {
+      const data = realAnalytics.last10Performance.bets.slice(0, 10);
       
-      pattern.push({
-        status,
-        odds: mockOdds,
-        height: calculateBarHeight(mockOdds, status)
-      });
+      // Pad with pending if less than 10
+      while (data.length < 10) {
+        data.push({ id: 'pending', status: 'pending' as const, odds: 0, placed_at: '' });
+      }
+      
+      return data.map(bet => ({
+        status: bet.status === 'push' ? 'pending' : bet.status,
+        odds: bet.odds,
+        height: calculateBarHeight(bet.odds, bet.status)
+      }));
     }
     
-    // Shuffle for realistic distribution
-    for (let i = pattern.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pattern[i], pattern[j]] = [pattern[j], pattern[i]];
-    }
-    
-    // Pad with pending
-    while (pattern.length < 10) {
-      pattern.unshift({ status: 'pending', odds: 0, height: 20 });
-    }
-    
-    return pattern;
+    // Fallback: show empty state
+    return Array(10).fill({ status: 'pending', odds: 0, height: 20 });
   };
 
   // Calculate bar height based on odds and result
@@ -910,30 +915,15 @@ export const ShareableBetCard = ({
   // Get momentum indicator
   const momentumIndicator = getMomentumIndicator(last10Record);
 
-  // Generate FADE Score history data
-  const generateFadeScoreHistory = () => {
-    if (fadeScoreHistory && fadeScoreHistory.length > 0) {
-      return fadeScoreHistory;
-    }
-    
-    // Mock data: show progression from starting score to current
-    const currentScore = fadeScore || 5.0;
-    const mockHistory = [
-      { date: 'Week 1', score: 5.0 },
-      { date: 'Week 2', score: 5.0 + (currentScore - 5.0) * 0.2 },
-      { date: 'Week 3', score: 5.0 + (currentScore - 5.0) * 0.4 },
-      { date: 'Week 4', score: 5.0 + (currentScore - 5.0) * 0.7 },
-      { date: 'Week 5', score: currentScore },
-    ];
-    return mockHistory;
-  };
+  // Use real FADE Score history from analytics
+  const fadeScoreHistoryData = fadeScoreHistory && fadeScoreHistory.length > 0
+    ? fadeScoreHistory
+    : realAnalytics?.fadeScoreHistory.map(h => ({ date: h.month, score: h.score })) || [];
 
-  const fadeScoreHistoryData = generateFadeScoreHistory();
-
-  // Use provided win percentage data or fallback to mock data
+  // Use real win percentage data from analytics
   const actualWinPercentageData = winPercentageData && winPercentageData.length > 0
     ? winPercentageData
-    : [{ month: 'No Data', winRate: 0 }];
+    : realAnalytics?.winPercentageHistory || [];
 
   // Mock leaderboard data - in production, this would come from friend rankings
   // Ensure fadeScore is in valid range (1.0-10.0)
