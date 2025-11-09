@@ -878,11 +878,15 @@ Guidelines:
     }
   });
 
-  // Delete all pending bets endpoint (admin only - temporary no auth for cleanup)
+  // Delete all pending bets endpoint (admin only)
   app.delete('/api/bets/pending', async (req, res) => {
     try {
-      // Temporary: Allow deletion without auth for cleanup
-      console.log('[Delete Pending] Starting deletion of all pending bets...');
+      const user = await getAuthUser(req, supabase);
+      
+      // Admin check
+      if (user.email !== process.env.ADMIN_EMAIL) {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
 
       // Get count of pending bets first
       const { count, error: countError } = await supabase

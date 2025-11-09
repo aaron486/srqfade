@@ -159,6 +159,17 @@ const LiveOddsBar = ({ onBetClick }: LiveOddsBarProps) => {
     return diffHours < 0 && diffHours > -4;
   };
 
+  const isGameUpcoming = (commenceTime: string) => {
+    const gameDate = new Date(commenceTime);
+    const now = new Date();
+    return gameDate.getTime() > now.getTime();
+  };
+
+  const isGameCompleted = (commenceTime: string) => {
+    if (!commenceTime) return false;
+    return !isGameLive(commenceTime) && !isGameUpcoming(commenceTime);
+  };
+
   const getSpreadOutcome = (market: Market) => {
     return market.outcomes.find(o => o.name !== 'Over' && o.name !== 'Under');
   };
@@ -184,18 +195,21 @@ const LiveOddsBar = ({ onBetClick }: LiveOddsBarProps) => {
     return null;
   }
 
+  // Filter out completed games
+  const activeEvents = events.filter(event => !isGameCompleted(event.commence_time));
+
   return (
     <div className="border-b bg-card/50 backdrop-blur-sm">
       <ScrollArea className="w-full whitespace-nowrap">
         <div className="flex gap-3 p-4 pt-0">
-          {events.length === 0 ? (
+          {activeEvents.length === 0 ? (
             <div className="text-center text-muted-foreground py-8 w-full">
               <p className="text-sm">
-                {error ? 'Unable to load betting lines. Please try again.' : 'No upcoming games found for this sport'}
+                {error ? 'Unable to load betting lines. Please try again.' : events.length > 0 ? 'No active games available' : 'No upcoming games found for this sport'}
               </p>
             </div>
           ) : (
-            events.map((event) => {
+            activeEvents.map((event) => {
               const bookmaker = event.bookmakers[0]; // Get first bookmaker
               if (!bookmaker) return null;
 

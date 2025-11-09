@@ -1170,6 +1170,14 @@ export const BetsPage = () => {
     return diffMins >= 0 && diffMins <= 240;
   };
 
+  // Check if a game is completed (not live and not upcoming)
+  const isGameCompleted = (commenceTime: string) => {
+    if (!commenceTime) return false; // Fallback for games lacking commence_time
+    const isLive = isGameLive(commenceTime);
+    const isUpcoming = isGameUpcoming(commenceTime);
+    return !isLive && !isUpcoming;
+  };
+
   // Get unique sports from games
   const getUniqueSports = () => {
     const sports = games.map(game => game.sport_title);
@@ -1181,10 +1189,12 @@ export const BetsPage = () => {
     // Sport filter
     const matchesSport = selectedSport === 'all' || game.sport_title === selectedSport;
     
-    // Status filter
+    // Status filter - exclude completed games when showing 'all'
     const isLive = isGameLive(game.commence_time);
     const isUpcoming = isGameUpcoming(game.commence_time);
-    const matchesStatus = selectedGameStatus === 'all' || 
+    const isCompleted = isGameCompleted(game.commence_time);
+    
+    const matchesStatus = selectedGameStatus === 'all' ? !isCompleted :  
                          (selectedGameStatus === 'live' && isLive) ||
                          (selectedGameStatus === 'upcoming' && isUpcoming);
     
@@ -1225,6 +1235,13 @@ export const BetsPage = () => {
   useEffect(() => {
     setCurrentGameIndex(0);
   }, [selectedSport, selectedGameStatus]);
+
+  // Bound currentGameIndex when filteredGames changes (e.g., games become completed)
+  useEffect(() => {
+    if (filteredGames.length > 0 && currentGameIndex >= filteredGames.length) {
+      setCurrentGameIndex(filteredGames.length - 1);
+    }
+  }, [filteredGames.length, currentGameIndex]);
 
   // Format time with live indicator
   const formatGameTime = (commenceTime: string) => {
