@@ -38,7 +38,8 @@ The platform adheres to official FADE brand guidelines, featuring a pure black (
 - **Analytics Dashboard**: Displays FADE Score, ROI, win/loss, net profit/loss, average bet size, and sport breakdown, using Apple Watch-inspired circular progress rings. Includes AI-generated bettor profiles.
 - **Games Tab**: Unified bet card design displaying one game at a time with live scores, custom TAIL/FADE buttons, stake controls, and AI-powered bet analytics (likelihood to cash, recommendations). Includes sport filtering, game status filter (Live/Upcoming), and skip navigation. Live scores auto-refresh every 30 seconds for live games.
 - **My Bets Tab**: Redesigned to show summary dashboard, clickable filters for wins/losses/pending, visual status indicators, organized layout, and manual "Check Results" button for on-demand bet settlement.
-- **Bet Settlement**: Optimized automatic settlement system with 2-minute polling (down from 15 minutes) for faster win/loss notifications. Single-instance polling architecture (Dashboard only) prevents duplicate API calls. Smart pending bets check dramatically reduces unnecessary polling—only polls when user has pending bets. Manual settlement via "Check Results" button provides proper error handling with specific feedback (bet count settled, no updates, or error message). Scales efficiently at high user counts with 5-10x reduction in API calls compared to naive polling.
+- **Bet Settlement**: Optimized automatic settlement system with 2-minute polling (down from 15 minutes) for faster win/loss notifications. Single-instance polling architecture (Dashboard only) prevents duplicate API calls. Smart pending bets check dramatically reduces unnecessary polling—only polls when user has pending bets. Manual settlement via "Check Results" button provides proper error handling with specific feedback (bet count settled, no updates, or error message). Scales efficiently at high user counts with 5-10x reduction in API calls compared to naive polling. Direct Odds API integration (`/v4/sports/{sport}/scores/`) retrieves completed game scores from the last 3 days for NFL, NBA, and NCAAF. Fuzzy team name matching handles variations in team naming conventions. Settlement logic determines win/loss outcomes for moneyline, spread, and totals markets.
+- **Bet Deletion**: Users can delete individual bets from the My Bets tab with confirmation dialog. Backend enforces ownership validation to ensure users can only delete their own bets.
 
 ### System Design Choices
 - **Core Hypothesis Testing**: Lean platform focused on validating social sharing and engagement.
@@ -51,4 +52,4 @@ The platform adheres to official FADE brand guidelines, featuring a pure black (
 - **OAuth Providers**: Apple and Google.
 - **AI/ML**: OpenAI Vision API (GPT-4o) via Replit AI Integrations (for OCR and Bet Outcome Analysis).
 - **Third-Party Integrations**: iMessage, Discord (for sharing).
-- **Sports Data**: Odds API (for game schedules and live scores).
+- **Sports Data**: Odds API (for game schedules, live scores, and completed game scores for bet settlement).

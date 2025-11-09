@@ -957,33 +957,48 @@ Guidelines:
 
       // Calculate daysFrom (3 days ago)
       const daysFrom = 3;
+      const oddsApiKey = process.env.ODDS_API_KEY;
+
+      if (!oddsApiKey) {
+        console.error('[Settle Bets] ODDS_API_KEY is not set');
+        return res.status(500).json({ 
+          error: 'ODDS_API_KEY is not configured',
+          settled: 0,
+          betsProcessed: 0,
+          gamesChecked: 0
+        });
+      }
 
       for (const sport of sports) {
         try {
-          // Call Odds API scores endpoint directly with service role key
-          const { data: scoresData, error: scoresError } = await supabase.functions.invoke('get-scores', {
-            body: { 
-              sport,
-              daysFrom 
-            }
-          });
+          // Call Odds API scores endpoint directly
+          const scoresUrl = `https://api.the-odds-api.com/v4/sports/${sport}/scores/?apiKey=${oddsApiKey}&daysFrom=${daysFrom}`;
+          
+          console.log(`[Settle Bets] Fetching scores for ${sport} from Odds API...`);
+          
+          const response = await fetch(scoresUrl);
+          
+          if (!response.ok) {
+            console.error(`[Settle Bets] Odds API error for ${sport}:`, {
+              status: response.status,
+              statusText: response.statusText
+            });
+            continue;
+          }
 
-          console.log(`[Settle Bets] get-scores response for ${sport}:`, {
+          const scoresData = await response.json();
+
+          console.log(`[Settle Bets] Odds API response for ${sport}:`, {
             hasData: !!scoresData,
             dataLength: Array.isArray(scoresData) ? scoresData.length : 'not array',
-            error: scoresError,
-            fullData: scoresData
+            firstGame: Array.isArray(scoresData) && scoresData.length > 0 ? scoresData[0] : null
           });
 
-          if (!scoresError && scoresData?.length > 0) {
-            console.log(`[Settle Bets] Found ${scoresData.length} completed games for ${sport}`);
-            allCompletedGames.push(...scoresData);
-          } else if (scoresError) {
-            console.error(`[Settle Bets] Error fetching scores for ${sport}:`, {
-              message: scoresError.message,
-              context: scoresError.context,
-              details: scoresError
-            });
+          if (Array.isArray(scoresData) && scoresData.length > 0) {
+            // Filter for completed games only
+            const completedGames = scoresData.filter((game: any) => game.completed === true);
+            console.log(`[Settle Bets] Found ${completedGames.length} completed games for ${sport}`);
+            allCompletedGames.push(...completedGames);
           } else {
             console.log(`[Settle Bets] No completed games found for ${sport}`);
           }
@@ -1003,13 +1018,16 @@ Guidelines:
 
         // Try to find matching game using fuzzy matching
         for (const game of allCompletedGames) {
-          if (eventsMatch(bet.event_name, game.event_name)) {
+          // Construct event name from Odds API game data (home_team and away_team)
+          const gameEventName = `${game.away_team} @ ${game.home_team}`;
+          
+          if (eventsMatch(bet.event_name, gameEventName)) {
             matchedGame = game;
             console.log('[Settle Bets] Match found!', {
               betEvent: bet.event_name,
-              gameEvent: game.event_name,
+              gameEvent: gameEventName,
               betTeams: extractTeams(bet.event_name),
-              gameTeams: extractTeams(game.event_name)
+              gameTeams: extractTeams(gameEventName)
             });
             break;
           }
@@ -1022,22 +1040,16 @@ Guidelines:
 
         // Determine outcome based on market type
         let outcome: 'win' | 'loss' | null = null;
-        const homeScore = matchedGame.scores?.home_score;
-        const awayScore = matchedGame.scores?.away_score;
+        const homeScore = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
+        const awayScore = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
 
         if (homeScore === undefined || awayScore === undefined) {
-          console.log('[Settle Bets] No scores for game:', matchedGame.event_name);
+          console.log('[Settle Bets] No scores for game:', matchedGame.home_team, 'vs', matchedGame.away_team);
           continue;
         }
 
-        const betTeams = extractTeams(bet.event_name);
-        const gameTeams = extractTeams(matchedGame.event_name);
-        
-        // Determine which team is home/away in the bet vs the game
-        const betTeam1IsHome = betTeams[0] === gameTeams[0] || betTeams[0] === gameTeams[1];
-        
         if (bet.market === 'h2h' || bet.market === 'moneyline') {
-          const winner = homeScore > awayScore ? gameTeams[0] : gameTeams[1];
+          const winner = homeScore > awayScore ? matchedGame.home_team : matchedGame.away_team;
           const selectedTeam = normalizeTeamName(bet.selection);
           outcome = selectedTeam === normalizeTeamName(winner) ? 'win' : 'loss';
         } else if (bet.market === 'spreads' || bet.market === 'spread') {
@@ -1048,7 +1060,7 @@ Guidelines:
             const selectedTeam = normalizeTeamName(bet.selection.replace(/[+-]?\d+\.?\d*/, '').trim());
             
             // Determine if selected team is home or away
-            const isHomeTeam = selectedTeam === gameTeams[0];
+            const isHomeTeam = selectedTeam === normalizeTeamName(matchedGame.home_team);
             const adjustedScore = isHomeTeam 
               ? homeScore + spread 
               : awayScore + spread;
@@ -1085,12 +1097,14 @@ Guidelines:
             settlementResults.push({
               betId: bet.id,
               event: bet.event_name,
-              matchedGame: matchedGame.event_name,
+              matchedGame: `${matchedGame.away_team} @ ${matchedGame.home_team}`,
               outcome,
               market: bet.market,
-              selection: bet.selection
+              selection: bet.selection,
+              homeScore,
+              awayScore
             });
-            console.log('[Settle Bets] Settled bet:', bet.id, outcome);
+            console.log('[Settle Bets] Settled bet:', bet.id, outcome, `(${awayScore}-${homeScore})`);
           } else {
             console.error('[Settle Bets] Error updating bet:', updateError);
           }
