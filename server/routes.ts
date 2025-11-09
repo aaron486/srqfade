@@ -894,16 +894,16 @@ Guidelines:
 
       // Extract team names from event string (handles "Team A vs Team B", "Team A @ Team B", etc.)
       const extractTeams = (eventName: string): string[] => {
-        const normalized = normalizeTeamName(eventName);
-        const separators = [' vs ', ' v ', ' at ', ' @ '];
+        const separators = [' @ ', ' vs ', ' v ', ' at '];
         
+        // Try to split by separator FIRST, before normalizing
         for (const sep of separators) {
-          if (normalized.includes(sep)) {
-            return normalized.split(sep).map(t => t.trim());
+          if (eventName.toLowerCase().includes(sep)) {
+            return eventName.toLowerCase().split(sep).map(t => normalizeTeamName(t.trim()));
           }
         }
         
-        return [normalized];
+        return [normalizeTeamName(eventName)];
       };
 
       // Check if two event names match (fuzzy)
@@ -951,11 +951,11 @@ Guidelines:
         });
       }
 
-      // Fetch completed games with scores from Odds API (last 3 days)
+      // Fetch completed games with scores from Odds API (last 3 days - API limit)
       const sports = ['americanfootball_nfl', 'basketball_nba', 'americanfootball_ncaaf'];
       const allCompletedGames: any[] = [];
 
-      // Calculate daysFrom (3 days ago)
+      // Calculate daysFrom (3 days is the API maximum)
       const daysFrom = 3;
       const oddsApiKey = process.env.ODDS_API_KEY;
 
@@ -1013,7 +1013,23 @@ Guidelines:
       const settlementResults: any[] = [];
 
       // Process each pending bet
+      let debugCount = 0;
       for (const bet of pendingBets) {
+        // EXTREME DEBUG: Log first bet in detail
+        if (debugCount === 0) {
+          console.log('[Settle Bets] === FIRST BET DEBUG ===', {
+            event_name: bet.event_name,
+            event_name_length: bet.event_name?.length,
+            event_name_bytes: Buffer.from(bet.event_name || '').toString('hex'),
+            extractedTeams: extractTeams(bet.event_name || ''),
+            firstGame: allCompletedGames[0] ? {
+              constructed: `${allCompletedGames[0].away_team} @ ${allCompletedGames[0].home_team}`,
+              extractedTeams: extractTeams(`${allCompletedGames[0].away_team} @ ${allCompletedGames[0].home_team}`)
+            } : null
+          });
+          debugCount++;
+        }
+
         let matchedGame = null;
 
         // Try to find matching game using fuzzy matching
@@ -1040,19 +1056,25 @@ Guidelines:
 
         // Determine outcome based on market type
         let outcome: 'win' | 'loss' | null = null;
-        const homeScore = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
-        const awayScore = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
+        const homeScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
+        const awayScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
 
-        if (homeScore === undefined || awayScore === undefined) {
+        if (homeScoreRaw === undefined || awayScoreRaw === undefined) {
           console.log('[Settle Bets] No scores for game:', matchedGame.home_team, 'vs', matchedGame.away_team);
           continue;
         }
 
-        if (bet.market === 'h2h' || bet.market === 'moneyline') {
+        // Parse scores as integers (API returns them as strings)
+        const homeScore = parseInt(homeScoreRaw);
+        const awayScore = parseInt(awayScoreRaw);
+
+        const marketLower = (bet.market || '').toLowerCase();
+
+        if (marketLower.includes('h2h') || marketLower.includes('moneyline')) {
           const winner = homeScore > awayScore ? matchedGame.home_team : matchedGame.away_team;
           const selectedTeam = normalizeTeamName(bet.selection);
           outcome = selectedTeam === normalizeTeamName(winner) ? 'win' : 'loss';
-        } else if (bet.market === 'spreads' || bet.market === 'spread') {
+        } else if (marketLower.includes('spread')) {
           // Extract point value from selection (e.g., "+3.5" or "-7")
           const pointMatch = bet.selection.match(/([+-]?\d+\.?\d*)/);
           if (pointMatch) {
@@ -1068,7 +1090,7 @@ Guidelines:
             
             outcome = adjustedScore > otherScore ? 'win' : 'loss';
           }
-        } else if (bet.market === 'totals' || bet.market === 'total') {
+        } else if (marketLower.includes('total')) {
           const totalScore = homeScore + awayScore;
           const pointMatch = bet.selection.match(/(\d+\.?\d*)/);
           
