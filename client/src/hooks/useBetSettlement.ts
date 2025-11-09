@@ -33,10 +33,20 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
 
   const settleBets = useCallback(async (showToast = false) => {
     try {
+      console.log('[BetSettlement] Invoking settle-bets function...');
       const { data, error } = await supabase.functions.invoke('settle-bets');
       
+      console.log('[BetSettlement] settle-bets response:', {
+        data,
+        error,
+        settled: data?.settled,
+        gamesChecked: data?.gamesChecked,
+        betsProcessed: data?.betsProcessed,
+        details: data?.details
+      });
+      
       if (error) {
-        console.error('Error settling bets:', error);
+        console.error('[BetSettlement] Error from settle-bets:', error);
         throw error; // Propagate error for manual triggers
       }
 
@@ -50,9 +60,9 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
       // Recheck pending bets after settlement
       await checkPendingBets();
 
-      return { success: true, settled: data?.settled || 0 };
+      return { success: true, settled: data?.settled || 0, data };
     } catch (error) {
-      console.error('Error in bet settlement:', error);
+      console.error('[BetSettlement] Error in bet settlement:', error);
       throw error; // Propagate error for proper error handling
     }
   }, [toast, checkPendingBets]);
