@@ -894,16 +894,19 @@ Guidelines:
 
       // Extract team names from event string (handles "Team A vs Team B", "Team A @ Team B", etc.)
       const extractTeams = (eventName: string): string[] => {
+        // First, remove rankings like "#7" or "#8" from the event name
+        let cleaned = eventName.replace(/#\d+\s*/g, '').trim();
+        
         const separators = [' @ ', ' vs ', ' v ', ' at '];
         
         // Try to split by separator FIRST, before normalizing
         for (const sep of separators) {
-          if (eventName.toLowerCase().includes(sep)) {
-            return eventName.toLowerCase().split(sep).map(t => normalizeTeamName(t.trim()));
+          if (cleaned.toLowerCase().includes(sep)) {
+            return cleaned.toLowerCase().split(sep).map(t => normalizeTeamName(t.trim()));
           }
         }
         
-        return [normalizeTeamName(eventName)];
+        return [normalizeTeamName(cleaned)];
       };
 
       // Check if two event names match (fuzzy)
