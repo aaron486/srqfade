@@ -823,6 +823,61 @@ Guidelines:
     }
   });
 
+  // Delete a bet
+  app.delete('/api/bets/:betId', async (req, res) => {
+    try {
+      const { betId } = req.params;
+      const authHeader = req.headers.authorization;
+
+      if (!authHeader) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      // Get user from auth token
+      const { data: { user }, error: authError } = await supabase.auth.getUser(
+        authHeader.replace('Bearer ', '')
+      );
+
+      if (authError || !user) {
+        return res.status(401).json({ error: 'Unauthorized' });
+      }
+
+      // Verify bet belongs to user before deleting
+      const { data: bet, error: fetchError } = await supabase
+        .from('bets')
+        .select('user_id')
+        .eq('id', betId)
+        .single();
+
+      if (fetchError || !bet) {
+        return res.status(404).json({ error: 'Bet not found' });
+      }
+
+      if (bet.user_id !== user.id) {
+        return res.status(403).json({ error: 'You can only delete your own bets' });
+      }
+
+      // Delete the bet
+      const { error: deleteError } = await supabase
+        .from('bets')
+        .delete()
+        .eq('id', betId)
+        .eq('user_id', user.id); // Double-check ownership
+
+      if (deleteError) {
+        throw deleteError;
+      }
+
+      res.json({ success: true, message: 'Bet deleted successfully' });
+
+    } catch (error) {
+      console.error('Error deleting bet:', error);
+      res.status(500).json({ 
+        error: error instanceof Error ? error.message : 'Failed to delete bet'
+      });
+    }
+  });
+
   // Settle bets with fuzzy matching endpoint
   app.post('/api/settle-bets', async (req, res) => {
     try {

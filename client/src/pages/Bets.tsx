@@ -7,10 +7,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, TrendingUp, TrendingDown, Clock, RefreshCw } from 'lucide-react';
+import { Plus, TrendingUp, TrendingDown, Clock, RefreshCw, Trash2 } from 'lucide-react';
 import { BetForm } from '@/components/BetForm';
 import { useToast } from '@/hooks/use-toast';
 import { useBetSettlement } from '@/hooks/useBetSettlement';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 interface Bet {
   id: string;
@@ -35,6 +45,8 @@ const Bets = () => {
   const [showBetForm, setShowBetForm] = useState(false);
   const [loadingBets, setLoadingBets] = useState(true);
   const [checkingResults, setCheckingResults] = useState(false);
+  const [betToDelete, setBetToDelete] = useState<string | null>(null);
+  const [deletingBet, setDeletingBet] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -163,6 +175,53 @@ const Bets = () => {
       });
     } finally {
       setCheckingResults(false);
+    }
+  };
+
+  const handleDeleteBet = async (betId: string) => {
+    setDeletingBet(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        toast({
+          title: 'Error',
+          description: 'You must be logged in to delete bets',
+          variant: 'destructive',
+        });
+        return;
+      }
+
+      const response = await fetch(`/api/bets/${betId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${session.access_token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete bet');
+      }
+
+      toast({
+        title: 'Bet Deleted',
+        description: 'Your bet has been deleted successfully',
+      });
+
+      // Reload bets
+      loadUserBets();
+    } catch (error: any) {
+      console.error('Delete error:', error);
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to delete bet',
+        variant: 'destructive',
+      });
+    } finally {
+      setDeletingBet(false);
+      setBetToDelete(null);
     }
   };
 
@@ -303,7 +362,7 @@ const Bets = () => {
                         />
 
                         <div className="p-6 space-y-4">
-                          {/* Header with Status Badges */}
+                          {/* Header with Status Badges & Delete Button */}
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Badge 
@@ -327,26 +386,37 @@ const Bets = () => {
                               </Badge>
                             </div>
                             
-                            {/* Trophy Odds Display */}
-                            <span 
-                              className="text-2xl font-black tracking-tight"
-                              style={{
-                                background: isWin
-                                  ? 'linear-gradient(135deg, #0060FF 0%, #4A9FFF 100%)'
-                                  : isLoss
-                                  ? 'linear-gradient(135deg, #FF0C00 0%, #FF6B6B 100%)'
-                                  : 'linear-gradient(135deg, #FFFFFF 0%, #AAAAAA 100%)',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                filter: isWin
-                                  ? 'drop-shadow(0 0 8px rgba(0, 96, 255, 0.5))'
-                                  : isLoss
-                                  ? 'drop-shadow(0 0 8px rgba(255, 12, 0, 0.5))'
-                                  : 'none'
-                              }}
-                            >
-                              {formatOdds(bet.odds)}
-                            </span>
+                            {/* Odds & Delete Button */}
+                            <div className="flex items-center gap-3">
+                              <span 
+                                className="text-2xl font-black tracking-tight"
+                                style={{
+                                  background: isWin
+                                    ? 'linear-gradient(135deg, #0060FF 0%, #4A9FFF 100%)'
+                                    : isLoss
+                                    ? 'linear-gradient(135deg, #FF0C00 0%, #FF6B6B 100%)'
+                                    : 'linear-gradient(135deg, #FFFFFF 0%, #AAAAAA 100%)',
+                                  WebkitBackgroundClip: 'text',
+                                  WebkitTextFillColor: 'transparent',
+                                  filter: isWin
+                                    ? 'drop-shadow(0 0 8px rgba(0, 96, 255, 0.5))'
+                                    : isLoss
+                                    ? 'drop-shadow(0 0 8px rgba(255, 12, 0, 0.5))'
+                                    : 'none'
+                                }}
+                              >
+                                {formatOdds(bet.odds)}
+                              </span>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                onClick={() => setBetToDelete(bet.id)}
+                                className="h-8 w-8 text-white/40 hover:text-fade-fire hover:bg-fade-fire/10"
+                                data-testid={`button-delete-${bet.id}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
                           </div>
 
                           {/* Gradient Hairline */}
@@ -403,6 +473,31 @@ const Bets = () => {
             </TabsContent>
           ))}
         </Tabs>
+
+        {/* Delete Confirmation Dialog */}
+        <AlertDialog open={!!betToDelete} onOpenChange={(open) => !open && setBetToDelete(null)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete Bet</AlertDialogTitle>
+              <AlertDialogDescription>
+                Are you sure you want to delete this bet? This action cannot be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deletingBet} data-testid="button-cancel-delete">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => betToDelete && handleDeleteBet(betToDelete)}
+                disabled={deletingBet}
+                className="bg-fade-fire hover:bg-fade-fire/90"
+                data-testid="button-confirm-delete"
+              >
+                {deletingBet ? 'Deleting...' : 'Delete'}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </div>
   );
