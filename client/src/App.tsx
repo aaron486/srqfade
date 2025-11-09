@@ -7,6 +7,7 @@ import { Toaster as Sonner } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { NotificationListener } from "@/components/NotificationListener";
+import { useBetSettlement } from "@/hooks/useBetSettlement";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
 import Auth from "./pages/Auth";
@@ -30,6 +31,13 @@ function Router() {
   );
 }
 
+// Auto-settlement component that runs at app level
+function AutoBetSettlement() {
+  // Run automatic bet settlement for all logged-in users
+  useBetSettlement({ enableAutoPolling: true });
+  return null;
+}
+
 function App() {
   // Enable DraftKings Dark mode by default
   useEffect(() => {
@@ -43,6 +51,7 @@ function App() {
           <Toaster />
           <Sonner />
           <NotificationListener />
+          <AutoBetSettlement />
           <Router />
         </TooltipProvider>
       </AuthProvider>

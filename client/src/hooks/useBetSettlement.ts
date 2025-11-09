@@ -59,17 +59,27 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
 
   useEffect(() => {
     // Only run auto-polling if explicitly enabled (Dashboard only)
-    if (!enableAutoPolling) return;
+    if (!enableAutoPolling) {
+      console.log('[BetSettlement] Auto-polling NOT enabled');
+      return;
+    }
+
+    console.log('[BetSettlement] Auto-polling ENABLED - starting settlement system');
 
     // Initial check
     const init = async () => {
-      await checkPendingBets();
+      console.log('[BetSettlement] Running initial check...');
+      const pending = await checkPendingBets();
+      console.log('[BetSettlement] Initial pending bets check:', pending);
+      
       // Run immediate settlement check on mount
       try {
-        await settleBets(false);
+        console.log('[BetSettlement] Calling settle-bets function...');
+        const result = await settleBets(false);
+        console.log('[BetSettlement] Settlement result:', result);
       } catch (error) {
         // Silently fail on automatic checks
-        console.error('Auto-settlement failed:', error);
+        console.error('[BetSettlement] Auto-settlement failed:', error);
       }
     };
 
@@ -77,18 +87,26 @@ export const useBetSettlement = (options: BetSettlementOptions = {}) => {
 
     // Poll every 2 minutes, but only if there are pending bets
     const interval = setInterval(async () => {
+      console.log('[BetSettlement] Polling interval triggered');
       const pending = await checkPendingBets();
+      console.log('[BetSettlement] Pending bets:', pending);
+      
       if (pending) {
         try {
-          await settleBets(false);
+          console.log('[BetSettlement] Calling settle-bets function...');
+          const result = await settleBets(false);
+          console.log('[BetSettlement] Settlement result:', result);
         } catch (error) {
           // Silently fail on automatic checks
-          console.error('Auto-settlement failed:', error);
+          console.error('[BetSettlement] Auto-settlement failed:', error);
         }
+      } else {
+        console.log('[BetSettlement] No pending bets, skipping settlement');
       }
     }, 120000); // 2 minutes
 
     return () => {
+      console.log('[BetSettlement] Cleaning up polling interval');
       clearInterval(interval);
     };
   }, [enableAutoPolling, settleBets, checkPendingBets]);
