@@ -896,26 +896,44 @@ Guidelines:
         });
       }
 
-      // Fetch completed games from Odds API (last 3 days)
-      const threeDaysAgo = new Date();
-      threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-      
+      // Fetch completed games with scores from Odds API (last 3 days)
       const sports = ['americanfootball_nfl', 'basketball_nba', 'americanfootball_ncaaf'];
       const allCompletedGames: any[] = [];
 
+      // Calculate daysFrom (3 days ago)
+      const daysFrom = 3;
+
       for (const sport of sports) {
         try {
-          const { data, error } = await supabase.functions.invoke('get-betting-odds', {
-            body: { sport, daysBack: 3 }
+          // Call Odds API scores endpoint directly with service role key
+          const { data: scoresData, error: scoresError } = await supabase.functions.invoke('get-scores', {
+            body: { 
+              sport,
+              daysFrom 
+            }
           });
 
-          if (!error && data?.events) {
-            // Filter for completed games only
-            const completed = data.events.filter((game: any) => game.completed === true);
-            allCompletedGames.push(...completed);
+          console.log(`[Settle Bets] get-scores response for ${sport}:`, {
+            hasData: !!scoresData,
+            dataLength: Array.isArray(scoresData) ? scoresData.length : 'not array',
+            error: scoresError,
+            fullData: scoresData
+          });
+
+          if (!scoresError && scoresData?.length > 0) {
+            console.log(`[Settle Bets] Found ${scoresData.length} completed games for ${sport}`);
+            allCompletedGames.push(...scoresData);
+          } else if (scoresError) {
+            console.error(`[Settle Bets] Error fetching scores for ${sport}:`, {
+              message: scoresError.message,
+              context: scoresError.context,
+              details: scoresError
+            });
+          } else {
+            console.log(`[Settle Bets] No completed games found for ${sport}`);
           }
         } catch (err) {
-          console.error(`[Settle Bets] Error fetching ${sport}:`, err);
+          console.error(`[Settle Bets] Error fetching ${sport} scores:`, err);
         }
       }
 
