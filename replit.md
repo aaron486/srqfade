@@ -37,7 +37,8 @@ The platform adheres to official FADE brand guidelines, featuring a pure black (
 - **Sharing**: `ShareableBetCard` with user identity, FADE Score, dynamic sport icons, win percentage graph, payout calculator, and multiple sharing options (link, SMS, Discord, Instagram, X). Card images are generated as PNGs.
 - **Analytics Dashboard**: Displays FADE Score, ROI, win/loss, net profit/loss, average bet size, and sport breakdown, using Apple Watch-inspired circular progress rings. Includes AI-generated bettor profiles.
 - **Games Tab**: Unified bet card design displaying one game at a time with live scores, custom TAIL/FADE buttons, stake controls, and AI-powered bet analytics (likelihood to cash, recommendations). Includes sport filtering, game status filter (Live/Upcoming), and skip navigation. Live scores auto-refresh every 30 seconds for live games.
-- **My Bets Tab**: Redesigned to show summary dashboard, clickable filters for wins/losses/pending, visual status indicators, and organized layout.
+- **My Bets Tab**: Redesigned to show summary dashboard, clickable filters for wins/losses/pending, visual status indicators, organized layout, and manual "Check Results" button for on-demand bet settlement.
+- **Bet Settlement**: Automatic settlement runs every 2 minutes (down from 15 minutes) for faster win/loss notifications. Users can also manually trigger settlement via the "Check Results" button in My Bets.
 
 ### System Design Choices
 - **Core Hypothesis Testing**: Lean platform focused on validating social sharing and engagement.

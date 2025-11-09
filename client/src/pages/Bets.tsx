@@ -7,9 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plus, TrendingUp, TrendingDown, Clock } from 'lucide-react';
+import { Plus, TrendingUp, TrendingDown, Clock, RefreshCw } from 'lucide-react';
 import { BetForm } from '@/components/BetForm';
 import { useToast } from '@/hooks/use-toast';
+import { useBetSettlement } from '@/hooks/useBetSettlement';
 
 interface Bet {
   id: string;
@@ -29,9 +30,11 @@ const Bets = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { settleBets } = useBetSettlement();
   const [bets, setBets] = useState<Bet[]>([]);
   const [showBetForm, setShowBetForm] = useState(false);
   const [loadingBets, setLoadingBets] = useState(true);
+  const [checkingResults, setCheckingResults] = useState(false);
 
   useEffect(() => {
     if (loading) return;
@@ -136,6 +139,33 @@ const Bets = () => {
     return bets.filter(bet => bet.status === status);
   };
 
+  const handleCheckResults = async () => {
+    setCheckingResults(true);
+    try {
+      const result = await settleBets(false); // Don't show toast from hook, handle here
+      if (result.settled > 0) {
+        toast({
+          title: 'Bets Settled',
+          description: `${result.settled} bet(s) have been settled`,
+        });
+      } else {
+        toast({
+          title: 'No Updates',
+          description: 'All bets are up to date',
+        });
+      }
+    } catch (error) {
+      console.error('Settlement error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to check results. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setCheckingResults(false);
+    }
+  };
+
   if (loading || loadingBets) {
     return (
       <div className="min-h-screen bg-background">
@@ -156,10 +186,21 @@ const Bets = () => {
             <h1 className="text-3xl font-bold">My Bets</h1>
             <p className="text-muted-foreground">Track your betting performance</p>
           </div>
-          <Button onClick={() => setShowBetForm(true)}>
-            <Plus className="w-4 h-4 mr-2" />
-            Place Bet
-          </Button>
+          <div className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={handleCheckResults}
+              disabled={checkingResults}
+              data-testid="button-check-results"
+            >
+              <RefreshCw className={`w-4 h-4 mr-2 ${checkingResults ? 'animate-spin' : ''}`} />
+              {checkingResults ? 'Checking...' : 'Check Results'}
+            </Button>
+            <Button onClick={() => setShowBetForm(true)} data-testid="button-place-bet">
+              <Plus className="w-4 h-4 mr-2" />
+              Place Bet
+            </Button>
+          </div>
         </div>
 
         {showBetForm && (

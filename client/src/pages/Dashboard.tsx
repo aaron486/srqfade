@@ -39,8 +39,8 @@ const Dashboard = () => {
     notes?: string;
   } | null>(null);
   
-  // Auto-settle bets when games finish
-  useBetSettlement();
+  // Auto-settle bets when games finish (only enabled here to avoid duplicate polling)
+  useBetSettlement({ enableAutoPolling: true });
 
   // Memoize callbacks to prevent unnecessary re-renders
   const handleBetClick = useCallback((betDetails: typeof selectedBet) => {
