@@ -1018,6 +1018,63 @@ Guidelines:
       let settledCount = 0;
       const settlementResults: any[] = [];
 
+      // Helper function to determine bet outcome with explicit market/selection
+      const determineBetOutcome = (
+        matchedGame: any, 
+        market: string, 
+        selection: string
+      ): 'win' | 'loss' | null => {
+        const homeScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
+        const awayScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
+
+        if (homeScoreRaw === undefined || awayScoreRaw === undefined) {
+          return null;
+        }
+
+        const homeScore = parseInt(homeScoreRaw);
+        const awayScore = parseInt(awayScoreRaw);
+        const marketLower = market.toLowerCase();
+
+        if (marketLower.includes('h2h') || marketLower.includes('moneyline')) {
+          const winner = homeScore > awayScore ? matchedGame.home_team : matchedGame.away_team;
+          const selectedTeam = normalizeTeamName(selection);
+          return selectedTeam === normalizeTeamName(winner) ? 'win' : 'loss';
+        } else if (marketLower.includes('spread')) {
+          const pointMatch = selection.match(/([+-]?\d+\.?\d*)/);
+          if (pointMatch) {
+            const spread = parseFloat(pointMatch[1]);
+            const selectedTeam = normalizeTeamName(selection.replace(/[+-]?\d+\.?\d*/, '').trim());
+            const isHomeTeam = selectedTeam === normalizeTeamName(matchedGame.home_team);
+            const adjustedScore = isHomeTeam ? homeScore + spread : awayScore + spread;
+            const otherScore = isHomeTeam ? awayScore : homeScore;
+            return adjustedScore > otherScore ? 'win' : 'loss';
+          }
+        } else if (marketLower.includes('total')) {
+          const totalScore = homeScore + awayScore;
+          const pointMatch = selection.match(/(\d+\.?\d*)/);
+          if (pointMatch) {
+            const line = parseFloat(pointMatch[1]);
+            const isOver = selection.toLowerCase().includes('over');
+            return isOver ? (totalScore > line ? 'win' : 'loss') : (totalScore < line ? 'win' : 'loss');
+          }
+        }
+
+        return null;
+      };
+
+      // Detect if a bet is a parlay (multiple games)
+      const isParlay = (eventName: string): boolean => {
+        return eventName.includes(',') || eventName.toLowerCase().includes(' parlay');
+      };
+
+      // Parse parlay event name into individual games
+      const parseParlayGames = (eventName: string): string[] => {
+        // Remove "Parlay" suffix if present
+        const cleaned = eventName.replace(/\s*parlay\s*$/i, '').trim();
+        // Split by comma and clean up each game
+        return cleaned.split(',').map(g => g.trim()).filter(g => g.length > 0);
+      };
+
       // Process each pending bet
       let debugCount = 0;
       for (const bet of pendingBets) {
@@ -1036,11 +1093,109 @@ Guidelines:
           debugCount++;
         }
 
+        // Check if this is a parlay bet
+        if (isParlay(bet.event_name)) {
+          console.log('[Settle Bets] Parlay detected:', bet.event_name);
+          
+          const parlayGames = parseParlayGames(bet.event_name);
+          console.log('[Settle Bets] Parlay games:', parlayGames);
+          
+          const parlayLegs: Array<{ game: string; matched: any; outcome: 'win' | 'loss' | null }> = [];
+          let allLegsMatched = true;
+          
+          // Try to match each leg of the parlay
+          for (const parlayGame of parlayGames) {
+            let matchedGame = null;
+            
+            for (const game of allCompletedGames) {
+              const gameEventName = `${game.away_team} @ ${game.home_team}`;
+              if (eventsMatch(parlayGame, gameEventName)) {
+                matchedGame = game;
+                break;
+              }
+            }
+            
+            if (!matchedGame) {
+              console.log('[Settle Bets] Parlay leg not matched:', parlayGame);
+              allLegsMatched = false;
+              break;
+            }
+            
+            // Determine outcome for this leg
+            // For parlays, we need to infer market and selection per leg
+            // Assume moneyline bet (most common parlay type)
+            // Try to extract the selected team from the parlay game string
+            const parlayTeams = extractTeams(parlayGame);
+            // If parlay game is like "Team A", assume that's the selection
+            // If it's like "Team A @ Team B", we need to infer which team was selected
+            // For now, assume the first team mentioned is the selected team (simplified)
+            const inferredSelection = parlayTeams[0] || parlayGame;
+            const inferredMarket = 'Moneyline'; // Assume moneyline for parlay legs
+            
+            const legOutcome = determineBetOutcome(matchedGame, inferredMarket, inferredSelection);
+            parlayLegs.push({ game: parlayGame, matched: matchedGame, outcome: legOutcome });
+            
+            console.log('[Settle Bets] Parlay leg:', {
+              game: parlayGame,
+              matched: `${matchedGame.away_team} @ ${matchedGame.home_team}`,
+              outcome: legOutcome
+            });
+          }
+          
+          // If all legs matched, determine overall parlay outcome
+          if (allLegsMatched && parlayLegs.length > 0) {
+            // Parlay wins only if ALL legs win
+            const allLegsWon = parlayLegs.every(leg => leg.outcome === 'win');
+            const anyLegLost = parlayLegs.some(leg => leg.outcome === 'loss');
+            
+            let parlayOutcome: 'win' | 'loss' | null = null;
+            
+            if (allLegsWon) {
+              parlayOutcome = 'win';
+            } else if (anyLegLost) {
+              parlayOutcome = 'loss';
+            }
+            
+            if (parlayOutcome) {
+              const { error: updateError } = await supabase
+                .from('bets')
+                .update({
+                  status: parlayOutcome,
+                  resolved_at: new Date().toISOString()
+                })
+                .eq('id', bet.id);
+
+              if (!updateError) {
+                settledCount++;
+                settlementResults.push({
+                  betId: bet.id,
+                  event: bet.event_name,
+                  parlayLegs: parlayLegs.map(leg => ({
+                    game: leg.game,
+                    matched: `${leg.matched.away_team} @ ${leg.matched.home_team}`,
+                    outcome: leg.outcome
+                  })),
+                  outcome: parlayOutcome,
+                  market: bet.market,
+                  selection: bet.selection
+                });
+                console.log('[Settle Bets] Settled parlay:', bet.id, parlayOutcome, `(${parlayLegs.length} legs)`);
+              } else {
+                console.error('[Settle Bets] Error updating parlay:', updateError);
+              }
+            }
+          } else {
+            console.log('[Settle Bets] Not all parlay legs matched');
+          }
+          
+          continue;
+        }
+
+        // Single game bet (existing logic)
         let matchedGame = null;
 
         // Try to find matching game using fuzzy matching
         for (const game of allCompletedGames) {
-          // Construct event name from Odds API game data (home_team and away_team)
           const gameEventName = `${game.away_team} @ ${game.home_team}`;
           
           if (eventsMatch(bet.event_name, gameEventName)) {
@@ -1060,57 +1215,15 @@ Guidelines:
           continue;
         }
 
-        // Determine outcome based on market type
-        let outcome: 'win' | 'loss' | null = null;
-        const homeScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
-        const awayScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
-
-        if (homeScoreRaw === undefined || awayScoreRaw === undefined) {
-          console.log('[Settle Bets] No scores for game:', matchedGame.home_team, 'vs', matchedGame.away_team);
-          continue;
-        }
-
-        // Parse scores as integers (API returns them as strings)
-        const homeScore = parseInt(homeScoreRaw);
-        const awayScore = parseInt(awayScoreRaw);
-
-        const marketLower = (bet.market || '').toLowerCase();
-
-        if (marketLower.includes('h2h') || marketLower.includes('moneyline')) {
-          const winner = homeScore > awayScore ? matchedGame.home_team : matchedGame.away_team;
-          const selectedTeam = normalizeTeamName(bet.selection);
-          outcome = selectedTeam === normalizeTeamName(winner) ? 'win' : 'loss';
-        } else if (marketLower.includes('spread')) {
-          // Extract point value from selection (e.g., "+3.5" or "-7")
-          const pointMatch = bet.selection.match(/([+-]?\d+\.?\d*)/);
-          if (pointMatch) {
-            const spread = parseFloat(pointMatch[1]);
-            const selectedTeam = normalizeTeamName(bet.selection.replace(/[+-]?\d+\.?\d*/, '').trim());
-            
-            // Determine if selected team is home or away
-            const isHomeTeam = selectedTeam === normalizeTeamName(matchedGame.home_team);
-            const adjustedScore = isHomeTeam 
-              ? homeScore + spread 
-              : awayScore + spread;
-            const otherScore = isHomeTeam ? awayScore : homeScore;
-            
-            outcome = adjustedScore > otherScore ? 'win' : 'loss';
-          }
-        } else if (marketLower.includes('total')) {
-          const totalScore = homeScore + awayScore;
-          const pointMatch = bet.selection.match(/(\d+\.?\d*)/);
-          
-          if (pointMatch) {
-            const line = parseFloat(pointMatch[1]);
-            const isOver = bet.selection.toLowerCase().includes('over');
-            
-            outcome = isOver 
-              ? (totalScore > line ? 'win' : 'loss')
-              : (totalScore < line ? 'win' : 'loss');
-          }
-        }
+        // Determine outcome for single bet
+        const outcome = determineBetOutcome(matchedGame, bet.market || '', bet.selection || '');
 
         if (outcome) {
+          const homeScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.home_team)?.score;
+          const awayScoreRaw = matchedGame.scores?.find((s: any) => s.name === matchedGame.away_team)?.score;
+          const homeScore = parseInt(homeScoreRaw);
+          const awayScore = parseInt(awayScoreRaw);
+
           // Update bet in database
           const { error: updateError } = await supabase
             .from('bets')
